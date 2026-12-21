@@ -1,0 +1,27 @@
+%% Sequência: conclusão de atividade e envio pela outbox — projeto de origem (TCC)
+sequenceDiagram
+  participant V as View (ActivityScreen)
+  participant VM as ViewModel
+  participant R as Repositórios locais
+  participant DB as Banco local
+  participant OM as Outbox Manager
+  participant SO as Sync Orchestrator
+  participant API as API Adapter
+  participant BFF as BFF (NestJS)
+  participant PG as PostgreSQL
+  V->>VM: usuário conclui atividade
+  VM->>R: salvar ProgressRecord
+  R->>DB: insert progress_record
+  VM->>OM: registrar evento "ActivityCompleted"
+  OM->>DB: insert outbox_events (status = pending)
+  Note over SO: ciclo periódico ou rede de volta
+  SO->>OM: ler eventos pendentes
+  OM-->>SO: lista de eventos
+  SO->>API: enviar lote (/sync/upload)
+  API->>BFF: POST /sync/upload (JWT)
+  BFF->>PG: persistir eventos e dados
+  PG-->>BFF: ok
+  BFF-->>API: 200 OK (confirmações)
+  API-->>SO: confirmações recebidas
+  SO->>OM: marcar eventos como sincronizados
+  OM->>DB: update outbox_events (status = synced)

@@ -1,0 +1,25 @@
+%% Sequência: recepção do feed e resolução de conflitos — projeto de origem (TCC)
+sequenceDiagram
+  participant SO as Sync Orchestrator
+  participant API as API Adapter
+  participant BFF as BFF (NestJS)
+  participant PG as PostgreSQL
+  participant IM as Inbox Manager
+  participant R as Repositórios locais
+  participant DB as Banco local
+  participant CR as Conflict Resolver
+  SO->>API: requisitar feed (/sync/feed?since=lastSync)
+  API->>BFF: GET /sync/feed (JWT, since)
+  BFF->>PG: consultar mudanças desde lastSync
+  PG-->>BFF: dados alterados (atividades, PEI etc.)
+  BFF-->>API: 200 OK (payload do feed)
+  API-->>SO: payload recebido
+  SO->>IM: entregar payload
+  IM->>CR: verificar conflitos
+  alt conflito detectado
+    CR-->>IM: merge determinístico (LWW ou regra de domínio)
+  else sem conflito
+    IM->>R: aplicar upserts nos repositórios
+    R->>DB: upsert em lote
+  end
+  IM->>SO: atualizar lastSyncTimestamp

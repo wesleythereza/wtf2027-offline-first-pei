@@ -1,0 +1,391 @@
+{
+ "checks": [
+  {
+   "name": "[meta] edição aplicada antes do reinício",
+   "ok": true,
+   "detail": {
+    "results": [
+     {
+      "opId": "prof-0",
+      "result": "applied",
+      "version": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "[meta] edição concorrente vira conflito",
+   "ok": true,
+   "detail": {
+    "results": [
+     {
+      "opId": "terap-0",
+      "result": "conflict",
+      "conflictId": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "[meta] estado, versão e conflito recuperados após SIGKILL",
+   "ok": true,
+   "detail": {
+    "before": {
+     "version": 1,
+     "lastOpId": "prof-0",
+     "fields": {
+      "m1_objetivo": "A",
+      "m1_estrategia": "v0",
+      "m1_criterio": "v0"
+     },
+     "conflict": {
+      "id": 1,
+      "rev": 1,
+      "alternatives": [
+       {
+        "opId": "terap-0",
+        "device": "terap",
+        "field": "m1_estrategia",
+        "value": "B"
+       }
+      ],
+      "current": {
+       "m1_objetivo": "A",
+       "m1_estrategia": "v0",
+       "m1_criterio": "v0"
+      }
+     }
+    },
+    "after": {
+     "version": 1,
+     "lastOpId": "prof-0",
+     "fields": {
+      "m1_objetivo": "A",
+      "m1_estrategia": "v0",
+      "m1_criterio": "v0"
+     },
+     "conflict": {
+      "id": 1,
+      "rev": 1,
+      "alternatives": [
+       {
+        "opId": "terap-0",
+        "device": "terap",
+        "field": "m1_estrategia",
+        "value": "B"
+       }
+      ],
+      "current": {
+       "m1_objetivo": "A",
+       "m1_estrategia": "v0",
+       "m1_criterio": "v0"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "[meta] reenvio da edição aplicada devolve o resultado memorizado sem alterar o estado",
+   "ok": true,
+   "detail": {
+    "results": [
+     {
+      "opId": "prof-0",
+      "result": "applied",
+      "conflictId": null,
+      "replay": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "[meta] resolução aplicada",
+   "ok": true,
+   "detail": {
+    "result": "resolved"
+   }
+  },
+  {
+   "name": "[meta] resolução e nova versão recuperadas após SIGKILL",
+   "ok": true,
+   "detail": {
+    "version": 2,
+    "lastOpId": "res-m1-1",
+    "fields": {
+     "m1_objetivo": "A",
+     "m1_estrategia": "B",
+     "m1_criterio": "v0"
+    },
+    "conflict": null
+   }
+  },
+  {
+   "name": "[meta] reenvio da resolução após reinício devolve o resultado memorizado",
+   "ok": true,
+   "detail": {
+    "result": "resolved",
+    "replay": true
+   }
+  },
+  {
+   "name": "[meta] nova edição sobre a versão recuperada é aplicada",
+   "ok": true,
+   "detail": {
+    "results": [
+     {
+      "opId": "prof-1",
+      "result": "applied",
+      "version": 3
+     }
+    ]
+   }
+  },
+  {
+   "name": "[meta] histórico sem aplicação duplicada",
+   "ok": true,
+   "detail": [
+    {
+     "unit": "m1",
+     "version": 1,
+     "opId": "prof-0",
+     "field": "m1_objetivo",
+     "value": "A",
+     "device": "prof"
+    },
+    {
+     "unit": "m1",
+     "version": 2,
+     "opId": "res-m1-1",
+     "field": "m1_objetivo",
+     "value": "A",
+     "device": "revisor"
+    },
+    {
+     "unit": "m1",
+     "version": 2,
+     "opId": "res-m1-1",
+     "field": "m1_estrategia",
+     "value": "B",
+     "device": "revisor"
+    },
+    {
+     "unit": "m1",
+     "version": 3,
+     "opId": "prof-1",
+     "field": "m1_objetivo",
+     "value": "C",
+     "device": "prof"
+    }
+   ]
+  },
+  {
+   "name": "[meta] servidor recusa banco criado com outra unidade",
+   "ok": true
+  },
+  {
+   "name": "[field] edição aplicada antes do reinício",
+   "ok": true,
+   "detail": {
+    "results": [
+     {
+      "opId": "prof-0",
+      "result": "applied",
+      "version": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "[field] edição concorrente vira conflito",
+   "ok": true,
+   "detail": {
+    "results": [
+     {
+      "opId": "terap-0",
+      "result": "conflict",
+      "conflictId": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "[field] estado, versão e conflito recuperados após SIGKILL",
+   "ok": true,
+   "detail": {
+    "before": {
+     "version": 1,
+     "lastOpId": "prof-0",
+     "fields": {
+      "m1_objetivo": "A"
+     },
+     "conflict": {
+      "id": 1,
+      "rev": 1,
+      "alternatives": [
+       {
+        "opId": "terap-0",
+        "device": "terap",
+        "field": "m1_objetivo",
+        "value": "B"
+       }
+      ],
+      "current": {
+       "m1_objetivo": "A"
+      }
+     }
+    },
+    "after": {
+     "version": 1,
+     "lastOpId": "prof-0",
+     "fields": {
+      "m1_objetivo": "A"
+     },
+     "conflict": {
+      "id": 1,
+      "rev": 1,
+      "alternatives": [
+       {
+        "opId": "terap-0",
+        "device": "terap",
+        "field": "m1_objetivo",
+        "value": "B"
+       }
+      ],
+      "current": {
+       "m1_objetivo": "A"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "[field] reenvio da edição aplicada devolve o resultado memorizado sem alterar o estado",
+   "ok": true,
+   "detail": {
+    "results": [
+     {
+      "opId": "prof-0",
+      "result": "applied",
+      "conflictId": null,
+      "replay": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "[field] resolução aplicada",
+   "ok": true,
+   "detail": {
+    "result": "resolved"
+   }
+  },
+  {
+   "name": "[field] resolução e nova versão recuperadas após SIGKILL",
+   "ok": true,
+   "detail": {
+    "version": 2,
+    "lastOpId": "res-m1_objetivo-1",
+    "fields": {
+     "m1_objetivo": "B"
+    },
+    "conflict": null
+   }
+  },
+  {
+   "name": "[field] reenvio da resolução após reinício devolve o resultado memorizado",
+   "ok": true,
+   "detail": {
+    "result": "resolved",
+    "replay": true
+   }
+  },
+  {
+   "name": "[field] nova edição sobre a versão recuperada é aplicada",
+   "ok": true,
+   "detail": {
+    "results": [
+     {
+      "opId": "prof-1",
+      "result": "applied",
+      "version": 3
+     }
+    ]
+   }
+  },
+  {
+   "name": "[field] histórico sem aplicação duplicada",
+   "ok": true,
+   "detail": [
+    {
+     "unit": "m1_objetivo",
+     "version": 1,
+     "opId": "prof-0",
+     "field": "m1_objetivo",
+     "value": "A",
+     "device": "prof"
+    },
+    {
+     "unit": "m1_objetivo",
+     "version": 2,
+     "opId": "res-m1_objetivo-1",
+     "field": "m1_objetivo",
+     "value": "B",
+     "device": "revisor"
+    },
+    {
+     "unit": "m1_objetivo",
+     "version": 3,
+     "opId": "prof-1",
+     "field": "m1_objetivo",
+     "value": "C",
+     "device": "prof"
+    }
+   ]
+  },
+  {
+   "name": "[field] servidor recusa banco criado com outra unidade",
+   "ok": true
+  },
+  {
+   "name": "[eventos] reenvio após SIGKILL do servidor não duplica registros",
+   "ok": true,
+   "detail": {
+    "rows": 3,
+    "distinct": 3,
+    "outOfOrder": 0,
+    "requests": 1,
+    "bytesIn": 288,
+    "seqs": [
+     0,
+     1,
+     2
+    ],
+    "procMsTotal": 0.499164,
+    "procReq": 1,
+    "recordsIn": 3
+   }
+  },
+  {
+   "name": "[eventos] pares (dispositivo, sequência) recuperados na ordem",
+   "ok": true,
+   "detail": [
+    {
+     "device": "tablet-01",
+     "seq": 0,
+     "id": "00000000-0000-4000-8000-000000000000"
+    },
+    {
+     "device": "tablet-01",
+     "seq": 1,
+     "id": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+     "device": "tablet-01",
+     "seq": 2,
+     "id": "00000000-0000-4000-8000-000000000002"
+    }
+   ]
+  }
+ ],
+ "failed": 0
+}

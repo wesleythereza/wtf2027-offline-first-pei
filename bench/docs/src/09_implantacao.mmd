@@ -1,0 +1,26 @@
+%% Implantação prevista — projeto de origem (TCC)
+flowchart LR
+  subgraph CLI[Cliente]
+    APP[App móvel React Native<br/>Android e iOS<br/>offline-first]
+    LOC[Banco local<br/>WatermelonDB / MMKV<br/>outbox e inbox cifrados]
+  end
+  subgraph NET[Rede e segurança]
+    LB[Load balancer / API gateway<br/>TLS 1.3, roteamento e limitação de taxa]
+  end
+  PODS[Pods do BFF<br/>Docker / Kubernetes<br/>N réplicas, escalonamento horizontal, CI e CD]
+  FCM[FCM - Android]; APNS[APNs - iOS]
+  IDP[Provedor OIDC ou Magic Link<br/>emissão de JWT, OAuth2]
+  OTEL[Tracing distribuído<br/>OpenTelemetry]; SEN[Erros e logs<br/>Sentry]; PROM[Métricas<br/>Prometheus e Grafana]
+  S3[S3 ou MinIO<br/>mídias educacionais, URLs assinadas]
+  PGD[(PostgreSQL gerenciado<br/>cifragem em repouso, backup automático)]
+  APP --- LOC
+  APP -->|HTTPS / REST| LB
+  LB -->|encaminha requisições| PODS
+  PODS -->|push| FCM
+  PODS -->|push| APNS
+  PODS -->|JWT / OIDC| IDP
+  PODS --> OTEL
+  PODS --> SEN
+  PODS --> PROM
+  PODS -->|upload e download| S3
+  PODS -->|CRUD| PGD

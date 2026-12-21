@@ -1,0 +1,105 @@
+%% Modelo de dados do projeto de origem (TCC)
+erDiagram
+  USER ||--o{ STUDENT : "é responsável por"
+  USER ||--o{ OUTBOXEVENT : registra
+  USER ||--o{ INBOXEVENT : recebe
+  STUDENT ||--o{ IEP : possui
+  IEP ||--o{ GOAL : define
+  GOAL ||--o{ ACTIVITYINSTANCE : vincula
+  STUDENT ||--o{ ACTIVITYINSTANCE : executa
+  ACTIVITY ||--o{ ACTIVITYINSTANCE : "tem instâncias"
+  ACTIVITY ||--o{ MEDIA : usa
+  ACTIVITYINSTANCE ||--o{ PROGRESSRECORD : gera
+  USER {
+    uuid id PK
+    string name
+    string email
+    string password_hash
+    string role
+    datetime created_at
+    datetime updated_at
+  }
+  STUDENT {
+    uuid id PK
+    string name
+    date birth_date
+    string diagnosis
+    string support_level
+    uuid guardian_id FK
+    datetime created_at
+    datetime updated_at
+  }
+  IEP {
+    uuid id PK
+    uuid student_id FK
+    string title
+    text description
+    date start_date
+    date end_date
+    datetime created_at
+    datetime updated_at
+  }
+  GOAL {
+    uuid id PK
+    uuid iep_id FK
+    string title
+    text description
+    string domain
+    boolean achieved
+    datetime created_at
+    datetime updated_at
+  }
+  ACTIVITY {
+    uuid id PK
+    string title
+    text description
+    string type
+    string difficulty
+    boolean active
+    datetime created_at
+    datetime updated_at
+  }
+  MEDIA {
+    uuid id PK
+    uuid activity_id FK
+    string file_url
+    string file_type
+    string alt_text
+    datetime created_at
+    datetime updated_at
+  }
+  ACTIVITYINSTANCE {
+    uuid id PK
+    uuid activity_id FK
+    uuid student_id FK
+    uuid goal_id FK
+    date assigned_at
+    boolean completed
+    datetime created_at
+    datetime updated_at
+  }
+  PROGRESSRECORD {
+    uuid id PK
+    uuid activity_instance_id FK
+    integer attempts
+    integer correct_answers
+    integer wrong_answers
+    integer time_spent_seconds
+    datetime completed_at
+    datetime synced_at
+  }
+  OUTBOXEVENT {
+    uuid id PK
+    string event_type
+    json payload
+    string status
+    datetime created_at
+    datetime synced_at
+  }
+  INBOXEVENT {
+    uuid id PK
+    string event_type
+    json payload
+    datetime received_at
+    datetime processed_at
+  }

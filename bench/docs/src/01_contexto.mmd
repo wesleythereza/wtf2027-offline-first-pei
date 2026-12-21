@@ -1,0 +1,11 @@
+%% Diagrama de contexto (C4 nível 1) — projeto de origem (TCC)
+flowchart TD
+  EDU[Educador / Terapeuta] -->|Cria PEI, gerencia atividades| SYS
+  RESP[Responsável / Pais] -->|Consulta relatórios e progresso| SYS
+  CRI[Criança com TEA] -->|Realiza atividades educacionais| SYS
+  ADM[Administrador escolar] -->|Gerencia usuários e permissões| SYS
+  SYS[Aplicativo educacional offline-first]
+  SYS -->|Autenticação JWT / OIDC| AUTH[Serviço de autenticação<br/>OIDC / Magic Link]
+  SYS -->|Upload e download de mídias| OBJ[Object storage<br/>S3 / MinIO]
+  SYS -->|Envio de notificações| NOT[Serviço de notificações<br/>FCM / APNs]
+  SYS -->|Métricas, logs e erros| OBS[Observabilidade<br/>OpenTelemetry / Prometheus / Sentry]

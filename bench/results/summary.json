@@ -1,0 +1,3922 @@
+{
+ "summary": {
+  "S5P|P1|online|300": {
+   "reps": 10,
+   "scheduled": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "started": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 297.0,
+    "min": 297.0,
+    "max": 297.0
+   },
+   "confirmedServer": {
+    "mean": 297.0,
+    "min": 297.0,
+    "max": 297.0
+   },
+   "lost": {
+    "mean": 3.0,
+    "min": 3.0,
+    "max": 3.0
+   },
+   "lostSilent": {
+    "mean": 3.0,
+    "min": 3.0,
+    "max": 3.0
+   },
+   "lostNotified": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "duplicates": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "outOfOrder": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "requests": {
+    "mean": 297.0,
+    "min": 297.0,
+    "max": 297.0
+   },
+   "kills": {
+    "mean": 3.0,
+    "min": 3.0,
+    "max": 3.0
+   },
+   "serverNotUser": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "drainMs": {
+    "median": 6804.5,
+    "min": 6791.0,
+    "max": 6844.0
+   },
+   "drainAfterGenMs": {
+    "median": 20.0,
+    "min": 20.0,
+    "max": 21.0
+   },
+   "latP50": {
+    "median": 1.854104499972891,
+    "min": 1.8168919999152422,
+    "max": 1.9403979999478906
+   },
+   "latP95": {
+    "median": 3.5674995000008485,
+    "min": 3.2933337999973444,
+    "max": 3.960703799943439
+   },
+   "procMsPerRecord": {
+    "median": 0.6020399292929293,
+    "min": 0.5593532356902362,
+    "max": 0.6332907676767682
+   },
+   "lostPct": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "seqComplete": true,
+   "finished": 10
+  },
+  "S5P|P1|queue-naive|1000": {
+   "reps": 10,
+   "scheduled": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "started": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "confirmedServer": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "lost": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "duplicates": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "outOfOrder": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "requests": {
+    "mean": 20.0,
+    "min": 20.0,
+    "max": 20.0
+   },
+   "kills": {
+    "mean": 3.0,
+    "min": 3.0,
+    "max": 3.0
+   },
+   "serverNotUser": null,
+   "drainMs": {
+    "median": 230.5,
+    "min": 209.0,
+    "max": 273.0
+   },
+   "drainAfterGenMs": {
+    "median": 739.5,
+    "min": 714.0,
+    "max": 780.0
+   },
+   "latP50": {
+    "median": 0.12562824998167343,
+    "min": 0.11174249998293817,
+    "max": 0.13871599995763972
+   },
+   "latP95": {
+    "median": 0.2442724250082392,
+    "min": 0.19952799998573026,
+    "max": 0.31586810008739113
+   },
+   "procMsPerRecord": {
+    "median": 0.011582857,
+    "min": 0.010758331000000003,
+    "max": 0.013903484
+   },
+   "lostPct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seqComplete": true,
+   "finished": 10
+  },
+  "S5P|P1|queue-proposed|1000": {
+   "reps": 10,
+   "scheduled": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "started": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "confirmedServer": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "lost": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "duplicates": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "outOfOrder": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "requests": {
+    "mean": 20.0,
+    "min": 20.0,
+    "max": 20.0
+   },
+   "kills": {
+    "mean": 3.0,
+    "min": 3.0,
+    "max": 3.0
+   },
+   "serverNotUser": null,
+   "drainMs": {
+    "median": 217.5,
+    "min": 200.0,
+    "max": 237.0
+   },
+   "drainAfterGenMs": {
+    "median": 725.5,
+    "min": 705.0,
+    "max": 746.0
+   },
+   "latP50": {
+    "median": 0.1310007500287611,
+    "min": 0.11485349998110905,
+    "max": 0.1443839999847114
+   },
+   "latP95": {
+    "median": 0.2556660250353161,
+    "min": 0.20932735005044378,
+    "max": 0.29578429996035993
+   },
+   "procMsPerRecord": {
+    "median": 0.013352712499999999,
+    "min": 0.012869162,
+    "max": 0.014680267000000002
+   },
+   "lostPct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seqComplete": true,
+   "finished": 10
+  },
+  "S5P|P2|online|300": {
+   "reps": 10,
+   "scheduled": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "started": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 297.0,
+    "min": 297.0,
+    "max": 297.0
+   },
+   "confirmedServer": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "lost": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "duplicates": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "outOfOrder": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "requests": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "kills": {
+    "mean": 3.0,
+    "min": 3.0,
+    "max": 3.0
+   },
+   "serverNotUser": {
+    "mean": 3.0,
+    "min": 3.0,
+    "max": 3.0
+   },
+   "drainMs": {
+    "median": 6820.0,
+    "min": 6791.0,
+    "max": 6875.0
+   },
+   "drainAfterGenMs": {
+    "median": 20.0,
+    "min": 20.0,
+    "max": 21.0
+   },
+   "latP50": {
+    "median": 1.8842145000235178,
+    "min": 1.8006230000173673,
+    "max": 1.9684439999982715
+   },
+   "latP95": {
+    "median": 3.6348183999885775,
+    "min": 3.173965599993243,
+    "max": 4.239122200082056
+   },
+   "procMsPerRecord": {
+    "median": 0.6290406016666669,
+    "min": 0.5743141100000001,
+    "max": 0.6753323299999997
+   },
+   "lostPct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seqComplete": true,
+   "finished": 10
+  },
+  "S5P|P2|queue-naive|1000": {
+   "reps": 10,
+   "scheduled": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "started": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "confirmedServer": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "lost": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "duplicates": {
+    "mean": 150.0,
+    "min": 150.0,
+    "max": 150.0
+   },
+   "outOfOrder": {
+    "mean": 147.0,
+    "min": 147.0,
+    "max": 147.0
+   },
+   "requests": {
+    "mean": 23.0,
+    "min": 23.0,
+    "max": 23.0
+   },
+   "kills": {
+    "mean": 3.0,
+    "min": 3.0,
+    "max": 3.0
+   },
+   "serverNotUser": null,
+   "drainMs": {
+    "median": 511.5,
+    "min": 278.0,
+    "max": 799.0
+   },
+   "drainAfterGenMs": {
+    "median": 1019.5,
+    "min": 789.0,
+    "max": 1305.0
+   },
+   "latP50": {
+    "median": 0.12821925000753254,
+    "min": 0.10546300001442432,
+    "max": 0.1704409999656491
+   },
+   "latP95": {
+    "median": 0.24357482499908656,
+    "min": 0.20162140007014387,
+    "max": 0.2712634499592241
+   },
+   "procMsPerRecord": {
+    "median": 0.011735942608695654,
+    "min": 0.010414331304347824,
+    "max": 0.012251939130434784
+   },
+   "lostPct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seqComplete": true,
+   "finished": 10
+  },
+  "S5P|P2|queue-proposed|1000": {
+   "reps": 10,
+   "scheduled": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "started": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "confirmedServer": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "lost": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "duplicates": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "outOfOrder": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "requests": {
+    "mean": 23.0,
+    "min": 23.0,
+    "max": 23.0
+   },
+   "kills": {
+    "mean": 3.0,
+    "min": 3.0,
+    "max": 3.0
+   },
+   "serverNotUser": null,
+   "drainMs": {
+    "median": 707.0,
+    "min": 293.0,
+    "max": 1145.0
+   },
+   "drainAfterGenMs": {
+    "median": 1211.5,
+    "min": 800.0,
+    "max": 1653.0
+   },
+   "latP50": {
+    "median": 0.1303567500144709,
+    "min": 0.11308599996846169,
+    "max": 0.14637400000356138
+   },
+   "latP95": {
+    "median": 0.25055497497960455,
+    "min": 0.21861050002044066,
+    "max": 0.29198620000388475
+   },
+   "procMsPerRecord": {
+    "median": 0.013229713043478262,
+    "min": 0.012802016521739132,
+    "max": 0.014256711304347826
+   },
+   "lostPct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seqComplete": true,
+   "finished": 10
+  },
+  "S5P|P3|online|300": {
+   "reps": 10,
+   "scheduled": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "started": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "confirmedServer": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "lost": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "duplicates": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "outOfOrder": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "requests": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "kills": {
+    "mean": 3.0,
+    "min": 3.0,
+    "max": 3.0
+   },
+   "serverNotUser": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "drainMs": {
+    "median": 6825.0,
+    "min": 6803.0,
+    "max": 6858.0
+   },
+   "drainAfterGenMs": {
+    "median": 20.5,
+    "min": 19.0,
+    "max": 21.0
+   },
+   "latP50": {
+    "median": 1.8912932500243187,
+    "min": 1.848604500060901,
+    "max": 1.9617925000493415
+   },
+   "latP95": {
+    "median": 3.596706700013604,
+    "min": 3.3002586499671476,
+    "max": 4.006089300027818
+   },
+   "procMsPerRecord": {
+    "median": 0.6205788099999999,
+    "min": 0.5832728799999999,
+    "max": 0.65377613
+   },
+   "lostPct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seqComplete": true,
+   "finished": 10
+  },
+  "S5P|P3|queue-naive|1000": {
+   "reps": 10,
+   "scheduled": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "started": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "confirmedServer": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "lost": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "duplicates": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "outOfOrder": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "requests": {
+    "mean": 20.0,
+    "min": 20.0,
+    "max": 20.0
+   },
+   "kills": {
+    "mean": 3.0,
+    "min": 3.0,
+    "max": 3.0
+   },
+   "serverNotUser": null,
+   "drainMs": {
+    "median": 541.5,
+    "min": 233.0,
+    "max": 906.0
+   },
+   "drainAfterGenMs": {
+    "median": 1049.0,
+    "min": 745.0,
+    "max": 1417.0
+   },
+   "latP50": {
+    "median": 0.12492450000718236,
+    "min": 0.10867200000211596,
+    "max": 0.1440895000123419
+   },
+   "latP95": {
+    "median": 0.2445185500080697,
+    "min": 0.21150860007037403,
+    "max": 0.30517525005270724
+   },
+   "procMsPerRecord": {
+    "median": 0.011979769000000001,
+    "min": 0.011300032000000003,
+    "max": 0.015766421999999995
+   },
+   "lostPct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seqComplete": true,
+   "finished": 10
+  },
+  "S5P|P3|queue-proposed|1000": {
+   "reps": 10,
+   "scheduled": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "started": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "confirmedServer": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "lost": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "duplicates": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "outOfOrder": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "requests": {
+    "mean": 20.0,
+    "min": 20.0,
+    "max": 20.0
+   },
+   "kills": {
+    "mean": 3.0,
+    "min": 3.0,
+    "max": 3.0
+   },
+   "serverNotUser": null,
+   "drainMs": {
+    "median": 409.0,
+    "min": 223.0,
+    "max": 1353.0
+   },
+   "drainAfterGenMs": {
+    "median": 913.0,
+    "min": 726.0,
+    "max": 1861.0
+   },
+   "latP50": {
+    "median": 0.12676300000748597,
+    "min": 0.09522649995051324,
+    "max": 0.14594700001180172
+   },
+   "latP95": {
+    "median": 0.2512151500035542,
+    "min": 0.1946661000489257,
+    "max": 0.26739864991395734
+   },
+   "procMsPerRecord": {
+    "median": 0.0139773495,
+    "min": 0.013085848000000002,
+    "max": 0.017728933000000002
+   },
+   "lostPct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seqComplete": true,
+   "finished": 10
+  },
+  "S4L|L1|queue-naive|500": {
+   "reps": 10,
+   "scheduled": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "started": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "confirmedServer": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "lost": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "duplicates": {
+    "mean": 45.0,
+    "min": 0.0,
+    "max": 100.0
+   },
+   "outOfOrder": {
+    "mean": 139.7,
+    "min": 50.0,
+    "max": 249.0
+   },
+   "requests": {
+    "mean": 10.9,
+    "min": 10.0,
+    "max": 12.0
+   },
+   "kills": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "serverNotUser": null,
+   "drainMs": {
+    "median": 1383.5,
+    "min": 786.0,
+    "max": 2493.0
+   },
+   "drainAfterGenMs": {
+    "median": 4396.5,
+    "min": 3801.0,
+    "max": 5504.0
+   },
+   "latP50": {
+    "median": 0.15630875001079403,
+    "min": 0.1426839999621734,
+    "max": 0.20565249992068857
+   },
+   "latP95": {
+    "median": 0.2489859248889843,
+    "min": 0.2205179498530924,
+    "max": 0.32453595018014264
+   },
+   "procMsPerRecord": {
+    "median": 0.015311305454545456,
+    "min": 0.014376181818181817,
+    "max": 0.01996976
+   },
+   "lostPct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seqComplete": true,
+   "finished": 10
+  },
+  "S4L|L1|queue-proposed|500": {
+   "reps": 10,
+   "scheduled": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "started": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "confirmedServer": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "lost": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "duplicates": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "outOfOrder": {
+    "mean": 55.0,
+    "min": 0.0,
+    "max": 100.0
+   },
+   "requests": {
+    "mean": 11.0,
+    "min": 10.0,
+    "max": 12.0
+   },
+   "kills": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "serverNotUser": null,
+   "drainMs": {
+    "median": 1656.5,
+    "min": 1229.0,
+    "max": 2109.0
+   },
+   "drainAfterGenMs": {
+    "median": 4665.5,
+    "min": 4240.0,
+    "max": 5121.0
+   },
+   "latP50": {
+    "median": 0.16424825001740828,
+    "min": 0.13367650005966425,
+    "max": 0.1802134999888949
+   },
+   "latP95": {
+    "median": 0.2595056999940425,
+    "min": 0.2455657501704991,
+    "max": 0.2911636500502936
+   },
+   "procMsPerRecord": {
+    "median": 0.0163521445,
+    "min": 0.014709354999999999,
+    "max": 0.017529918181818184
+   },
+   "lostPct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seqComplete": true,
+   "finished": 10
+  },
+  "S4L|L2|queue-naive|500": {
+   "reps": 10,
+   "scheduled": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "started": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "confirmedServer": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "lost": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "duplicates": {
+    "mean": 505.0,
+    "min": 200.0,
+    "max": 900.0
+   },
+   "outOfOrder": {
+    "mean": 531.4,
+    "min": 249.0,
+    "max": 943.0
+   },
+   "requests": {
+    "mean": 20.1,
+    "min": 14.0,
+    "max": 28.0
+   },
+   "kills": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "serverNotUser": null,
+   "drainMs": {
+    "median": 21721.5,
+    "min": 14735.0,
+    "max": 34249.0
+   },
+   "drainAfterGenMs": {
+    "median": 24734.0,
+    "min": 17748.0,
+    "max": 37258.0
+   },
+   "latP50": {
+    "median": 0.16378399994573556,
+    "min": 0.1360470000654459,
+    "max": 0.18319249991327524
+   },
+   "latP95": {
+    "median": 0.25594462503213433,
+    "min": 0.20880405001807953,
+    "max": 0.3911169000319205
+   },
+   "procMsPerRecord": {
+    "median": 0.016776884619047618,
+    "min": 0.015998174814814817,
+    "max": 0.018160022857142858
+   },
+   "lostPct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seqComplete": true,
+   "finished": 10
+  },
+  "S4L|L2|queue-proposed|500": {
+   "reps": 10,
+   "scheduled": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "started": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "confirmedServer": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "lost": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "duplicates": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "outOfOrder": {
+    "mean": 65.0,
+    "min": 0.0,
+    "max": 150.0
+   },
+   "requests": {
+    "mean": 21.8,
+    "min": 15.0,
+    "max": 31.0
+   },
+   "kills": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "serverNotUser": null,
+   "drainMs": {
+    "median": 24975.5,
+    "min": 16072.0,
+    "max": 33389.0
+   },
+   "drainAfterGenMs": {
+    "median": 27984.5,
+    "min": 19085.0,
+    "max": 36404.0
+   },
+   "latP50": {
+    "median": 0.1579337500152178,
+    "min": 0.1341885000001639,
+    "max": 0.19536449993029237
+   },
+   "latP95": {
+    "median": 0.26429002493387066,
+    "min": 0.2182213499792851,
+    "max": 0.3050943501526489
+   },
+   "procMsPerRecord": {
+    "median": 0.017319148724340178,
+    "min": 0.016465076923076923,
+    "max": 0.018452659200000006
+   },
+   "lostPct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seqComplete": true,
+   "finished": 10
+  },
+  "S1||online|300": {
+   "reps": 10,
+   "scheduled": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "started": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "confirmedServer": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "lost": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "duplicates": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "outOfOrder": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "requests": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "kills": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "serverNotUser": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "drainMs": {
+    "median": 6722.0,
+    "min": 6709.0,
+    "max": 6775.0
+   },
+   "drainAfterGenMs": {
+    "median": 20.0,
+    "min": 19.0,
+    "max": 21.0
+   },
+   "latP50": {
+    "median": 1.8316552499891259,
+    "min": 1.7864650000119582,
+    "max": 1.8621725001139566
+   },
+   "latP95": {
+    "median": 3.174194174940931,
+    "min": 2.8768024999764763,
+    "max": 3.5835108500206885
+   },
+   "procMsPerRecord": {
+    "median": 0.6241482416666662,
+    "min": 0.5793227966666671,
+    "max": 0.7864525299999994
+   },
+   "lostPct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seqComplete": true,
+   "finished": 10
+  },
+  "S1||queue-naive|300": {
+   "reps": 10,
+   "scheduled": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "started": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "confirmedServer": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "lost": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "duplicates": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "outOfOrder": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "requests": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "kills": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "serverNotUser": null,
+   "drainMs": {
+    "median": 6260.0,
+    "min": 6244.0,
+    "max": 6271.0
+   },
+   "drainAfterGenMs": {
+    "median": 28.5,
+    "min": 22.0,
+    "max": 41.0
+   },
+   "latP50": {
+    "median": 0.44734400004381314,
+    "min": 0.4346925000427291,
+    "max": 0.45918050000909716
+   },
+   "latP95": {
+    "median": 0.6476735249278136,
+    "min": 0.617457949917298,
+    "max": 0.7186807500896977
+   },
+   "procMsPerRecord": {
+    "median": 0.5525550399999997,
+    "min": 0.5181584066666667,
+    "max": 0.5801016533333333
+   },
+   "lostPct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seqComplete": true,
+   "finished": 10
+  },
+  "S1||queue-proposed|300": {
+   "reps": 10,
+   "scheduled": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "started": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "confirmedServer": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "lost": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "duplicates": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "outOfOrder": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "requests": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "kills": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "serverNotUser": null,
+   "drainMs": {
+    "median": 6271.5,
+    "min": 6242.0,
+    "max": 6295.0
+   },
+   "drainAfterGenMs": {
+    "median": 32.0,
+    "min": 24.0,
+    "max": 40.0
+   },
+   "latP50": {
+    "median": 0.4478834999608807,
+    "min": 0.4409260000102222,
+    "max": 0.48823950008954853
+   },
+   "latP95": {
+    "median": 0.682125625095796,
+    "min": 0.6347096001612959,
+    "max": 0.7074817001470366
+   },
+   "procMsPerRecord": {
+    "median": 0.5726857066666667,
+    "min": 0.5529599033333334,
+    "max": 0.63071522
+   },
+   "lostPct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seqComplete": true,
+   "finished": 10
+  },
+  "S2||online|10": {
+   "reps": 3,
+   "scheduled": {
+    "mean": 10.0,
+    "min": 10.0,
+    "max": 10.0
+   },
+   "started": {
+    "mean": 10.0,
+    "min": 10.0,
+    "max": 10.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "confirmedServer": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lost": {
+    "mean": 10.0,
+    "min": 10.0,
+    "max": 10.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 10.0,
+    "min": 10.0,
+    "max": 10.0
+   },
+   "duplicates": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "outOfOrder": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "requests": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "kills": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "serverNotUser": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "drainMs": {
+    "median": -10017.0,
+    "min": -10017.0,
+    "max": -10015.0
+   },
+   "drainAfterGenMs": {
+    "median": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "latP50": {
+    "median": 604.1735570000019,
+    "min": 604.065111999982,
+    "max": 604.5559815000743
+   },
+   "latP95": {
+    "median": 608.9384902499617,
+    "min": 608.8724891499035,
+    "max": 609.6154222000623
+   },
+   "procMsPerRecord": null,
+   "lostPct": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "seqComplete": true,
+   "finished": 3
+  },
+  "S2||queue-naive|10": {
+   "reps": 10,
+   "scheduled": {
+    "mean": 10.0,
+    "min": 10.0,
+    "max": 10.0
+   },
+   "started": {
+    "mean": 10.0,
+    "min": 10.0,
+    "max": 10.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 10.0,
+    "min": 10.0,
+    "max": 10.0
+   },
+   "confirmedServer": {
+    "mean": 10.0,
+    "min": 10.0,
+    "max": 10.0
+   },
+   "lost": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "duplicates": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "outOfOrder": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "requests": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "kills": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "serverNotUser": null,
+   "drainMs": {
+    "median": 932.0,
+    "min": 239.0,
+    "max": 1718.0
+   },
+   "drainAfterGenMs": {
+    "median": 10948.5,
+    "min": 10259.0,
+    "max": 11736.0
+   },
+   "latP50": {
+    "median": 0.19822799996472895,
+    "min": 0.17562999995425344,
+    "max": 0.31051650003064424
+   },
+   "latP95": {
+    "median": 0.30518257512594565,
+    "min": 0.2584484997903928,
+    "max": 0.44972989995731033
+   },
+   "procMsPerRecord": {
+    "median": 0.07863495000000001,
+    "min": 0.06586800000000001,
+    "max": 0.11320079999999999
+   },
+   "lostPct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seqComplete": true,
+   "finished": 10
+  },
+  "S2||queue-proposed|10": {
+   "reps": 10,
+   "scheduled": {
+    "mean": 10.0,
+    "min": 10.0,
+    "max": 10.0
+   },
+   "started": {
+    "mean": 10.0,
+    "min": 10.0,
+    "max": 10.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 10.0,
+    "min": 10.0,
+    "max": 10.0
+   },
+   "confirmedServer": {
+    "mean": 10.0,
+    "min": 10.0,
+    "max": 10.0
+   },
+   "lost": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "duplicates": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "outOfOrder": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "requests": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "kills": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "serverNotUser": null,
+   "drainMs": {
+    "median": 457.5,
+    "min": 56.0,
+    "max": 1442.0
+   },
+   "drainAfterGenMs": {
+    "median": 10476.5,
+    "min": 10070.0,
+    "max": 11461.0
+   },
+   "latP50": {
+    "median": 0.20983675005845726,
+    "min": 0.15483899996615946,
+    "max": 0.2816719999536872
+   },
+   "latP95": {
+    "median": 0.3378560251556336,
+    "min": 0.2843768000486307,
+    "max": 0.4672961996868251
+   },
+   "procMsPerRecord": {
+    "median": 0.07668559999999999,
+    "min": 0.06481440000000001,
+    "max": 0.089675
+   },
+   "lostPct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seqComplete": true,
+   "finished": 10
+  },
+  "S2||online|100": {
+   "reps": 3,
+   "scheduled": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0
+   },
+   "started": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "confirmedServer": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lost": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0
+   },
+   "duplicates": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "outOfOrder": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "requests": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "kills": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "serverNotUser": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "drainMs": {
+    "median": -10015.0,
+    "min": -10019.0,
+    "max": -10015.0
+   },
+   "drainAfterGenMs": {
+    "median": 0.0,
+    "min": 0.0,
+    "max": 1.0
+   },
+   "latP50": {
+    "median": 603.8838090001373,
+    "min": 603.7863005000399,
+    "max": 603.9103480000049
+   },
+   "latP95": {
+    "median": 605.3914873999078,
+    "min": 605.3037403500057,
+    "max": 605.4908824498649
+   },
+   "procMsPerRecord": null,
+   "lostPct": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "seqComplete": true,
+   "finished": 3
+  },
+  "S2||queue-naive|100": {
+   "reps": 10,
+   "scheduled": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0
+   },
+   "started": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0
+   },
+   "confirmedServer": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0
+   },
+   "lost": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "duplicates": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "outOfOrder": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "requests": {
+    "mean": 2.0,
+    "min": 2.0,
+    "max": 2.0
+   },
+   "kills": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "serverNotUser": null,
+   "drainMs": {
+    "median": 298.0,
+    "min": 115.0,
+    "max": 1653.0
+   },
+   "drainAfterGenMs": {
+    "median": 10318.5,
+    "min": 10124.0,
+    "max": 11670.0
+   },
+   "latP50": {
+    "median": 0.20783099997788668,
+    "min": 0.1815615000668913,
+    "max": 0.23377399984747171
+   },
+   "latP95": {
+    "median": 0.29473457518033686,
+    "min": 0.23547369993757453,
+    "max": 0.35650625007692716
+   },
+   "procMsPerRecord": {
+    "median": 0.015427915,
+    "min": 0.014231259999999999,
+    "max": 0.018841459999999997
+   },
+   "lostPct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seqComplete": true,
+   "finished": 10
+  },
+  "S2||queue-proposed|100": {
+   "reps": 10,
+   "scheduled": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0
+   },
+   "started": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0
+   },
+   "confirmedServer": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0
+   },
+   "lost": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "duplicates": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "outOfOrder": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "requests": {
+    "mean": 2.0,
+    "min": 2.0,
+    "max": 2.0
+   },
+   "kills": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "serverNotUser": null,
+   "drainMs": {
+    "median": 636.5,
+    "min": 134.0,
+    "max": 1534.0
+   },
+   "drainAfterGenMs": {
+    "median": 10651.5,
+    "min": 10147.0,
+    "max": 11554.0
+   },
+   "latP50": {
+    "median": 0.21304950001649559,
+    "min": 0.17813699995167553,
+    "max": 0.23211400001309812
+   },
+   "latP95": {
+    "median": 0.2991764250095002,
+    "min": 0.2568526497110724,
+    "max": 0.33986079997848717
+   },
+   "procMsPerRecord": {
+    "median": 0.018407404999999998,
+    "min": 0.01606446,
+    "max": 0.02038653
+   },
+   "lostPct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seqComplete": true,
+   "finished": 10
+  },
+  "S2||queue-naive|1000": {
+   "reps": 10,
+   "scheduled": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "started": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "confirmedServer": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "lost": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "duplicates": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "outOfOrder": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "requests": {
+    "mean": 20.0,
+    "min": 20.0,
+    "max": 20.0
+   },
+   "kills": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "serverNotUser": null,
+   "drainMs": {
+    "median": 516.5,
+    "min": 89.0,
+    "max": 1775.0
+   },
+   "drainAfterGenMs": {
+    "median": 10532.5,
+    "min": 10103.0,
+    "max": 11795.0
+   },
+   "latP50": {
+    "median": 0.1277424999861978,
+    "min": 0.10282149980776012,
+    "max": 0.14169200020842254
+   },
+   "latP95": {
+    "median": 0.24241317500127474,
+    "min": 0.22144359997473656,
+    "max": 0.2746463002171367
+   },
+   "procMsPerRecord": {
+    "median": 0.0116746335,
+    "min": 0.011075637000000001,
+    "max": 0.013412135999999998
+   },
+   "lostPct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seqComplete": true,
+   "finished": 10
+  },
+  "S2||queue-proposed|1000": {
+   "reps": 10,
+   "scheduled": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "started": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "confirmedServer": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "lost": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "duplicates": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "outOfOrder": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "requests": {
+    "mean": 20.0,
+    "min": 20.0,
+    "max": 20.0
+   },
+   "kills": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "serverNotUser": null,
+   "drainMs": {
+    "median": 724.0,
+    "min": 103.0,
+    "max": 1671.0
+   },
+   "drainAfterGenMs": {
+    "median": 10738.5,
+    "min": 10120.0,
+    "max": 11689.0
+   },
+   "latP50": {
+    "median": 0.11843050003517419,
+    "min": 0.10236850008368492,
+    "max": 0.13835100014694035
+   },
+   "latP95": {
+    "median": 0.24307077492703677,
+    "min": 0.1943079495802521,
+    "max": 0.2738735500257462
+   },
+   "procMsPerRecord": {
+    "median": 0.013770372500000003,
+    "min": 0.012964797000000002,
+    "max": 0.014817549000000001
+   },
+   "lostPct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seqComplete": true,
+   "finished": 10
+  },
+  "S3||online|300": {
+   "reps": 10,
+   "scheduled": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "started": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 266.9,
+    "min": 259.0,
+    "max": 276.0
+   },
+   "confirmedServer": {
+    "mean": 267.2,
+    "min": 259.0,
+    "max": 276.0
+   },
+   "lost": {
+    "mean": 32.8,
+    "min": 24.0,
+    "max": 41.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 32.8,
+    "min": 24.0,
+    "max": 41.0
+   },
+   "duplicates": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "outOfOrder": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "requests": {
+    "mean": 267.2,
+    "min": 259.0,
+    "max": 276.0
+   },
+   "kills": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "serverNotUser": {
+    "mean": 0.3,
+    "min": 0.0,
+    "max": 1.0
+   },
+   "drainMs": {
+    "median": 39795.5,
+    "min": 32620.0,
+    "max": 44116.0
+   },
+   "drainAfterGenMs": {
+    "median": 50.0,
+    "min": 49.0,
+    "max": 51.0
+   },
+   "latP50": {
+    "median": 2.156271499930881,
+    "min": 2.00871350010857,
+    "max": 2.277783500030637
+   },
+   "latP95": {
+    "median": 603.9045832251431,
+    "min": 603.4691206001444,
+    "max": 603.9885346499738
+   },
+   "procMsPerRecord": {
+    "median": 0.6617312001025801,
+    "min": 0.6109260150943387,
+    "max": 0.6796285730337078
+   },
+   "lostPct": [
+    10.666666666666666,
+    13.666666666666666,
+    9.666666666666666,
+    8.0,
+    11.666666666666666,
+    9.0,
+    11.333333333333334,
+    11.0,
+    11.0,
+    13.333333333333334
+   ],
+   "seqComplete": true,
+   "finished": 10
+  },
+  "S3||queue-naive|300": {
+   "reps": 10,
+   "scheduled": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "started": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "confirmedServer": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "lost": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "duplicates": {
+    "mean": 0.1,
+    "min": 0.0,
+    "max": 1.0
+   },
+   "outOfOrder": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "requests": {
+    "mean": 109.4,
+    "min": 75.0,
+    "max": 139.0
+   },
+   "kills": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "serverNotUser": null,
+   "drainMs": {
+    "median": 16127.5,
+    "min": 15283.0,
+    "max": 19006.0
+   },
+   "drainAfterGenMs": {
+    "median": 903.0,
+    "min": 68.0,
+    "max": 3769.0
+   },
+   "latP50": {
+    "median": 0.5376457498641685,
+    "min": 0.5165144999045879,
+    "max": 0.5528849998954684
+   },
+   "latP95": {
+    "median": 0.7026078498456627,
+    "min": 0.6938371998956427,
+    "max": 0.7745691500371323
+   },
+   "procMsPerRecord": {
+    "median": 0.19135416666666671,
+    "min": 0.1383129833333333,
+    "max": 0.2589009199999998
+   },
+   "lostPct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seqComplete": true,
+   "finished": 10
+  },
+  "S3||queue-proposed|300": {
+   "reps": 10,
+   "scheduled": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "started": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "confirmedServer": {
+    "mean": 300.0,
+    "min": 300.0,
+    "max": 300.0
+   },
+   "lost": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "duplicates": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "outOfOrder": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "requests": {
+    "mean": 105.9,
+    "min": 66.0,
+    "max": 138.0
+   },
+   "kills": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "serverNotUser": null,
+   "drainMs": {
+    "median": 16778.0,
+    "min": 15288.0,
+    "max": 18195.0
+   },
+   "drainAfterGenMs": {
+    "median": 1548.5,
+    "min": 52.0,
+    "max": 2958.0
+   },
+   "latP50": {
+    "median": 0.5332742502214387,
+    "min": 0.5154389997478575,
+    "max": 0.579094999935478
+   },
+   "latP95": {
+    "median": 0.726028949918691,
+    "min": 0.6898513497551905,
+    "max": 0.8189571999711917
+   },
+   "procMsPerRecord": {
+    "median": 0.20064670166666665,
+    "min": 0.1254211561461794,
+    "max": 0.29023754333333346
+   },
+   "lostPct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seqComplete": true,
+   "finished": 10
+  },
+  "S4|resp0.1|online|500": {
+   "reps": 3,
+   "scheduled": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "started": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 498.6666666666667,
+    "min": 498.0,
+    "max": 499.0
+   },
+   "confirmedServer": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "lost": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "duplicates": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "outOfOrder": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "requests": {
+    "mean": 556.0,
+    "min": 556.0,
+    "max": 556.0
+   },
+   "kills": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "serverNotUser": {
+    "mean": 1.3333333333333333,
+    "min": 1.0,
+    "max": 2.0
+   },
+   "drainMs": {
+    "median": 114798.0,
+    "min": 110149.0,
+    "max": 114999.0
+   },
+   "drainAfterGenMs": {
+    "median": 20.0,
+    "min": 20.0,
+    "max": 20.0
+   },
+   "latP50": {
+    "median": 181.21717849979177,
+    "min": 174.90509500005282,
+    "max": 187.7653200000059
+   },
+   "latP95": {
+    "median": 535.3002324999301,
+    "min": 521.0618693002032,
+    "max": 572.1072886001549
+   },
+   "procMsPerRecord": {
+    "median": 0.6796137715827344,
+    "min": 0.6647619316546766,
+    "max": 0.7097630071942445
+   },
+   "lostPct": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seqComplete": true,
+   "finished": 3
+  },
+  "S4|resp0.1|queue-naive|500": {
+   "reps": 10,
+   "scheduled": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "started": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "confirmedServer": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "lost": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "duplicates": {
+    "mean": 40.0,
+    "min": 0.0,
+    "max": 150.0
+   },
+   "outOfOrder": {
+    "mean": 119.3,
+    "min": 50.0,
+    "max": 198.0
+   },
+   "requests": {
+    "mean": 10.8,
+    "min": 10.0,
+    "max": 13.0
+   },
+   "kills": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "serverNotUser": null,
+   "drainMs": {
+    "median": 1863.5,
+    "min": 1200.0,
+    "max": 2488.0
+   },
+   "drainAfterGenMs": {
+    "median": 4876.0,
+    "min": 4208.0,
+    "max": 5490.0
+   },
+   "latP50": {
+    "median": 0.1606104999082163,
+    "min": 0.1388989998959005,
+    "max": 0.17710900004021823
+   },
+   "latP95": {
+    "median": 0.2602534997742622,
+    "min": 0.195003799861297,
+    "max": 0.2681277498835696
+   },
+   "procMsPerRecord": {
+    "median": 0.015076653818181818,
+    "min": 0.014314941818181817,
+    "max": 0.01650829
+   },
+   "lostPct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seqComplete": true,
+   "finished": 10
+  },
+  "S4|resp0.1|queue-proposed|500": {
+   "reps": 10,
+   "scheduled": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "started": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "confirmedServer": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "lost": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "duplicates": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "outOfOrder": {
+    "mean": 90.0,
+    "min": 0.0,
+    "max": 200.0
+   },
+   "requests": {
+    "mean": 11.2,
+    "min": 10.0,
+    "max": 14.0
+   },
+   "kills": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "serverNotUser": null,
+   "drainMs": {
+    "median": 1935.5,
+    "min": 1029.0,
+    "max": 3025.0
+   },
+   "drainAfterGenMs": {
+    "median": 4949.5,
+    "min": 4040.0,
+    "max": 6034.0
+   },
+   "latP50": {
+    "median": 0.16457050025928766,
+    "min": 0.14880749979056418,
+    "max": 0.20354850008152425
+   },
+   "latP95": {
+    "median": 0.26153699993155877,
+    "min": 0.22973790017422285,
+    "max": 0.31353770000860093
+   },
+   "procMsPerRecord": {
+    "median": 0.01700274381818182,
+    "min": 0.01567171090909091,
+    "max": 0.017677781818181817
+   },
+   "lostPct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seqComplete": true,
+   "finished": 10
+  },
+  "S4|resp0.3|online|500": {
+   "reps": 3,
+   "scheduled": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "started": {
+    "mean": 371.3333333333333,
+    "min": 370.0,
+    "max": 373.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 356.0,
+    "min": 353.0,
+    "max": 360.0
+   },
+   "confirmedServer": {
+    "mean": 371.3333333333333,
+    "min": 370.0,
+    "max": 373.0
+   },
+   "lost": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "duplicates": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "outOfOrder": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "requests": {
+    "mean": 507.3333333333333,
+    "min": 498.0,
+    "max": 515.0
+   },
+   "kills": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "serverNotUser": {
+    "mean": 15.333333333333334,
+    "min": 13.0,
+    "max": 17.0
+   },
+   "drainMs": null,
+   "drainAfterGenMs": null,
+   "latP50": {
+    "median": 234.60889199981466,
+    "min": 229.22980499989353,
+    "max": 237.37977749970742
+   },
+   "latP95": {
+    "median": 856.3263251498803,
+    "min": 824.1213933498599,
+    "max": 916.0842005998819
+   },
+   "procMsPerRecord": {
+    "median": 0.6833587406679759,
+    "min": 0.6801334291262133,
+    "max": 0.7284131044176705
+   },
+   "lostPct": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seqComplete": true,
+   "finished": 0
+  },
+  "S4|resp0.3|queue-naive|500": {
+   "reps": 10,
+   "scheduled": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "started": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "confirmedServer": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "lost": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "duplicates": {
+    "mean": 215.0,
+    "min": 150.0,
+    "max": 350.0
+   },
+   "outOfOrder": {
+    "mean": 267.5,
+    "min": 197.0,
+    "max": 348.0
+   },
+   "requests": {
+    "mean": 14.3,
+    "min": 13.0,
+    "max": 17.0
+   },
+   "kills": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "serverNotUser": null,
+   "drainMs": {
+    "median": 2406.5,
+    "min": 1478.0,
+    "max": 4134.0
+   },
+   "drainAfterGenMs": {
+    "median": 5419.5,
+    "min": 4486.0,
+    "max": 7147.0
+   },
+   "latP50": {
+    "median": 0.15189675008878112,
+    "min": 0.14547199965454638,
+    "max": 0.1939935004338622
+   },
+   "latP95": {
+    "median": 0.2560808499227277,
+    "min": 0.2257419501431286,
+    "max": 0.2725092498585581
+   },
+   "procMsPerRecord": {
+    "median": 0.015672476205128207,
+    "min": 0.013915742500000003,
+    "max": 0.01771537058823529
+   },
+   "lostPct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seqComplete": true,
+   "finished": 10
+  },
+  "S4|resp0.3|queue-proposed|500": {
+   "reps": 10,
+   "scheduled": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "started": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "confirmedServer": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "lost": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "duplicates": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "outOfOrder": {
+    "mean": 75.0,
+    "min": 0.0,
+    "max": 150.0
+   },
+   "requests": {
+    "mean": 13.2,
+    "min": 11.0,
+    "max": 15.0
+   },
+   "kills": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "serverNotUser": null,
+   "drainMs": {
+    "median": 2303.0,
+    "min": 1345.0,
+    "max": 2737.0
+   },
+   "drainAfterGenMs": {
+    "median": 5314.0,
+    "min": 4351.0,
+    "max": 5745.0
+   },
+   "latP50": {
+    "median": 0.16799175017513335,
+    "min": 0.14743449981324375,
+    "max": 0.1941265002824366
+   },
+   "latP95": {
+    "median": 0.2676378000760451,
+    "min": 0.23208410004153845,
+    "max": 0.3009019504766911
+   },
+   "procMsPerRecord": {
+    "median": 0.01636169107142857,
+    "min": 0.01507381333333333,
+    "max": 0.024265530666666667
+   },
+   "lostPct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seqComplete": true,
+   "finished": 10
+  },
+  "S5R||online|500": {
+   "reps": 10,
+   "scheduled": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "started": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 497.0,
+    "min": 495.0,
+    "max": 498.0
+   },
+   "confirmedServer": {
+    "mean": 500.0,
+    "min": 500.0,
+    "max": 500.0
+   },
+   "lost": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "duplicates": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "outOfOrder": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "requests": {
+    "mean": 555.1,
+    "min": 544.0,
+    "max": 568.0
+   },
+   "kills": {
+    "mean": 3.0,
+    "min": 3.0,
+    "max": 3.0
+   },
+   "serverNotUser": {
+    "mean": 3.0,
+    "min": 2.0,
+    "max": 5.0
+   },
+   "drainMs": {
+    "median": 49954.5,
+    "min": 47584.0,
+    "max": 53199.0
+   },
+   "drainAfterGenMs": {
+    "median": 20.0,
+    "min": 20.0,
+    "max": 21.0
+   },
+   "latP50": {
+    "median": 58.25298500014469,
+    "min": 55.81142400018871,
+    "max": 60.86111099971458
+   },
+   "latP95": {
+    "median": 305.7584098997991,
+    "min": 281.616204399988,
+    "max": 314.32184379957613
+   },
+   "procMsPerRecord": {
+    "median": 0.608456698983555,
+    "min": 0.5818156666666668,
+    "max": 0.6846630144144151
+   },
+   "lostPct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seqComplete": true,
+   "finished": 10
+  },
+  "S5R||queue-naive|1000": {
+   "reps": 10,
+   "scheduled": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "started": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "confirmedServer": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "lost": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "duplicates": {
+    "mean": 260.0,
+    "min": 100.0,
+    "max": 500.0
+   },
+   "outOfOrder": {
+    "mean": 254.8,
+    "min": 98.0,
+    "max": 490.0
+   },
+   "requests": {
+    "mean": 25.2,
+    "min": 22.0,
+    "max": 30.0
+   },
+   "kills": {
+    "mean": 3.0,
+    "min": 3.0,
+    "max": 3.0
+   },
+   "serverNotUser": null,
+   "drainMs": {
+    "median": 1795.5,
+    "min": 1453.0,
+    "max": 2933.0
+   },
+   "drainAfterGenMs": {
+    "median": 2802.5,
+    "min": 2459.0,
+    "max": 3943.0
+   },
+   "latP50": {
+    "median": 0.12047474994324148,
+    "min": 0.10166800022125244,
+    "max": 0.1598764997906983
+   },
+   "latP95": {
+    "median": 0.2341833252692595,
+    "min": 0.1977326000109315,
+    "max": 0.29564550039358434
+   },
+   "procMsPerRecord": {
+    "median": 0.015261979908045974,
+    "min": 0.013994693076923078,
+    "max": 0.03360933680000001
+   },
+   "lostPct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seqComplete": true,
+   "finished": 10
+  },
+  "S5R||queue-proposed|1000": {
+   "reps": 10,
+   "scheduled": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "started": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "acceptedLocalOrUser": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "confirmedServer": {
+    "mean": 1000.0,
+    "min": 1000.0,
+    "max": 1000.0
+   },
+   "lost": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostSilent": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "lostNotified": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "duplicates": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "outOfOrder": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "requests": {
+    "mean": 23.9,
+    "min": 23.0,
+    "max": 26.0
+   },
+   "kills": {
+    "mean": 3.0,
+    "min": 3.0,
+    "max": 3.0
+   },
+   "serverNotUser": null,
+   "drainMs": {
+    "median": 1903.5,
+    "min": 1523.0,
+    "max": 2141.0
+   },
+   "drainAfterGenMs": {
+    "median": 2912.0,
+    "min": 2533.0,
+    "max": 3154.0
+   },
+   "latP50": {
+    "median": 0.11769099975936115,
+    "min": 0.11298900004476309,
+    "max": 0.13566299993544817
+   },
+   "latP95": {
+    "median": 0.2475780498469248,
+    "min": 0.22494319989345965,
+    "max": 0.30993619961664076
+   },
+   "procMsPerRecord": {
+    "median": 0.016985412307692307,
+    "min": 0.015016776666666667,
+    "max": 0.01791564782608696
+   },
+   "lostPct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seqComplete": true,
+   "finished": 10
+  }
+ },
+ "comparisons": [
+  {
+   "scen": "S1",
+   "param": "",
+   "n": 300,
+   "metric": "procMsPerRecord",
+   "medV2": 0.5525550399999997,
+   "medV3": 0.5726857066666667,
+   "diff": 0.020130666666667074,
+   "ci": [
+    -0.005841580083333263,
+    0.0723540132916666
+   ],
+   "p": 0.017257456083119765
+  },
+  {
+   "scen": "S1",
+   "param": "",
+   "n": 300,
+   "metric": "latP50",
+   "medV2": 0.44734400004381314,
+   "medV3": 0.4478834999608807,
+   "diff": 0.0005394999170675874,
+   "ci": [
+    -0.009171249927021563,
+    0.018463500076904893
+   ],
+   "p": 0.3074894566186813
+  },
+  {
+   "scen": "S1",
+   "param": "",
+   "n": 300,
+   "metric": "requests",
+   "medV2": 300.0,
+   "medV3": 300.0,
+   "diff": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "p": 1.0
+  },
+  {
+   "scen": "S1",
+   "param": "",
+   "n": 300,
+   "metric": "drainMs",
+   "medV2": 6260.0,
+   "medV3": 6271.5,
+   "diff": 11.5,
+   "ci": [
+    -5.0,
+    33.0
+   ],
+   "p": 0.11159974960132958
+  },
+  {
+   "scen": "S2",
+   "param": "",
+   "n": 1000,
+   "metric": "procMsPerRecord",
+   "medV2": 0.0116746335,
+   "medV3": 0.013770372500000003,
+   "diff": 0.0020957390000000027,
+   "ci": [
+    0.0012804535000000006,
+    0.002632429000000002
+   ],
+   "p": 0.00032983852077799353
+  },
+  {
+   "scen": "S2",
+   "param": "",
+   "n": 1000,
+   "metric": "latP50",
+   "medV2": 0.1277424999861978,
+   "medV3": 0.11843050003517419,
+   "diff": -0.009311999951023608,
+   "ci": [
+    -0.02052549982909113,
+    0.0048849997110664845
+   ],
+   "p": 0.14046504815835495
+  },
+  {
+   "scen": "S2",
+   "param": "",
+   "n": 1000,
+   "metric": "requests",
+   "medV2": 20.0,
+   "medV3": 20.0,
+   "diff": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "p": 1.0
+  },
+  {
+   "scen": "S2",
+   "param": "",
+   "n": 1000,
+   "metric": "drainMs",
+   "medV2": 516.5,
+   "medV3": 724.0,
+   "diff": 207.5,
+   "ci": [
+    -857.0,
+    655.5249999999996
+   ],
+   "p": 0.7913367801006604
+  },
+  {
+   "scen": "S3",
+   "param": "",
+   "n": 300,
+   "metric": "procMsPerRecord",
+   "medV2": 0.19135416666666671,
+   "medV3": 0.20064670166666665,
+   "diff": 0.009292534999999935,
+   "ci": [
+    -0.05181529408333342,
+    0.05367989333333345
+   ],
+   "p": 0.8501067391385259
+  },
+  {
+   "scen": "S3",
+   "param": "",
+   "n": 300,
+   "metric": "latP50",
+   "medV2": 0.5376457498641685,
+   "medV3": 0.5332742502214387,
+   "diff": -0.004371499642729759,
+   "ci": [
+    -0.020917499670758843,
+    0.019776587520027436
+   ],
+   "p": 0.9698499769931556
+  },
+  {
+   "scen": "S3",
+   "param": "",
+   "n": 300,
+   "metric": "requests",
+   "medV2": 109.0,
+   "medV3": 111.5,
+   "diff": 2.5,
+   "ci": [
+    -28.0,
+    23.0
+   ],
+   "p": 0.9396977188192808
+  },
+  {
+   "scen": "S3",
+   "param": "",
+   "n": 300,
+   "metric": "drainMs",
+   "medV2": 903.0,
+   "medV3": 1548.5,
+   "diff": 645.5,
+   "ci": [
+    -1379.7124999999999,
+    2047.062499999999
+   ],
+   "p": 0.6775849579524755
+  },
+  {
+   "scen": "S4",
+   "param": "resp0.1",
+   "n": 500,
+   "metric": "procMsPerRecord",
+   "medV2": 0.015076653818181818,
+   "medV3": 0.01700274381818182,
+   "diff": 0.0019260900000000036,
+   "ci": [
+    0.0007621804675324671,
+    0.002659798484848489
+   ],
+   "p": 0.0007685389131627665
+  },
+  {
+   "scen": "S4",
+   "param": "resp0.1",
+   "n": 500,
+   "metric": "latP50",
+   "medV2": 0.1606104999082163,
+   "medV3": 0.16457050025928766,
+   "diff": 0.003960000351071358,
+   "ci": [
+    -0.009085062408121302,
+    0.0284750007558614
+   ],
+   "p": 0.24132159301718004
+  },
+  {
+   "scen": "S4",
+   "param": "resp0.1",
+   "n": 500,
+   "metric": "requests",
+   "medV2": 10.5,
+   "medV3": 11.0,
+   "diff": 0.5,
+   "ci": [
+    -1.0,
+    1.012499999999818
+   ],
+   "p": 0.46650910363365283
+  },
+  {
+   "scen": "S4",
+   "param": "resp0.1",
+   "n": 500,
+   "metric": "drainMs",
+   "medV2": 1863.5,
+   "medV3": 1935.5,
+   "diff": 72.0,
+   "ci": [
+    -691.5,
+    818.274999999996
+   ],
+   "p": 0.9097218891455553
+  },
+  {
+   "scen": "S4",
+   "param": "resp0.3",
+   "n": 500,
+   "metric": "procMsPerRecord",
+   "medV2": 0.015672476205128207,
+   "medV3": 0.01636169107142857,
+   "diff": 0.0006892148663003618,
+   "ci": [
+    -0.0004863764285714285,
+    0.0016806320539460538
+   ],
+   "p": 0.14046504815835495
+  },
+  {
+   "scen": "S4",
+   "param": "resp0.3",
+   "n": 500,
+   "metric": "latP50",
+   "medV2": 0.15189675008878112,
+   "medV3": 0.16799175017513335,
+   "diff": 0.01609500008635223,
+   "ci": [
+    -0.0026920000091195107,
+    0.024346631427761164
+   ],
+   "p": 0.14046504815835495
+  },
+  {
+   "scen": "S4",
+   "param": "resp0.3",
+   "n": 500,
+   "metric": "requests",
+   "medV2": 14.0,
+   "medV3": 13.5,
+   "diff": -0.5,
+   "ci": [
+    -3.0,
+    1.0
+   ],
+   "p": 0.1609579038756187
+  },
+  {
+   "scen": "S4",
+   "param": "resp0.3",
+   "n": 500,
+   "metric": "drainMs",
+   "medV2": 2406.5,
+   "medV3": 2303.0,
+   "diff": -103.5,
+   "ci": [
+    -689.5,
+    452.5
+   ],
+   "p": 0.4273553138978077
+  },
+  {
+   "scen": "S4L",
+   "param": "L1",
+   "n": 500,
+   "metric": "procMsPerRecord",
+   "medV2": 0.015311305454545456,
+   "medV3": 0.0163521445,
+   "diff": 0.001040839045454543,
+   "ci": [
+    8.845431174241982e-05,
+    0.0019646807333333323
+   ],
+   "p": 0.07566157214388704
+  },
+  {
+   "scen": "S4L",
+   "param": "L1",
+   "n": 500,
+   "metric": "latP50",
+   "medV2": 0.15630875001079403,
+   "medV3": 0.16424825001740828,
+   "diff": 0.007939500006614253,
+   "ci": [
+    -0.020544662530301138,
+    0.014067056130443201
+   ],
+   "p": 0.7337299956962472
+  },
+  {
+   "scen": "S4L",
+   "param": "L1",
+   "n": 500,
+   "metric": "requests",
+   "medV2": 11.0,
+   "medV3": 11.0,
+   "diff": 0.0,
+   "ci": [
+    -1.0,
+    1.0
+   ],
+   "p": 0.8077317962877292
+  },
+  {
+   "scen": "S4L",
+   "param": "L1",
+   "n": 500,
+   "metric": "drainMs",
+   "medV2": 1383.5,
+   "medV3": 1656.5,
+   "diff": 273.0,
+   "ci": [
+    -182.0,
+    720.5
+   ],
+   "p": 0.14046504815835495
+  },
+  {
+   "scen": "S5R",
+   "param": "",
+   "n": 1000,
+   "metric": "procMsPerRecord",
+   "medV2": 0.015261979908045974,
+   "medV3": 0.016985412307692307,
+   "diff": 0.0017234323996463338,
+   "ci": [
+    -0.0022507533952062426,
+    0.0024857245559407816
+   ],
+   "p": 0.21229383619233155
+  },
+  {
+   "scen": "S5R",
+   "param": "",
+   "n": 1000,
+   "metric": "latP50",
+   "medV2": 0.12047474994324148,
+   "medV3": 0.11769099975936115,
+   "diff": -0.002783750183880329,
+   "ci": [
+    -0.020796500146389008,
+    0.00967999966815114
+   ],
+   "p": 0.7913367801006604
+  },
+  {
+   "scen": "S5R",
+   "param": "",
+   "n": 1000,
+   "metric": "requests",
+   "medV2": 25.0,
+   "medV3": 24.0,
+   "diff": -1.0,
+   "ci": [
+    -3.0,
+    1.0
+   ],
+   "p": 0.260864863173663
+  },
+  {
+   "scen": "S5R",
+   "param": "",
+   "n": 1000,
+   "metric": "drainMs",
+   "medV2": 1795.5,
+   "medV3": 1903.5,
+   "diff": 108.0,
+   "ci": [
+    -458.0625,
+    428.0
+   ],
+   "p": 1.0
+  }
+ ]
+}

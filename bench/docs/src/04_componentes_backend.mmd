@@ -1,0 +1,26 @@
+%% Componentes do backend (NestJS) — projeto de origem (TCC)
+flowchart LR
+  GRD[Guards e pipes globais<br/>JwtStrategy + ValidationPipe]
+  subgraph CTRL[Controladores]
+    C1[SyncFeedController<br/>/sync/feed]; C2[SyncUploadController<br/>/sync/upload]; C3[ReportController]
+    C4[ProgressController]; C5[ActivityController]; C6[PEIController]; C7[StudentController]
+    C8[UserController]; C9[AuthController]
+  end
+  subgraph SVC[Serviços]
+    S1[SyncService<br/>OutboxProcessor / InboxPublisher]; S3[ReportService]; S4[ProgressService]
+    S5[ActivityService]; S6[PEIService]; S7[StudentService]; S8[UserService]; S9[AuthService]
+  end
+  subgraph PER[Persistência]
+    FAC[Fachada de persistência<br/>TypeORM / Prisma]
+    subgraph REPO[Repositórios]
+      R1[EventRepository]; R2[ProgressRepository]; R3[ActivityRepository]; R4[IEPRepository]; R5[StudentRepository]; R6[UserRepository]
+    end
+    PG[(PostgreSQL)]
+  end
+  OBS[Observabilidade<br/>OTel / Sentry / Prometheus]
+  GRD --> CTRL
+  C1 --> S1; C2 --> S1; C3 --> S3; C4 --> S4; C5 --> S5; C6 --> S6; C7 --> S7; C8 --> S8; C9 --> S9
+  S1 --> FAC; S3 --> FAC; S4 --> FAC; S5 --> FAC; S6 --> FAC; S7 --> FAC; S8 --> FAC; S9 --> FAC
+  FAC --> R1; FAC --> R2; FAC --> R3; FAC --> R4; FAC --> R5; FAC --> R6
+  R1 --> PG; R2 --> PG; R3 --> PG; R4 --> PG; R5 --> PG; R6 --> PG
+  CTRL --> OBS; SVC --> OBS

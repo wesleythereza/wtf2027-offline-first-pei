@@ -1,0 +1,19 @@
+%% Componentes do aplicativo (padrão MVVM) — projeto de origem (TCC)
+flowchart LR
+  subgraph UI[Camada de UI]
+    AS[AuthScreen]; HS[HomeScreen]; ACS[ActivityScreen]; PS[ProgressScreen]; SS[SettingsScreen]
+  end
+  subgraph VM[Camada de ViewModel]
+    AVM[AuthViewModel]; ACVM[ActivityViewModel]; PVM[ProgressViewModel]; SVM[SettingsViewModel]
+  end
+  subgraph SRV[Camada de serviços]
+    SO[Sync Orchestrator]; API[API Adapter HTTP]; ACSV[ActivityService]; AUSV[AuthService]; RPSV[ReportService]
+  end
+  subgraph DAT[Camada de dados locais]
+    OUT[Fila outbox]; INB[Fila inbox]; SEC[SecureStorage / MMKV]; REP[Repositórios locais]; LDB[(LocalDatabase<br/>WatermelonDB / SQLite)]
+  end
+  AS --> AVM; HS --> ACVM; ACS --> ACVM; PS --> PVM; SS --> SVM
+  AVM --> AUSV; ACVM --> ACSV; PVM --> RPSV; SVM --> REP
+  AUSV --> SEC; ACSV --> REP; RPSV --> REP
+  SO --> OUT; SO --> API; API --> INB
+  OUT --> REP; INB --> REP; REP --> LDB

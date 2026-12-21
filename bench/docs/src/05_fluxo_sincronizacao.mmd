@@ -1,0 +1,14 @@
+%% Fluxo de sincronização no dispositivo — projeto de origem (TCC)
+flowchart TD
+  CM[Connectivity Monitor] -->|detecta rede| SO[Sync Orchestrator]
+  EV[Evento do usuário<br/>ex.: atividade concluída] -->|gera evento| OM[Outbox Manager]
+  OM -->|salva| LQ[(Fila local<br/>WatermelonDB / SQLite)]
+  SO -->|lê eventos| OM
+  SO -->|envia para o backend| API[API Adapter<br/>REST / Axios]
+  API -->|resposta: novos dados e confirmações| IM[Inbox Manager]
+  IM -->|atualiza| LQ
+  IM -->|gera conflitos| CR[Conflict Resolver]
+  CR -->|resolve e aplica| LQ
+  API -->|erros e sucessos| EL[Event Logger<br/>Sentry / OTel]
+  SO -->|gera métricas| EL
+  CM -->|status| EL

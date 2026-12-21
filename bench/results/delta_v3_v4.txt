@@ -1,0 +1,7 @@
+A reexecução confirmou as conclusões. As 130 execuções de V3 continuaram sem perdas nem duplicatas, e a ordem foi verificada por pares em todas as 332 execuções. Na configuração proposta de S7 (30% de respostas perdidas) não houve violações, com propagação de 400/400 e convergência de 200/200. As variações ficaram na faixa esperada para cargas dependentes do escalonamento. Alguns exemplos:
+- As duplicatas de V2 em L2 passaram de 520 para 505 por execução, e as de S5R, de 250 para 260.
+- Na ablação sem opId, os ensaios com conflito falso passaram de 154 para 143 (meta) e de 175 para 171 (campo).
+- Em S7, foram 918 edições aplicadas e 485 preservadas (antes, 917 e 486), e 60 de 351 resoluções obsoletas (antes, 58 de 354).
+- Latências e tempos de processamento ficaram menores nesta execução, o que confirma que essas medidas dependem do ambiente; o artigo agora descreve o ambiente, e cada execução grava env.json.
+- Continuam significativas 3 de 28 comparações, todas de processamento por registro no servidor. A diferença de p50 em S2 deixou de ser significativa.
+- A contagem “reenvios de edições respondidos pela memória” (428 na versão 3) foi substituída por medidas separadas: 682 retransmissões feitas pelos clientes, 586 reenvios atendidos pelo servidor e 403 edições com resultado recuperado da memória.

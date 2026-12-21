@@ -1,0 +1,17 @@
+%% Diagrama de contêineres (C4 nível 2) — projeto de origem (TCC)
+flowchart TD
+  APP[App móvel<br/>React Native + TypeScript]
+  LOCAL[Banco local<br/>WatermelonDB / SQLite / MMKV]
+  BFF[API Backend for Frontend<br/>NestJS + Node.js]
+  DB[(Banco de dados<br/>PostgreSQL)]
+  OBJ[Object storage<br/>S3 ou MinIO]
+  AUTH[Serviço de autenticação<br/>OIDC / Magic Link]
+  NOT[Serviço de notificações<br/>FCM / APNs]
+  OBS[Observabilidade<br/>OpenTelemetry / Prometheus / Sentry]
+  APP -->|CRUD local; filas outbox e inbox| LOCAL
+  APP -->|HTTP REST/JSON sobre TLS| BFF
+  BFF -->|Consultas e persistência| DB
+  BFF -->|Upload e download de mídias| OBJ
+  BFF -->|Validação e emissão de tokens| AUTH
+  BFF -->|Envio de notificações| NOT
+  BFF -->|Métricas, logs e tracing| OBS
