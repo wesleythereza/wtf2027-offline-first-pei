@@ -22,6 +22,96 @@
   "dotClash": 0,
   "openAtEnd": 0
  },
+ "s7_rows": [
+  {
+   "policy": "MV-M",
+   "respDrop": 0.0,
+   "lost": "0/1081",
+   "falseConflictTrials": "0/200",
+   "editRetx": 37,
+   "reviewAttemptsMean": 1.145,
+   "staleRes": "0/229",
+   "prop": "400/400",
+   "converged": "200/200"
+  },
+  {
+   "policy": "VER-M com mem\u00f3ria, 1 opera\u00e7\u00e3o por requisi\u00e7\u00e3o (ERI-GO)",
+   "respDrop": 0.0,
+   "lost": "0/1393 (opera\u00e7\u00f5es)",
+   "falseConflictTrials": "0/200",
+   "editRetx": 70,
+   "reviewAttemptsMean": 1.64,
+   "staleRes": "76/328",
+   "prop": "400/400",
+   "converged": "200/200"
+  },
+  {
+   "policy": "VER-M com mem\u00f3ria, lote inteiro por requisi\u00e7\u00e3o",
+   "respDrop": 0.0,
+   "lost": "0/1393 (opera\u00e7\u00f5es)",
+   "falseConflictTrials": "0/200",
+   "editRetx": 35,
+   "reviewAttemptsMean": 1.145,
+   "staleRes": "0/229",
+   "prop": "400/400",
+   "converged": "200/200"
+  },
+  {
+   "policy": "VER-M sem mem\u00f3ria, 1 opera\u00e7\u00e3o por requisi\u00e7\u00e3o (ERI-GO)",
+   "respDrop": 0.0,
+   "lost": "0/1386 (opera\u00e7\u00f5es)",
+   "falseConflictTrials": "0/200",
+   "editRetx": 70,
+   "reviewAttemptsMean": 1.52,
+   "staleRes": "71/304",
+   "prop": "400/400",
+   "converged": "200/200"
+  },
+  {
+   "policy": "MV-M",
+   "respDrop": 0.3,
+   "lost": "0/1072",
+   "falseConflictTrials": "0/200",
+   "editRetx": 396,
+   "reviewAttemptsMean": 1.175,
+   "staleRes": "0/235",
+   "prop": "400/400",
+   "converged": "200/200"
+  },
+  {
+   "policy": "VER-M com mem\u00f3ria, 1 opera\u00e7\u00e3o por requisi\u00e7\u00e3o (ERI-GO)",
+   "respDrop": 0.3,
+   "lost": "0/1403 (opera\u00e7\u00f5es)",
+   "falseConflictTrials": "0/200",
+   "editRetx": 682,
+   "reviewAttemptsMean": 1.755,
+   "staleRes": "60/351",
+   "prop": "400/400",
+   "converged": "200/200"
+  },
+  {
+   "policy": "VER-M com mem\u00f3ria, lote inteiro por requisi\u00e7\u00e3o",
+   "respDrop": 0.3,
+   "lost": "0/1403 (opera\u00e7\u00f5es)",
+   "falseConflictTrials": "0/200",
+   "editRetx": 407,
+   "reviewAttemptsMean": 1.175,
+   "staleRes": "0/235",
+   "prop": "400/400",
+   "converged": "200/200"
+  },
+  {
+   "policy": "VER-M sem mem\u00f3ria, 1 opera\u00e7\u00e3o por requisi\u00e7\u00e3o (ERI-GO)",
+   "respDrop": 0.3,
+   "lost": "0/1391 (opera\u00e7\u00f5es)",
+   "falseConflictTrials": "143/200",
+   "editRetx": 713,
+   "reviewAttemptsMean": 2.875,
+   "staleRes": "155/575",
+   "prop": "254/400",
+   "converged": "200/200"
+  }
+ ],
  "h54_drop0.0_single": {
   "hl": 0.0,
   "ci": [

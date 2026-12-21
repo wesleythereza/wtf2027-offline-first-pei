@@ -12,7 +12,7 @@ Scripts para ensaios fora da bancada simulada. Nenhum deles foi executado em cam
 
 ## E2 — aparelhos
 
-Ver `app/README.md`.
+Ver `app/README.md`. Os ensaios do aparelho usam só a V3. Para a V1 de H6.3, rode `bench/harness.js` no computador atrás da mesma interface com netem (desvio registrado no PREREG).
 
 ## E3 — rede real das escolas
 

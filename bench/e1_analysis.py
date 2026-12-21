@@ -46,6 +46,7 @@ for drop in (0.0, 0.3):
                      sum(r['reviewAttempts'] for r in W) / len(W),
                      f"{sum(r['resGenuineStale'] for r in W)}/{sum(r['resolutionIds'] for r in W)}",
                      f"{sum(r['propApplied'] for r in W)}/{sum(r['propTried'] for r in W)}", f"{sum(r['devicesConverged'] == r['devices'] for r in W)}/200"))
+out['s7_rows'] = [dict(policy=r[0], respDrop=r[1], lost=r[2], falseConflictTrials=r[3], editRetx=r[4], reviewAttemptsMean=r[5], staleRes=r[6], prop=r[7], converged=r[8]) for r in rows]
 for r in rows:
     L.append(f"| {r[0]} | {int(r[1] * 100)}% | {r[2]} | {r[3]} | {r[4]} | {str(round(r[5], 2)).replace('.', ',')} | {r[6]} | {r[7]} | {r[8]} |")
 

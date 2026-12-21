@@ -1,0 +1,12 @@
+# Artigo do WTF 2027
+
+- `draft.md`: rascunho em inglês. Os números aparecem como `{{CHAVE}}`; nada é digitado à mão.
+- `build_values.py`: lê `results_ext/`, `bench/results/values.json` e `spec/results/` e grava `values.json`.
+- `render.py`: substitui as chaves e grava `draft_rendered.md`. Falha se faltar alguma chave.
+- `referencias.md`: referências com DOI/URL conferidos; `secao_trabalhos_relacionados.md`: versão em português da Seção 7.
+
+```bash
+python3 paper/wtf2027/build_values.py && python3 paper/wtf2027/render.py
+```
+
+Pendências antes da submissão: Seção 6 (campo); Resumo em português; passar para o template da SBC (LaTeX) e conferir o limite de páginas da chamada de 2027; conferir Lamport 2002 e Hollander et al. 2014; título completo de Herrera et al. 2026; ano do CGI.br; páginas/DOI do artigo da ERI-GO; verificar na chamada a regra sobre versão estendida de artigo publicado em evento regional e declará-la no formulário.

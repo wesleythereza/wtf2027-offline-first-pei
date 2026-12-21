@@ -17,11 +17,11 @@ Atualizado em 21/12/2026. Cada linha remete ao arquivo que gera o número. Tabel
 | H8.2 VER-M abaixo de 10% com p ≤ 0,05 e k = 2 | Confirmada, por margem estreita | p = 0,05, k = 2: 9,77% [9,59; 9,95]. Com k = 3 já são 24,1%, e com k = 4, 38,9% |
 | H6.x (Android, rede real, energia) | Não testadas ainda | Dependem do Pedro e do campo |
 
-O simulador da E6 foi conferido contra a probabilidade exata, calculada por enumeração: 1 dos 15 pontos independentes ficou fora do IC 95%, o que é compatível com o acaso.
+O simulador da E6 foi conferido contra a probabilidade exata, calculada por enumeração: 1 das 30 verificações (15 pontos para a VER-C e 15 para a VER-M; o MV-M coincide com a VER-M) ficou fora do IC 95%; o esperado ao acaso seria 1,5.
 
 ## O que isso muda na tese do artigo
 
 1. **A proposta não é mais segura que o CRDT.** Sob a mesma carga, o registrador multivalor por meta preserva as mesmas edições, abre as mesmas revisões e dispensa a memória de operações, porque a junção é idempotente. O registro prévio já previa isso. A vantagem da proposta que sobra é de engenharia: histórico de operações auditável no servidor, cliente sem vetores de versão e metadados por edição constantes com o número de profissionais. Nenhuma delas é de segurança.
-2. **A memória de opId evita o conflito falso, não a duplicação.** O TLC (modelo m3) mostra que, sem a memória, o encadeamento já impede a aplicação dupla. O artigo da ERI-GO sugere outra leitura, e o texto novo precisa corrigi-la.
+2. **A memória de opId evita o conflito falso, não a duplicação.** O TLC (modelo m3) mostra que, sem a memória, o encadeamento já impede a aplicação dupla. O artigo da ERI-GO não separa esses dois papéis, e o texto novo precisa separá-los.
 3. **A unidade por meta só é defensável com coedição rara e equipe pequena.** Com 2 profissionais e 5% de coedição por par, 1 em cada 10 sincronizações exige revisão humana. Com 3 profissionais, 1 em cada 4. Isso precisa estar na discussão, com a curva, e é o motivo de estimar a taxa real de coedição nas escolas.
 4. **A vantagem do MV-M em rodadas de revisão sumiu quando a granularidade foi igualada.** Isso também se aplica ao artigo da ERI-GO: parte das resoluções obsoletas da Tabela 5 (76 de 328) é efeito de enviar uma operação por requisição.
