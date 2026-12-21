@@ -9,16 +9,20 @@ import { parseCommand, run } from './src/runner';
 export default function App() {
   const [lines, setLines] = useState<string[]>(['Aguardando comando (offlinefirst://run?...)']);
   const [info, setInfo] = useState<string>('');
-  const busy = useRef(false);
+  const queue = useRef<Promise<void>>(Promise.resolve());
   // hora local do aparelho (antes era UTC, 3 h à frente de Brasília)
   const hhmmss = () => { const d = new Date(); return [d.getHours(), d.getMinutes(), d.getSeconds()].map(x => String(x).padStart(2, '0')).join(':'); };
   const log = (s: string) => setLines(l => [`${hhmmss()} ${s}`, ...l].slice(0, 50));
 
-  async function handle(url: string | null) {
-    if (!url || busy.current) return;
+  // comandos entram numa fila e rodam um de cada vez; antes, um comando que chegasse enquanto o anterior
+  // terminava era descartado em silêncio, e o roteiro esperava 10 min pelo resultado
+  function handle(url: string | null) {
+    if (!url) return;
     const cmd = parseCommand(url); if (!cmd) return;
-    busy.current = true; if (cmd.info) setInfo(cmd.info); log(`comando: ${cmd.scenario} n=${cmd.n} rate=${cmd.rate}`);
-    try { await run(cmd, log); } catch (e) { log('erro: ' + String(e)); } finally { busy.current = false; }
+    queue.current = queue.current.then(async () => {
+      if (cmd.info) setInfo(cmd.info); log(`comando: ${cmd.scenario} n=${cmd.n} rate=${cmd.rate}`);
+      try { await run(cmd, log); } catch (e) { log('erro: ' + String(e)); }
+    });
   }
   useEffect(() => {
     Linking.getInitialURL().then(handle);

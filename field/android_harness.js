@@ -43,7 +43,8 @@ function command(q, timeoutMs = 600000) {
   const url = 'offlinefirst://run?' + Object.entries({ ...q, runId, collector: `http://${HOST}:${COLLECTOR_PORT}` }).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
   const p = new Promise((res, rej) => { waiting.set(runId, res); setTimeout(() => { if (waiting.delete(runId)) rej(new Error('tempo esgotado: ' + runId)); }, timeoutMs); });
   adb('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', `'${url}'`, PKG);
-  return p;
+  // pausa depois do resultado: a versão do app sem fila descarta um comando que chega antes de ela terminar o anterior
+  return p.then(async r => { await sleep(1500); return r; });
 }
 const forceStop = () => adb('shell', 'am', 'force-stop', PKG);
 
