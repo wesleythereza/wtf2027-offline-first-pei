@@ -1,0 +1,1 @@
+{"scenario":"S2","variant":"queue-proposed","platform":"android","n":10,"rep":0,"model":"sdk_gphone64_x86_64","manufacturer":"Google","os":"android 14","started":10,"lost":0,"duplicates":0,"outOfOrder":0,"pendingAtEnd":0,"kills":0,"latP50":14.914099999936298,"latP95":52.08530500021293,"latP99":67.30074100019877,"latN":10,"drainMs":157,"drainAfterRestoreMs":0,"faults":{}}

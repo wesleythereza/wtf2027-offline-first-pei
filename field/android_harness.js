@@ -19,7 +19,7 @@ const OUT = args.out; if (!OUT) { console.error('informe --out=arquivo.jsonl'); 
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 const REPS_ARG = String(args.reps || 10);
 const REPS_OF = sc => { if (/^\d+$/.test(REPS_ARG)) return +REPS_ARG; const m = Object.fromEntries(REPS_ARG.split(',').map(x => x.split(':'))); return +(m[sc] || args['reps-default'] || 10); };
-const SCEN = (args.scenarios || 'S2,S3,S4,S5K').split(',');
+const SCEN = (args.scenarios || 'S2,S3,S4,S5D').split(',');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const adb = (...a) => execFileSync('adb', [...(args.serial ? ['-s', args.serial] : []), ...a], { encoding: 'utf8' });
 const exited = p => (p.exitCode !== null || p.signalCode !== null) ? Promise.resolve() : new Promise(r => p.once('exit', r));
@@ -53,8 +53,18 @@ const FAULTS = {
   S2: { offline: true, hold: 10000, faults: {} , n: [10, 100, 1000], q: n => ({ scenario: 'burst', n, batch: 50 }) },
   S3: { cycles: { up: [1000, 3000], down: [1000, 4000] }, faults: { reqDrop: 0.05 }, n: [300], q: n => ({ scenario: 'steady', n, rate: 20, batch: 50 }) },
   S4: { faults: { respDrop: 0.3, reqDrop: 0.05, delayMin: 0, delayMax: 300 }, n: [500], q: n => ({ scenario: 'steady', n, rate: 0, batch: 50 }) },
+  // S5K (rodada r2): os encerramentos caem 150–600 ms depois do comando, isto é, durante a GRAVAÇÃO local
+  // (1000 gravações levam segundos); só o primeiro encontra o processo vivo. Mantido como S5W (morte durante a gravação).
   S5K: { kills: 3, faults: { respDrop: 0.1, delayMin: 0, delayMax: 100 }, n: [1000], q: n => ({ scenario: 'burst', n, batch: 50 }) },
+  S5W: { kills: 1, faults: { respDrop: 0.1, delayMin: 0, delayMax: 100 }, n: [1000], q: n => ({ scenario: 'burst', n, batch: 50 }) },
+  // S5D: morte durante a DRENAGEM, como o S5R da bancada. Grava offline, religa a rede e encerra o app assim que o servidor
+  // começa a receber; depois relança com `resume` e repete. Cada encerramento encontra o processo vivo e drenando.
+  S5D: { kills: 3, drainKill: true, faults: { respDrop: 0.1, delayMin: 0, delayMax: 100 }, n: [1000], q: n => ({ scenario: 'burst', n, batch: 20 }) },
 };
+const alive = () => { try { return adb('shell', 'pidof', PKG).trim().length > 0; } catch { return false; } };
+async function waitDrainStarted(sp, base, timeoutMs = 20000) {   // espera o servidor receber algo novo (drenagem em curso)
+  const t = Date.now(); for (;;) { const st = await call(sp, '/stats'); if (st && st.distinct > base) return st.distinct; if (Date.now() - t > timeoutMs) return null; await sleep(50); }
+}
 
 async function trial(scen, n, rep, ports) {
   const F = FAULTS[scen]; const { sp, ap } = ports;
@@ -66,14 +76,28 @@ async function trial(scen, n, rep, ports) {
     while (cyc) { await call(ap, '/', { down: false }); await sleep(r(...F.cycles.up)); if (!cyc) break; await call(ap, '/', { down: true }); await sleep(r(...F.cycles.down)); }
     await call(ap, '/', { down: false }); })();
   const q = { ...F.q(n), server: `http://${HOST}:${ports.pp}` };
-  let result; let restoredAt = null; let kills = 0; const killAt = [];
+  let result; let restoredAt = null; let kills = 0; const killAt = []; const killAlive = [];
   if (F.offline) {
     const p = command(q); await sleep(F.hold); await call(ap, '/', { down: false, ...F.faults }); restoredAt = Date.now(); result = await p;
+  } else if (F.drainKill) {
+    await call(ap, '/', { down: true });                       // grava offline
+    command(q).catch(() => {});
+    await sleep(+(args['record-wait'] || 30000));               // tempo para terminar as gravações locais
+    await call(ap, '/', { down: false, ...F.faults });
+    for (let k = 0; k < F.kills; k++) {
+      if (k > 0) command({ scenario: 'resume', server: q.server }).catch(() => {});
+      const cur = await call(sp, '/stats'); const started = await waitDrainStarted(sp, cur.distinct);
+      if (started === null) { killAt.push(null); killAlive.push(alive()); continue; }   // nada mais a drenar
+      await sleep(50 + Math.random() * 250);
+      const at = await call(sp, '/stats'); killAt.push(at.distinct - before.distinct); killAlive.push(alive());
+      forceStop(); kills++; await sleep(500);
+    }
+    result = await command({ scenario: 'resume', server: q.server });
   } else if (F.kills) {
     command(q).catch(() => {});
     for (let k = 0; k < F.kills; k++) { await sleep(150 + Math.random() * 450);
       const at = await call(sp, '/stats'); killAt.push(at ? at.distinct - before.distinct : null);   // registros já no servidor no instante do encerramento
-      forceStop(); kills++; await sleep(300); }
+      killAlive.push(alive()); forceStop(); kills++; await sleep(300); }
     result = await command({ scenario: 'resume', server: q.server });
     result.started = result.started;   // a verdade de referência vem do banco do app, que sobrevive ao encerramento
   } else result = await command(q);
@@ -89,9 +113,10 @@ async function trial(scen, n, rep, ports) {
     // (sem a chave UNIQUE, cada um deles seria uma duplicata)
     requests: st.requests - before.requests, recordsIn: st.recordsIn - before.recordsIn,
     redelivered: (st.recordsIn - before.recordsIn) - (st.distinct - before.distinct),
-    injected: px && px.injected ? px.injected : null, killAt };
+    injected: px && px.injected ? px.injected : null, killAt, killAlive,
+    effectiveKills: killAlive.filter(Boolean).length };
   fs.appendFileSync(OUT, JSON.stringify(rec) + '\n');
-  console.error(`${scen} n=${n} rep=${rep} gravados=${rec.started} perdidos=${lost} duplicatas=${rec.duplicates} reentregues=${rec.redelivered} p95=${rec.latP95?.toFixed(2)}ms` + (killAt.length ? ` mortes_em=${killAt.join('/')}` : ''));
+  console.error(`${scen} n=${n} rep=${rep} gravados=${rec.started} perdidos=${lost} duplicatas=${rec.duplicates} reentregues=${rec.redelivered} p95=${rec.latP95 == null ? "-" : rec.latP95.toFixed(2) + "ms"}` + (killAt.length ? ` mortes_em=${killAt.join('/')} vivas=${killAlive.filter(Boolean).length}/${killAlive.length}` : ''));
 }
 
 (async () => {
