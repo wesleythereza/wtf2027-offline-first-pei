@@ -5,7 +5,9 @@ import json, re, os, sys
 D = os.path.dirname(os.path.abspath(__file__))
 V = json.load(open(f'{D}/values.json'))
 src = open(f'{D}/draft.md').read()
-src = re.sub(r'<!--.*?-->\n?', '', src, flags=re.S)   # comentários de trabalho não vão para o texto renderizado
+src = re.sub(r'<!--.*?-->', '', src, flags=re.S)
+src = re.sub(r'[ \t]+\n', '\n', src)
+src = re.sub(r'\n{3,}', '\n\n', src).lstrip('\n')   # comentários de trabalho não vão para o texto renderizado
 keys = re.findall(r'\{\{(\w+)\}\}', src)
 missing = sorted({k for k in keys if k not in V})
 if missing:

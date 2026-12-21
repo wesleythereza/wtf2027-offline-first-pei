@@ -1,10 +1,10 @@
-
 # Retries, Chains and Reviews: Model Checking and Measuring an Offline-First Reconciliation Protocol for Individualized Education Plans
 
-Wesley Barbosa Thereza¹, Pedro Antônio Carvalho Bastos¹, Ubirajara Martin Coelho¹ 
+Wesley Barbosa Thereza¹, Pedro Antônio Carvalho Bastos¹, Ubirajara Martin Coelho¹
+
 ¹Universidade do Estado de Mato Grosso (UNEMAT) – Alto Araguaia, MT – Brazil
 
-**Abstract.** Educational apps for autistic children must keep activity records and the individualized education plan (PEI) consistent across devices in schools with intermittent connectivity. In earlier work we proposed a per-data-type synchronization protocol (an idempotent outbox for immutable records; goal-level versions, operation chaining, explicit conflicts and guarded reviewer resolutions for the PEI) and evaluated it in a fault-injection testbed. This paper subjects that protocol to three tests it had not faced. First, we model the PEI protocol in TLA+ and check it exhaustively for up to three devices or three edits per device: the server-side operation memo is what prevents *false conflicts* after lost acknowledgements, whereas chaining alone already prevents double application. Second, we compare it with a multi-value register CRDT under paired workloads: both preserve every concurrent edit and open the same reviews; an apparent advantage of the CRDT in review rounds disappears once message granularity is equalized. Third, we derive the human review cost of goal-level reconciliation: with two professionals and a per-pair co-editing probability of 0.05, 9.77% of synchronization rounds require review, rising to 24.10% with three. We also correct the statistical analysis of the earlier evaluation and one misstatement in it.
+**Abstract.** Apps for autistic children must keep activity records and the individualized education plan (PEI) consistent across devices in schools with intermittent connectivity. We retest a synchronization protocol we proposed earlier. Model checking in TLA+ shows that the server's operation memo prevents false conflicts after lost acknowledgements, while chaining alone prevents double application. A multi-value register CRDT matches the protocol in preservation and review once message granularity is equalized. With two professionals and co-editing probability 0.05, 9.77% of synchronization rounds need human review; with three, 24.10%. We also correct the earlier statistics and test the core shared with the Android app.
 
 ## 1. Introduction
 
@@ -50,7 +50,8 @@ We summarize the protocol of [Thereza et al. 2026] only as far as the new result
 
 **Statistics.** For continuous metrics we report the Hodges–Lehmann estimate of the shift between two groups with the interval derived from the Mann–Whitney *U* distribution, exact for small samples without ties and asymptotic otherwise [Hollander et al. 2014], and Holm's correction across the family of comparisons. For counts of zero events we report one-sided Clopper–Pearson 95% upper bounds. The earlier paper paired a Mann–Whitney test with a bootstrap interval of the difference of medians; the two answer different questions and disagreed in two comparisons (Section 5.1).
 
-**Artifact.** The earlier artifact is kept unchanged on a frozen branch. The new code shares one TypeScript synchronization core (`core/`) between the Node.js testbed and the Android app, so the device experiments exercise the same code that the testbed measures. 
+**Artifact.** The earlier artifact is kept unchanged on a frozen branch. The new code shares one TypeScript synchronization core (`core/`) between the Node.js testbed and the Android app, so the device experiments exercise the same code that the testbed measures.
+
 ## 4. Model checking the PEI protocol
 
 **Model.** `SyncPEI.tla` models one goal (the protocol treats goals independently). Its actions are: a device creates an edit (`Edit`); the server processes the head of a device's queue, with the response delivered or lost (`Process`); a device refreshes its replica (`Pull`); the reviewer reads the open conflict (`ReadConflict`); and the reviewer sends a resolution, with the response delivered or lost (`SendResolution`). A lost response leaves the operation at the head of the queue, so the next `Process` is a retry with the same identifier. Field values are abstracted away (only operation identities are tracked) and lost requests are omitted, since they are equivalent to not acting. The constant `Memo` switches the server memo on or off.
@@ -91,7 +92,7 @@ The zero losses and duplicates of V3 over 77,100 records in 130 runs give one-si
 
 *Table 2. S6, no clock skew (10,000 trials). Skews of ±600 s give the same picture.*
 
-| Policy | Single-author field lost | Concurrent edits silently discarded | Concurrent edits preserved | Incoherent goals | Trials with review | Metadata bytes/edit (1 round) |
+| Policy | Single-author field lost | Concurrent discarded silently | Concurrent preserved | Incoherent goals | Trials with review | Bytes per edit (1 round) |
 |---|---|---|---|---|---|---|
 | LWW-D | 44.3% | 100.0% | 0.0% | 0.0% | 0.0% | -- |
 | LWW-C | 0.0% | 100.0% | 0.0% | 100.0% | 0.0% | -- |
@@ -103,7 +104,7 @@ The zero losses and duplicates of V3 over 77,100 records in 130 runs give one-si
 
 *Table 3. S7, 30% of responses lost (200 trials per row). Lost edits count final edits for MV-M and operations for VER-M.*
 
-| Policy | Memo | Operations per request | Lost edits | Trials with false conflict | Edit retransmissions | Review attempts per trial | Resolutions that did not close the goal |
+| Policy | Memo | Ops per request | Lost edits | False-conflict trials | Edits resent | Review attempts per trial | Stale resolutions |
 |---|---|---|---|---|---|---|---|
 | MV-M | not needed | goal state | 0/1072 | 0/200 | 396 | 1.18 | 0/235 |
 | VER-M | on | 1 (earlier paper) | 0/1403 | 0/200 | 682 | 1.75 | 60/351 |
@@ -138,7 +139,6 @@ Goal-level review costs more than field-level review at every point, as preregis
 
 ### 6.1 Devices, real networks and power cuts [PENDING-FIELD]
 
-
 **Android (H6.1, H6.2).** The core of Section 2 runs inside an Expo/React Native app with the device's SQLite. A PC-side harness drives it over `adb` deep links through the same fault-injection proxy and compares the app's ground-truth table, written in the same transaction as each record, with the server. Scenarios S2, S3, S4 and S5K (the app killed three times during draining, then resumed) run ten times on an entry-level and a mid-range device. *[results: lost/duplicated records with Clopper–Pearson bounds; p95 of local write latency per model against the 100 ms threshold]*
 
 **School networks (H6.3).** A probe left in each school issues one HTTP request every 30 s for five school days and records only success and round-trip time. Traces are summarized (fraction of time offline, number and length of outages, RTT) and replayed with `tc netem`. *[results: trace summary per school; V3 integrity under replay; Spearman correlation between offline fraction and V1 losses, with V1 run in the testbed client behind the same interface]*
@@ -171,11 +171,7 @@ Goal-level review costs more than field-level review at every point, as preregis
 
 Three findings change how the protocol should be described. The operation memo is not what prevents duplicated edits; chaining is, and the memo makes retries receive the right answer. A multi-value register CRDT is as safe as the protocol and opens the same reviews once both use the same message granularity; the case for the protocol rests on auditability and client simplicity, not on dependability. And goal-level reconciliation keeps plans coherent at a human cost that is acceptable only for small teams with rare co-editing: about one synchronization round in ten requires review with two professionals at a 0.05 co-editing probability, and about one in four with three. The next step is the one that can decide the design: measuring how often professionals actually edit the same goal in schools, alongside the device and network experiments of Section 6.
 
-## Acknowledgements
-
-
 ## References
-
 
 Apache CouchDB (2025). Replication and conflict model. Documentation, version 3.5.1. https://docs.couchdb.org/en/3.5.1/replication/conflicts.html
 
@@ -217,4 +213,4 @@ Shapiro, M., Preguiça, N., Baquero, C. and Zawirski, M. (2011b). A comprehensiv
 
 Terry, D. B. et al. (1995). Managing update conflicts in Bayou, a weakly connected replicated storage system. In SOSP '95. DOI 10.1145/224056.224070
 
-Thereza, W. B., Bastos, P. A. C. and Coelho, U. M. (2026). Registros pedagógicos sob conectividade intermitente: avaliação de um protótipo do núcleo de sincronização de uma arquitetura offline-first para aplicativos educacionais voltados ao TEA. In Anais da ERI-GO 2026. 
+Thereza, W. B., Bastos, P. A. C. and Coelho, U. M. (2026). Registros pedagógicos sob conectividade intermitente: avaliação de um protótipo do núcleo de sincronização de uma arquitetura offline-first para aplicativos educacionais voltados ao TEA. In Anais da ERI-GO 2026.

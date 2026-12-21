@@ -7,7 +7,11 @@
 
 ```bash
 python3 paper/wtf2027/build_values.py && python3 paper/wtf2027/render.py
+python3 paper/wtf2027/sbc/build_docx.py      # .docx no formato do template da SBC (A4, Times 12, margens 3,5/2,5/3 cm)
 ```
+
+- `sbc/WTF2027_offline-first_PEI.docx` e `.pdf`: versão no template, 11 páginas sem a Seção 6.1 preenchida (limite: 14).
+- `figs/fig_sync_core.svg|pdf|png`: Figura 1, redesenhada a partir da image11 da monografia, só com o que foi implementado.
 
 Formato (chamadas de 2021 a 2025; a de 2026 não abriu para leitura automática): até 14 páginas com referências, português ou inglês, modelo da SBC; artigo em inglês leva só o abstract (até 10 linhas, na primeira página).
 

@@ -13,7 +13,7 @@ Wesley Barbosa Thereza¹, Pedro Antônio Carvalho Bastos¹, Ubirajara Martin Coe
 
 ¹Universidade do Estado de Mato Grosso (UNEMAT) – Alto Araguaia, MT – Brazil
 
-**Abstract.** Educational apps for autistic children must keep activity records and the individualized education plan (PEI) consistent across devices in schools with intermittent connectivity. In earlier work we proposed a per-data-type synchronization protocol (an idempotent outbox for immutable records; goal-level versions, operation chaining, explicit conflicts and guarded reviewer resolutions for the PEI) and evaluated it in a fault-injection testbed. This paper subjects that protocol to three tests it had not faced. First, we model the PEI protocol in TLA+ and check it exhaustively for up to three devices or three edits per device: the server-side operation memo is what prevents *false conflicts* after lost acknowledgements, whereas chaining alone already prevents double application. Second, we compare it with a multi-value register CRDT under paired workloads: both preserve every concurrent edit and open the same reviews; an apparent advantage of the CRDT in review rounds disappears once message granularity is equalized. Third, we derive the human review cost of goal-level reconciliation: with two professionals and a per-pair co-editing probability of {{META_P}}, {{E6_VERM_P5_K2}}% of synchronization rounds require review, rising to {{E6_VERM_P5_K3}}% with three. We also correct the statistical analysis of the earlier evaluation and one misstatement in it.
+**Abstract.** Apps for autistic children must keep activity records and the individualized education plan (PEI) consistent across devices in schools with intermittent connectivity. We retest a synchronization protocol we proposed earlier. Model checking in TLA+ shows that the server's operation memo prevents false conflicts after lost acknowledgements, while chaining alone prevents double application. A multi-value register CRDT matches the protocol in preservation and review once message granularity is equalized. With two professionals and co-editing probability {{META_P}}, {{E6_VERM_P5_K2}}% of synchronization rounds need human review; with three, {{E6_VERM_P5_K3}}%. We also correct the earlier statistics and test the core shared with the Android app.
 
 ## 1. Introduction
 
@@ -101,7 +101,7 @@ The zero losses and duplicates of V3 over {{E0_ZERO_RECORDS}} records in {{E0_ZE
 
 *Table 2. S6, no clock skew ({{S6_TRIALS}} trials). Skews of ±600 s give the same picture.*
 
-| Policy | Single-author field lost | Concurrent edits silently discarded | Concurrent edits preserved | Incoherent goals | Trials with review | Metadata bytes/edit (1 round) |
+| Policy | Single-author field lost | Concurrent discarded silently | Concurrent preserved | Incoherent goals | Trials with review | Bytes per edit (1 round) |
 |---|---|---|---|---|---|---|
 | LWW-D | {{S6_LWWD_SINGLE}}% | {{S6_LWWD_DISCARD}}% | {{S6_LWWD_PRES}}% | {{S6_LWWD_INCOH}}% | {{S6_LWWD_REVIEW}}% | {{S6_LWWD_BYTES}} |
 | LWW-C | {{S6_LWWC_SINGLE}}% | {{S6_LWWC_DISCARD}}% | {{S6_LWWC_PRES}}% | {{S6_LWWC_INCOH}}% | {{S6_LWWC_REVIEW}}% | {{S6_LWWC_BYTES}} |
@@ -113,7 +113,7 @@ The zero losses and duplicates of V3 over {{E0_ZERO_RECORDS}} records in {{E0_ZE
 
 *Table 3. S7, 30% of responses lost (200 trials per row). Lost edits count final edits for MV-M and operations for VER-M.*
 
-| Policy | Memo | Operations per request | Lost edits | Trials with false conflict | Edit retransmissions | Review attempts per trial | Resolutions that did not close the goal |
+| Policy | Memo | Ops per request | Lost edits | False-conflict trials | Edits resent | Review attempts per trial | Stale resolutions |
 |---|---|---|---|---|---|---|---|
 | MV-M | not needed | goal state | {{S7_MV_30_LOST}} | {{S7_MV_30_FALSE}} | {{S7_MV_30_RETX}} | {{S7_MV_30_ATT}} | {{S7_MV_30_STALE}} |
 | VER-M | on | 1 (earlier paper) | {{S7_VS_30_LOST}} | {{S7_VS_30_FALSE}} | {{S7_VS_30_RETX}} | {{S7_VS_30_ATT}} | {{S7_VS_30_STALE}} |
@@ -183,9 +183,7 @@ preregistered criteria; report failures as failures. If E4 is not run, say so an
 
 Three findings change how the protocol should be described. The operation memo is not what prevents duplicated edits; chaining is, and the memo makes retries receive the right answer. A multi-value register CRDT is as safe as the protocol and opens the same reviews once both use the same message granularity; the case for the protocol rests on auditability and client simplicity, not on dependability. And goal-level reconciliation keeps plans coherent at a human cost that is acceptable only for small teams with rare co-editing: about one synchronization round in ten requires review with two professionals at a {{META_P}} co-editing probability, and about one in four with three. The next step is the one that can decide the design: measuring how often professionals actually edit the same goal in schools, alongside the device and network experiments of Section 6.
 
-## Acknowledgements
-
-<!-- funding, UNEMAT, schools (after authorization) -->
+<!-- ## Acknowledgements: funding, UNEMAT, schools (after authorization) -->
 
 ## References
 
