@@ -8,7 +8,7 @@ Equipe: Wesley Barbosa Thereza, Pedro Antônio Carvalho Bastos, Ubirajara Martin
 
 | Pasta | Conteúdo | Estado |
 |---|---|---|
-| `bench/` | Bancada da ERI-GO: cliente e servidor de referência, injeção de falhas, cenários S1–S7, análise | Tag `erigo-2026` = artefato publicado, sem alterações |
+| `bench/` | Bancada da ERI-GO: cliente e servidor de referência, injeção de falhas, cenários S1–S7, análise | Ramo congelado `erigo-2026` = artefato publicado, sem alterações |
 | `audit/` | Auditoria do artefato (20/12/2026) e script instrumentado de S7 | Concluída |
 | `PREREG.md` | Hipóteses e plano de análise das extensões, registrados antes dos experimentos | Registrado em 21/12/2026 |
 | `paper/erigo2026/` | Versão final do artigo da ERI-GO (.docx), base do texto novo | Referência |

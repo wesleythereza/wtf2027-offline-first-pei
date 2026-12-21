@@ -2,7 +2,7 @@
 
 Registrado em 21/12/2026, **antes** de qualquer execução das extensões E1 (CRDT), E2 (Android), E3 (rede real), E5 (modelo) e E6 (curva de custo). O histórico do git é a prova da data. Qualquer mudança posterior vai para a seção *Desvios*, com data e motivo, e o texto original fica onde está.
 
-O artigo de base é o da ERI-GO 2026 (tag `erigo-2026`, pasta `bench/`). As questões QA1–QA4 dele são reaproveitadas como linha de base. As hipóteses abaixo tratam só do que é novo.
+O artigo de base é o da ERI-GO 2026 (ramo congelado `erigo-2026`, pasta `bench/`). As questões QA1–QA4 dele são reaproveitadas como linha de base. As hipóteses abaixo tratam só do que é novo.
 
 ## Políticas comparadas
 

@@ -1,6 +1,6 @@
 # Auditoria do artefato da ERI-GO 2026 (20/12/2026)
 
-Objeto: `bench/` na tag `erigo-2026`. Ambiente da auditoria: Linux, Node.js com `node:sqlite`, Python 3 com SciPy 1.18.
+Objeto: `bench/` no ramo congelado `erigo-2026` (commit 98ed7e5). Ambiente da auditoria: Linux, Node.js com `node:sqlite`, Python 3 com SciPy 1.18.
 
 ## O que foi reproduzido
 
