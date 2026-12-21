@@ -15,7 +15,10 @@ Atualizado em 21/12/2026. Cada linha remete ao arquivo que gera o número. Tabel
 | H7.2 contraexemplo sem memória | Confirmada | TLC: conflito falso em 4 passos, o mesmo caminho do achado A1 |
 | H8.1 VER-M acima da VER-C, diferença crescente com p | Primeira parte confirmada; segunda refutada | VER-M acima da VER-C nos 15 pontos. A diferença cresce até p ≈ 0,1–0,2 e depois cai por saturação (k = 4: 4,2 → 17,7 → 4,3 pontos percentuais) |
 | H8.2 VER-M abaixo de 10% com p ≤ 0,05 e k = 2 | Confirmada, por margem estreita | p = 0,05, k = 2: 9,77% [9,59; 9,95]. Com k = 3 já são 24,1%, e com k = 4, 38,9% |
-| H6.x (Android, rede real, energia) | Não testadas ainda | Dependem do Pedro e do campo |
+| H2b.1 núcleo sem perda nem duplicata na bancada | Confirmada | 130 ensaios, 77.100 registros, 120 encerramentos forçados: 0 perdas, 0 duplicatas (limite superior 0,005% por registro) |
+| H2b.2 controle de sensibilidade | Confirmada | Mesmo cliente com servidor sem deduplicação: duplicatas em 10 de 10 ensaios de S5P/P2 (150 por ensaio), 0 em P1 e P3 |
+| Custos E2b (descritivos) | — | 4 de 30 comparações diferem após Holm, todas de latência local: o núcleo grava 0,023–0,058 ms mais devagar que o client.js na mesma máquina |
+| H6.x (Android, rede real, energia) | Não testadas ainda | Campo com o Bel (`field/ROTEIRO.md`) |
 
 O simulador da E6 foi conferido contra a probabilidade exata, calculada por enumeração: 1 das 30 verificações (15 pontos para a VER-C e 15 para a VER-M; o MV-M coincide com a VER-M) ficou fora do IC 95%; o esperado ao acaso seria 1,5.
 
@@ -25,3 +28,5 @@ O simulador da E6 foi conferido contra a probabilidade exata, calculada por enum
 2. **A memória de opId evita o conflito falso, não a duplicação.** O TLC (modelo m3) mostra que, sem a memória, o encadeamento já impede a aplicação dupla. O artigo da ERI-GO não separa esses dois papéis, e o texto novo precisa separá-los.
 3. **A unidade por meta só é defensável com coedição rara e equipe pequena.** Com 2 profissionais e 5% de coedição por par, 1 em cada 10 sincronizações exige revisão humana. Com 3 profissionais, 1 em cada 4. Isso precisa estar na discussão, com a curva, e é o motivo de estimar a taxa real de coedição nas escolas.
 4. **A vantagem do MV-M em rodadas de revisão sumiu quando a granularidade foi igualada.** Isso também se aplica ao artigo da ERI-GO: parte das resoluções obsoletas da Tabela 5 (76 de 328) é efeito de enviar uma operação por requisição.
+
+5. **O núcleo compartilhado reproduz a integridade da bancada, e os testes acharam um defeito.** Com dois drenadores concorrentes, o `drain` girava sem ceder quando todos os pendentes estavam em voo no outro. O app usa um drenador e não era afetado, mas a correção entrou com teste de regressão.

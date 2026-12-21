@@ -99,5 +99,21 @@ for log in sorted(glob.glob(f'{R}/spec/results/m*.log')):
         V[f'TLC_{m}_INV'] = re.search(r'Invariant (\w+) is violated', t).group(1)
         V[f'TLC_{m}_DEPTH'] = len(re.findall(r'^State \d+:', t, re.M))
 
+
+# ---- E2b: núcleo compartilhado sob a bancada ----
+if os.path.exists(f'{R}/results_ext/e2b/e2b_summary.json'):
+    e2 = J('results_ext/e2b/e2b_summary.json'); i = e2['integrity']
+    V['E2B_TRIALS'] = i['trials']; V['E2B_RECORDS'] = th(i['records']); V['E2B_LOST'] = i['lost']; V['E2B_DUP'] = i['duplicates']
+    V['E2B_KILLS'] = i['kills']; V['E2B_UNFINISHED'] = i['unfinished']
+    V['E2B_UB_REC'] = f"{100 * i['ub_record']:.3f}" if i['ub_record'] is not None else 'n/a'
+    V['E2B_UB_TRIAL'] = f"{100 * i['ub_trial']:.1f}"
+    for pt in ('P1', 'P2', 'P3'):
+        c = e2['control'][pt]; V[f'E2B_CTRL_{pt}'] = f"{c['trials_dup']}/{c['trials']}"; V[f'E2B_CTRL_{pt}_DUPS'] = th(c['dups'])
+    V['E2B_COST_N'] = e2['costs_n']; V['E2B_COST_SIG'] = e2['costs_sig_holm']
+    sig = [c for c in e2['costs'] if c['p_holm'] < 0.05]
+    V['E2B_SIG_ALL_LAT'] = 'all' if sig and all(c['metric'].startswith('lat') for c in sig) else 'not all'
+    if sig:
+        V['E2B_LAT_HL_MIN'] = f"{min(c['hl'] for c in sig):.3f}"; V['E2B_LAT_HL_MAX'] = f"{max(c['hl'] for c in sig):.3f}"
+
 json.dump(V, open(f'{R}/paper/wtf2027/values.json', 'w'), indent=1, sort_keys=True)
 print(f'{len(V)} valores gravados em paper/wtf2027/values.json')
