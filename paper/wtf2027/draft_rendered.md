@@ -8,7 +8,7 @@ Wesley Barbosa Thereza¹, Pedro Antônio Carvalho Bastos¹, Ubirajara Martin Coe
 
 ## 1. Introduction
 
-Structured teaching of autistic children relies on recording every trial, and those records drive the review of the individualized education plan (PEI), a document written jointly by teachers and therapists [Cooper et al. 2020]. Brazilian schools, rural ones in particular, often lack reliable Internet access for pedagogical use [CGI.br 2025]. An app that loses a record, duplicates it, or silently drops one professional's edit to the plan distorts the data the team uses to decide what to teach next.
+Structured teaching of autistic children relies on recording every trial, and those records drive the review of the individualized education plan (PEI), a document written jointly by teachers and therapists [Cooper et al. 2020]. Brazilian schools, rural ones in particular, often lack reliable Internet access for pedagogical use [CGI.br 2026]. An app that loses a record, duplicates it, or silently drops one professional's edit to the plan distorts the data the team uses to decide what to teach next.
 
 In earlier work [Thereza et al. 2026] we proposed a synchronization core that treats the two kinds of data differently. Activity records are immutable facts and go through a transactional outbox with idempotent insertion. The PEI is reconciled per *goal* (objective, strategy and success criterion), because its three fields depend on each other: each edit carries an operation identifier (opId), the base version and the device's previous opId, so that consecutive offline edits by one device chain without conflict; any other concurrent edit opens an explicit conflict that preserves all alternatives; a reviewer's resolution is rejected if alternatives arrived after it was read; and the server memoizes the outcome of each opId and resolution identifier so that retries receive the original answer. A seeded fault-injection testbed showed no lost or duplicated records in 130 runs and no lost PEI edits in 1,600 HTTP trials.
 
@@ -179,7 +179,8 @@ Three findings change how the protocol should be described. The operation memo i
 
 Apache CouchDB (2025). Replication and conflict model. Documentation, version 3.5.1. https://docs.couchdb.org/en/3.5.1/replication/conflicts.html
 
-CGI.br (2025). TIC Educação 2024. NIC.br. 
+CGI.br – Comitê Gestor da Internet no Brasil (2026). TIC Educação 2025: principais resultados. NIC.br, São Paulo.
+
 Cooper, J. O., Heron, T. E. and Heward, W. L. (2020). Applied Behavior Analysis. 3rd ed. Pearson.
 
 Go, Y., Agrawal, N., Aranya, A. and Ungureanu, C. (2015). Reliable, consistent, and efficient data sync for mobile apps. In USENIX FAST 15. https://www.usenix.org/conference/fast15/technical-sessions/presentation/go
@@ -188,15 +189,18 @@ Hartung, C., Lerer, A., Anokwa, Y., Tseng, C., Brunette, W. and Borriello, G. (2
 
 Helland, P. (2012). Idempotence is not a medical condition. ACM Queue, 10(4). https://queue.acm.org/detail.cfm?id=2187821
 
-Herrera, N. I. et al. (2026). CAMS F Edge DTN. Future Internet, 18(4):180. DOI 10.3390/fi18040180 
-Hollander, M., Wolfe, D. A. and Chicken, E. (2014). Nonparametric Statistical Methods. 3rd ed. Wiley. 
+Herrera, N. I., Gómez-Torres, E. R., González, E. E., Toasa, R. M. and Baldeón, P. (2026). CAMS F Edge DTN: context-aware offline-first synchronization and local reasoning using CRDTs and MQTT-SN. Future Internet, 18(4):180. DOI 10.3390/fi18040180
+
+Hollander, M., Wolfe, D. A. and Chicken, E. (2014). Nonparametric Statistical Methods. 3rd ed. Wiley, Hoboken.
+
 Jena, J., Dalal, S. and Tishkin, D. (2026). The Idempotency-Key HTTP Header Field. Internet-Draft draft-ietf-httpapi-idempotency-key-header-09, IETF. https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/
 
 Kleppmann, M. and Beresford, A. R. (2017). A conflict-free replicated JSON datatype. IEEE TPDS, 28(10):2733–2746. DOI 10.1109/TPDS.2017.2697382
 
 Kleppmann, M., Wiggins, A., van Hardenberg, P. and McGranaghan, M. (2019). Local-first software. In Onward! 2019. DOI 10.1145/3359591.3359737
 
-Learning Equality (2020). Morango developer documentation. https://morango.readthedocs.io/ 
+Learning Equality (2020). Morango developer documentation. https://morango.readthedocs.io/
+
 Matias, J. A. and Macêdo, R. J. A. (2026). Resilient IIoT communication via edge-based store-and-forward and SLO monitoring. In Anais do XXVII Workshop de Testes e Tolerância a Falhas (WTF 2026), pp. 242–246. DOI 10.5753/wtf.2026.24074
 
 Newcombe, C., Rath, T., Zhang, F., Munteanu, B., Brooker, M. and Deardeuff, M. (2015). How Amazon Web Services uses formal methods. CACM, 58(4):66–73. DOI 10.1145/2699417

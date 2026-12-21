@@ -10,7 +10,7 @@ Todas as referências abaixo tiveram DOI ou URL conferidos em 21/12/2026. As mar
 - Shapiro, M. et al. (2011). *A comprehensive study of Convergent and Commutative Replicated Data Types*. Relatório RR-7506, INRIA. **(ERI-GO)** — define o registrador multivalor usado na E1.
 - Kleppmann, M. e Beresford, A. R. (2017). A conflict-free replicated JSON datatype. *IEEE Transactions on Parallel and Distributed Systems*, 28(10):2733–2746. DOI: 10.1109/TPDS.2017.2697382.
 - Kleppmann, M., Wiggins, A., van Hardenberg, P. e McGranaghan, M. (2019). Local-first software. *Onward! 2019*. DOI: 10.1145/3359591.3359737. **(ERI-GO)**
-- Herrera, N. I. et al. (2026). CAMS F Edge DTN. *Future Internet*, 18(4):180. DOI: 10.3390/fi18040180. **(ERI-GO)**
+- Herrera, N. I., Gómez-Torres, E. R., González, E. E., Toasa, R. M. e Baldeón, P. (2026). CAMS F Edge DTN: context-aware offline-first synchronization and local reasoning using CRDTs and MQTT-SN. *Future Internet*, 18(4):180. DOI: 10.3390/fi18040180. **(ERI-GO)**
 - Lamport, L. (1978). Time, clocks, and the ordering of events in a distributed system. *CACM*, 21(7):558–565. **(ERI-GO)**
 
 ## Sincronização móvel e sistemas para baixa conectividade
@@ -36,10 +36,10 @@ Todas as referências abaixo tiveram DOI ou URL conferidos em 21/12/2026. As mar
 
 ## Estatística
 
-- Hollander, M., Wolfe, D. A. e Chicken, E. (2014). *Nonparametric Statistical Methods*. 3. ed. Wiley. (a conferir) — estimador de Hodges–Lehmann e intervalo associado ao teste de Mann–Whitney.
+- Hollander, M., Wolfe, D. A. e Chicken, E. (2014). *Nonparametric Statistical Methods*. 3. ed. Wiley, Hoboken. Conferido em 21/12/2026 (catálogos UPenn e TAMU). — estimador de Hodges–Lehmann e intervalo associado ao teste de Mann–Whitney.
 
 ## Domínio (mantidas da ERI-GO, uso reduzido)
 
 - Cooper, J. O., Heron, T. E. e Heward, W. L. (2020). *Applied Behavior Analysis*. 3. ed. Pearson. **(ERI-GO)**
 - Cunha, M. X. C. e Carvalho, L. T. (2024). ABC Autismo Frutas. *SBIE 2024*, p. 937–950. DOI: 10.5753/sbie.2024.242598. **(ERI-GO)**
-- CGI.br (2025). *TIC Educação 2024*. NIC.br. **(ERI-GO)** — conectividade das escolas brasileiras.
+- CGI.br (2026). *TIC Educação 2025: principais resultados*. NIC.br. **(ERI-GO)** — conectividade das escolas brasileiras.
