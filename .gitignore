@@ -9,3 +9,5 @@ tmp/
 android/
 ios/
 *.apk
+spec/*_TTrace_*
+spec/states/
