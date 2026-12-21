@@ -1,0 +1,62 @@
+# Registro prévio de hipóteses e análise — extensão para o WTF 2027
+
+Registrado em 21/12/2026, **antes** de qualquer execução das extensões E1 (CRDT), E2 (Android), E3 (rede real), E5 (modelo) e E6 (curva de custo). O histórico do git é a prova da data. Qualquer mudança posterior vai para a seção *Desvios*, com data e motivo, e o texto original fica onde está.
+
+O artigo de base é o da ERI-GO 2026 (tag `erigo-2026`, pasta `bench/`). As questões QA1–QA4 dele são reaproveitadas como linha de base. As hipóteses abaixo tratam só do que é novo.
+
+## Políticas comparadas
+
+| Código | Política | Origem |
+|---|---|---|
+| LWW-D | Último a escrever vence, por documento | ERI-GO |
+| LWW-C | Último a escrever vence, por campo | ERI-GO |
+| VER-C | Versão por campo, encadeamento por opId, conflito explícito | ERI-GO |
+| VER-M | Versão por meta, encadeamento por opId, conflito explícito (proposta) | ERI-GO |
+| MV-M | Registrador multivalor por meta: o valor é a tupla (objetivo, estratégia, critério), com vetor de versão por dispositivo e junção por estado | **E1, novo** |
+
+## Hipóteses
+
+Cada hipótese diz o resultado esperado e o que a refuta. Um resultado que refuta a hipótese é relatado como refutação; a tese do artigo se ajusta ao dado, não o contrário.
+
+### QA5 — CRDT (E1)
+
+- **H5.1 Preservação.** MV-M descarta 0 edições concorrentes sem aviso nos cenários S6 e S7, como VER-M. *Refuta:* qualquer descarte silencioso em MV-M.
+- **H5.2 Coerência da meta.** MV-M tem 0% de metas com combinação não revisada, como VER-M. Esta propriedade vale **por construção** nas duas políticas e será relatada como verificação, não como achado.
+- **H5.3 Reenvio sem memória.** Sob 30% de respostas perdidas, MV-M não gera conflito falso **sem** memória de opId, porque a junção por estado é idempotente. VER-M precisa da memória para o mesmo resultado (ablação de S7). *Refuta:* conflito falso em MV-M sob reenvio.
+- **H5.4 Resolução concorrente.** Quando uma alternativa chega depois de uma resolução que não a viu, VER-M rejeita a resolução como obsoleta e MV-M mantém a alternativa como valor irmão. Nos dois casos, a meta volta à revisão. Espera-se o **mesmo número de rodadas de revisão** por ensaio (diferença de Hodges–Lehmann com IC 95% contendo 0). *Refuta:* IC que exclui 0.
+- **H5.5 Metadados.** MV-M carrega mais bytes de metadados por operação do que VER-M, e a diferença cresce com o número de dispositivos (2, 3, 4), porque o vetor de versão tem uma entrada por dispositivo. *Refuta:* MV-M com metadados iguais ou menores.
+
+**Consequência combinada.** Se H5.1–H5.4 se confirmarem, VER-M **não é mais segura** que MV-M. A contribuição passa a ser a comparação de custos (metadados, histórico auditável no servidor, cliente sem vetores) e a unidade derivada do domínio. Essa reformulação está prevista aqui, antes dos dados.
+
+### QA6 — Fora da bancada (E2, E3, E4)
+
+- **H6.1 Integridade em Android.** A V3 tem 0 perdas e 0 duplicatas em S2, S3, S4 e S5P em cada aparelho, com 10 repetições. Relatar o limite superior de Clopper–Pearson (95%) por registro.
+- **H6.2 Latência local.** O p95 da gravação local na outbox fica abaixo de 100 ms no aparelho de entrada, o limiar de resposta percebida como imediata. *Refuta:* p95 ≥ 100 ms em qualquer cenário.
+- **H6.3 Rede real.** Com os traços medidos nas escolas reproduzidos via `tc netem`, a V3 mantém H6.1, e a V1 perde ações em proporção ao tempo sem rede do traço. Relatar a correlação de Spearman entre a fração de tempo sem rede e a fração de ações perdidas da V1.
+- **H6.4 Energia.** Em ≥ 100 cortes de alimentação durante a gravação, `PRAGMA integrity_check` retorna `ok` e nenhum registro cujo `COMMIT` local foi confirmado se perde. Se a E4 for cortada, esta hipótese não é testada e isso é declarado.
+
+### QA7 — Verificação de modelo (E5)
+
+- **H7.1** Com memória de opId e de resoluções, o TLC não encontra violação de NoLostEdit, NoDoubleApply, NoFalseConflict e StaleResolutionRejected no modelo limitado (2 dispositivos, 1 meta, até 3 edições por dispositivo, canal com perda de resposta e reenvio, revisor).
+- **H7.2** Sem a memória de opId, o TLC encontra um contraexemplo de NoFalseConflict, e o caminho do contraexemplo é o mesmo observado na ablação de S7: a primeira avaliação aplica a edição, a resposta se perde e o reenvio abre um conflito contra a própria escrita do dispositivo.
+- Os limites do modelo e o número de estados distintos são relatados. Uma propriedade verificada no modelo limitado não é apresentada como prova para qualquer número de dispositivos.
+
+### QA8 — Custo da revisão (E6)
+
+- Grade: probabilidade de dois profissionais editarem a mesma meta no mesmo intervalo offline p ∈ {0,01; 0,05; 0,10; 0,20; 0,50}; profissionais k ∈ {2, 3, 4}; políticas VER-C, VER-M e MV-M.
+- **H8.1** A fração de ensaios com revisão de VER-M é maior que a de VER-C em todos os pontos da grade, e a diferença cresce com p.
+- **H8.2** Para p ≤ 0,05 e k = 2, a fração de ensaios com revisão de VER-M é menor que 10%. *Refuta:* ≥ 10%. Esse é o regime em que a proposta é defensável na prática, e o número decide como a seção de discussão é escrita.
+- A curva simulada é comparada com a expressão analítica da probabilidade de coedição da mesma meta. Uma divergência acima do IC da simulação indica erro no simulador e é investigada antes de qualquer relato.
+
+## Plano de análise
+
+- **Comparações de custo:** 30 execuções por configuração. Diferença estimada por Hodges–Lehmann com IC 95% exato, coerente com o teste de Mann–Whitney bilateral. Correção de Holm dentro de cada família (uma família por QA).
+- **Proporções e zeros:** IC de Clopper–Pearson (95%). Um zero é relatado com o seu limite superior, nunca sozinho.
+- **Sementes:** derivadas com `hashSeed` dos parâmetros, como na ERI-GO, gravadas em cada registro.
+- **Exclusões:** nenhuma. Execuções que atingem o tempo-limite entram nas tabelas e são contadas à parte.
+- **Propriedades por construção** (UNIQUE no servidor, ordem por sequência gerada, colunas iii–v do S6, H5.2) ficam numa tabela própria de verificações, separada dos resultados empíricos.
+- **Tabelas e números do texto** saem de script (`values.json`), nunca digitados.
+
+## Desvios
+
+Nenhum até o momento.

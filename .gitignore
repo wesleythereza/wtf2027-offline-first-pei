@@ -1,0 +1,11 @@
+node_modules/
+__pycache__/
+*.pyc
+bench/runs/
+bench/tmp/
+tmp/
+.DS_Store
+.expo/
+android/
+ios/
+*.apk
