@@ -36,7 +36,9 @@ const COLLECTOR_PORT = +(args.collector || 13100);
 http.createServer((req, res) => { const c = []; req.on('data', d => c.push(d)); req.on('end', () => {
   try { const r = JSON.parse(Buffer.concat(c)); const w = waiting.get(r.runId); if (w) { waiting.delete(r.runId); w(r); } res.end('{}'); } catch { res.writeHead(400); res.end(); } }); })
   .listen(COLLECTOR_PORT, '0.0.0.0');
+let INFO = '';   // progresso mostrado no app (versões antigas do app ignoram este parâmetro)
 function command(q, timeoutMs = 600000) {
+  if (INFO) q = { ...q, info: INFO };
   const runId = `${q.scenario}-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
   const url = 'offlinefirst://run?' + Object.entries({ ...q, runId, collector: `http://${HOST}:${COLLECTOR_PORT}` }).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
   const p = new Promise((res, rej) => { waiting.set(runId, res); setTimeout(() => { if (waiting.delete(runId)) rej(new Error('tempo esgotado: ' + runId)); }, timeoutMs); });
@@ -84,13 +86,19 @@ async function trial(scen, n, rep, ports) {
 
 (async () => {
   console.error('aparelho:', adb('shell', 'getprop', 'ro.product.model').trim());
+  const total = SCEN.reduce((a, sc) => a + FAULTS[sc].n.length * REPS, 0); const t0 = Date.now(); let done = 0;
+  const mmss = ms => { const s = Math.round(ms / 1000); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + 'h' : '') + String(m).padStart(2, '0') + 'min' + String(x).padStart(2, '0') + 's'; };
   for (const scen of SCEN) for (const n of FAULTS[scen].n) for (let rep = 0; rep < REPS; rep++) {
+    const el = Date.now() - t0; const eta = done ? el / done * (total - done) : null;
+    INFO = `Ensaio ${done + 1}/${total} · ${scen} n=${n} rep ${rep + 1}/${REPS} · decorrido ${mmss(el)}` + (eta !== null ? ` · faltam ~${mmss(eta)}` : '');
+    console.error(INFO);
     const base = 14000 + Math.floor(Math.random() * 1000) * 3, ports = { sp: base, pp: base + 1, ap: base + 2 };
     const db = path.join(BENCH, 'tmp', `android-${scen}-${n}-${rep}-${Date.now()}.db`); fs.mkdirSync(path.dirname(db), { recursive: true });
     const server = await start('server.js', [`--port=${ports.sp}`, `--db=${db}`, '--mode=dedup']);
     const proxy = await start('proxy.js', [`--port=${ports.pp}`, `--target=${ports.sp}`, `--admin=${ports.ap}`, `--seed=${rep + 1}`]);
     try { await trial(scen, n, rep, ports); } catch (e) { console.error('ensaio falhou:', e.message); }
-    server.kill(); proxy.kill(); await Promise.all([exited(server), exited(proxy)]);
+    server.kill(); proxy.kill(); await Promise.all([exited(server), exited(proxy)]); done++;
   }
+  console.error(`concluído: ${done} ensaios em ${mmss(Date.now() - t0)}`);
   process.exit(0);
 })();

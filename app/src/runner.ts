@@ -13,7 +13,7 @@ import * as Device from 'expo-device';
 import { Outbox } from '../../core/src/outbox';
 import { expoSqlite, fetchTransport } from './adapters';
 
-export interface RunCommand { scenario: string; n: number; rate: number; batch: number; server: string; collector: string; runId: string }
+export interface RunCommand { scenario: string; n: number; rate: number; batch: number; server: string; collector: string; runId: string; info?: string }
 
 const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
 const now = () => performance.now();
@@ -22,7 +22,7 @@ const pct = (a: number[], q: number) => { if (!a.length) return null; const s = 
 export function parseCommand(url: string): RunCommand | null {
   const m = url.match(/^offlinefirst:\/\/run\?(.*)$/); if (!m) return null;
   const q = Object.fromEntries(m[1].split('&').map(kv => kv.split('=').map(decodeURIComponent)));
-  return { scenario: q.scenario, n: +(q.n || 0), rate: +(q.rate || 0), batch: +(q.batch || 50), server: q.server, collector: q.collector, runId: q.runId };
+  return { scenario: q.scenario, n: +(q.n || 0), rate: +(q.rate || 0), batch: +(q.batch || 50), server: q.server, collector: q.collector, runId: q.runId, info: q.info };
 }
 
 export async function run(cmd: RunCommand, log: (s: string) => void): Promise<Record<string, unknown>> {
