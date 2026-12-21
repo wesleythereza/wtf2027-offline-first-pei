@@ -2,9 +2,9 @@
 
 App Android mínimo (Expo SDK 58, React Native 0.88) que roda o **mesmo núcleo** de `core/src` usado nos testes em Node, com o SQLite do aparelho (`expo-sqlite`, WAL, `synchronous=FULL`). Não tem interface de uso: recebe comandos por *deep link* (`offlinefirst://run?...`), executa o cenário, grava a verdade de referência (`gt`) na mesma transação do registro e envia o resultado ao coletor do computador.
 
-O app foi verificado aqui só até o empacotamento JavaScript (`npx tsc --noEmit` e `npx expo export --platform android`, 648 módulos). **O APK não foi gerado neste ambiente** (sem acesso ao Android SDK/Maven). O primeiro build é tarefa do Pedro, abaixo.
+O app foi verificado aqui só até o empacotamento JavaScript (`npx tsc --noEmit` e `npx expo export --platform android`, 648 módulos). **O APK não foi gerado neste ambiente** (sem acesso ao Android SDK/Maven). O primeiro build é feito no campo, abaixo; o caminho mais curto é o EAS, que compila na nuvem e dispensa o Android Studio.
 
-## Preparação (uma vez, no computador do Pedro)
+## Preparação (uma vez)
 
 1. Node 22 LTS, JDK 17 e Android Studio (SDK Platform 36, Build-Tools, Platform-Tools). Defina `ANDROID_HOME` e ponha `platform-tools` no `PATH` (para o `adb`).
 2. No aparelho: Opções do desenvolvedor → Depuração USB ligada. Conecte e confirme com `adb devices`.

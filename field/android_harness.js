@@ -1,6 +1,6 @@
 'use strict';
 // E2: roda os cenários no aparelho Android e grava registros no formato de bench/raw.jsonl.
-// Roda no computador do Pedro, com o aparelho ligado por USB (adb) e na mesma rede.
+// Roda no computador de quem faz o campo, com o aparelho ligado por USB (adb) e na mesma rede.
 // Sobe bench/server.js e bench/proxy.js (injeção de falhas) em 0.0.0.0 e um coletor de resultados.
 //
 // Uso: node field/android_harness.js --host=IP_DO_COMPUTADOR --scenarios=S2,S3,S4,S5K --reps=10 --out=field/runs/<id>/raw.jsonl

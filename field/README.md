@@ -4,7 +4,7 @@ Scripts para ensaios fora da bancada simulada. Nenhum deles foi executado em cam
 
 | Script | Experimento | Onde roda | Testado aqui |
 |---|---|---|---|
-| `android_harness.js` | E2 — app no aparelho (S2, S3, S4, S5K) | computador do Pedro, aparelho por `adb` | sintaxe; depende do APK |
+| `android_harness.js` | E2 — app no aparelho (S2, S3, S4, S5K) | seu computador, aparelho por `adb` | sintaxe; depende do APK |
 | `probe.js` | E3 — sonda de conectividade na escola | Raspberry Pi ou Android/Termux deixado na escola | sim: queda de 5 s detectada |
 | `trace_to_netem.py` | E3 — converte o traço em roteiro e resume o traço | qualquer máquina | sim |
 | `netem_replay.sh` | E3 — reproduz o traço com `tc netem` | servidor Linux, como root | sintaxe |
@@ -17,7 +17,7 @@ Ver `app/README.md`. Os ensaios do aparelho usam só a V3. Para a V1 de H6.3, ro
 ## E3 — rede real das escolas
 
 1. Combine com a escola deixar a sonda ligada por pelo menos 5 dias letivos, no ponto em que o professor usaria o tablet. A sonda registra apenas horário, sucesso e tempo de resposta; não toca em dados de alunos e não precisa do CEP, mas precisa da autorização da direção.
-2. `node probe.js --url=http://SERVIDOR_PUBLICO:PORTA/ids --interval=30 --out=escola-A.csv`. O servidor precisa de IP público (pendência do Bel).
+2. `node probe.js --url=http://connectivitycheck.gstatic.com/generate_204 --interval=30 --out=escola-A.csv`. Não precisa de servidor próprio: o endereço é o que o Android usa para testar a conexão. Qualquer resposta 2xx conta como rede disponível.
 3. No laboratório: `python3 trace_to_netem.py escola-A.csv escola-A.plan.csv` imprime fração sem rede, número e duração das quedas e RTT. Esses números vão para o artigo como caracterização do ambiente.
 4. `sudo ./netem_replay.sh IFACE escola-A.plan.csv` enquanto `android_harness.js` roda o cenário S3 com o proxy sem falhas (o netem faz o papel do proxy). Use uma interface dedicada.
 

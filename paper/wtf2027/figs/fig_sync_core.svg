@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#222"/>
+    </marker>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#d6d6d6" stroke-width="3"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="960" height="560" fill="#ffffff"/>
+  <style>
+    .box { fill: #ffffff; stroke: #222; stroke-width: 1.4; }
+    .srv { fill: #efefef; stroke: #222; stroke-width: 1.4; }
+    .t { font-size: 14px; fill: #111; }
+    .b { font-size: 14px; font-weight: bold; fill: #111; }
+    .s { font-size: 12.5px; fill: #222; }
+    .lab { font-size: 12px; fill: #222; }
+    .hdr { font-size: 15px; font-weight: bold; fill: #111; }
+    .row { font-size: 13px; font-weight: bold; fill: #444; letter-spacing: 0.5px; }
+    .ln { stroke: #222; stroke-width: 1.4; fill: none; }
+    .cp { fill: #222; }
+    .cpt { font-size: 11px; font-weight: bold; fill: #fff; }
+  </style>
+
+  <!-- colunas -->
+  <text class="hdr" x="235" y="24" text-anchor="middle">Device: core/ (app and testbed client)</text>
+  <text class="hdr" x="780" y="24" text-anchor="middle">Server</text>
+  <rect x="450" y="36" width="50" height="510" fill="#ececec" stroke="#999" stroke-dasharray="4 3"/>
+  <text class="s" transform="translate(479,291) rotate(-90)" text-anchor="middle">network: lost requests · lost responses · delay · outage</text>
+
+  <!-- registros de atividade -->
+  <text class="row" x="20" y="52">ACTIVITY RECORDS (immutable)</text>
+  <rect class="box" x="20" y="72" width="120" height="56" rx="4"/>
+  <text class="t" x="80" y="96" text-anchor="middle">Use case</text>
+  <text class="s" x="80" y="114" text-anchor="middle">(trial recorded)</text>
+
+  <rect class="box" x="170" y="64" width="250" height="72" rx="4"/>
+  <text class="b" x="295" y="86" text-anchor="middle">Local SQLite</text>
+  <text class="s" x="295" y="104" text-anchor="middle">WAL, synchronous=FULL; one transaction:</text>
+  <text class="s" x="295" y="121" text-anchor="middle">record + outbox entry (UUID, local seq)</text>
+
+  <rect class="box" x="170" y="172" width="250" height="62" rx="4"/>
+  <text class="b" x="295" y="195" text-anchor="middle">Outbox drainer</text>
+  <text class="s" x="295" y="214" text-anchor="middle">batches of 50 by seq; backoff with</text>
+  <text class="s" x="295" y="229" text-anchor="middle">full jitter, capped at 2 s</text>
+
+  <rect class="srv" x="620" y="160" width="320" height="86" rx="4"/>
+  <text class="b" x="780" y="184" text-anchor="middle">POST /sync</text>
+  <text class="s" x="780" y="203" text-anchor="middle">INSERT OR IGNORE by UUID (UNIQUE)</text>
+  <text class="s" x="780" y="220" text-anchor="middle">order by (device, seq), not by arrival</text>
+  <text class="s" x="780" y="237" text-anchor="middle">reply: ids stored (new or already present)</text>
+
+  <path class="ln" d="M140,100 L168,100" marker-end="url(#a)"/>
+  <path class="ln" d="M260,136 L260,170" marker-end="url(#a)"/>
+  <text class="lab" x="266" y="157">pending</text>
+  <path class="ln" d="M360,172 L360,138" marker-end="url(#a)"/>
+  <text class="lab" x="376" y="150">delete</text><text class="lab" x="376" y="164">acked</text>
+
+  <path class="ln" d="M420,190 L618,190" marker-end="url(#a)"/>
+  <text class="lab" x="508" y="184">batch</text>
+  <path class="ln" d="M620,222 L422,222" marker-end="url(#a)"/>
+  <text class="lab" x="508" y="238">acked ids</text>
+
+  <!-- pontos de encerramento do S5P -->
+  <circle class="cp" cx="435" cy="190" r="11"/><text class="cpt" x="435" y="194" text-anchor="middle">P1</text>
+  <circle class="cp" cx="435" cy="222" r="11"/><text class="cpt" x="435" y="226" text-anchor="middle">P2</text>
+  <circle class="cp" cx="360" cy="155" r="11"/><text class="cpt" x="360" y="159" text-anchor="middle">P3</text>
+
+  <!-- PEI -->
+  <line x1="20" y1="282" x2="940" y2="282" stroke="#999" stroke-dasharray="2 3"/>
+  <text class="row" x="20" y="306">INDIVIDUALIZED EDUCATION PLAN (reconciled per goal)</text>
+
+  <rect class="box" x="20" y="334" width="120" height="56" rx="4"/>
+  <text class="t" x="80" y="358" text-anchor="middle">Professional</text>
+  <text class="s" x="80" y="376" text-anchor="middle">edits offline</text>
+
+  <rect class="box" x="170" y="322" width="250" height="80" rx="4"/>
+  <text class="b" x="295" y="344" text-anchor="middle">PEI client</text>
+  <text class="s" x="295" y="363" text-anchor="middle">edit = (opId, baseVersion, prevOpId)</text>
+  <text class="s" x="295" y="380" text-anchor="middle">retried with the same opId;</text>
+  <text class="s" x="295" y="395" text-anchor="middle">pull refreshes the local replica</text>
+
+  <rect class="box" x="170" y="448" width="250" height="68" rx="4"/>
+  <text class="b" x="295" y="470" text-anchor="middle">Reviewer</text>
+  <text class="s" x="295" y="489" text-anchor="middle">reads conflict (id, rev); sends</text>
+  <text class="s" x="295" y="505" text-anchor="middle">resolution (id, rev, resolutionId)</text>
+
+  <rect class="srv" x="620" y="316" width="320" height="92" rx="4"/>
+  <text class="b" x="780" y="338" text-anchor="middle">Goal reconciliation</text>
+  <text class="s" x="780" y="357" text-anchor="middle">apply if prevOpId = last applied opId,</text>
+  <text class="s" x="780" y="373" text-anchor="middle">or, without prevOpId, baseVersion = version;</text>
+  <text class="s" x="780" y="389" text-anchor="middle">else open conflict (id, rev); later edits</text>
+  <text class="s" x="780" y="404" text-anchor="middle">become alternatives and increment rev</text>
+
+  <rect class="srv" x="620" y="430" width="320" height="50" rx="4"/>
+  <text class="s" x="780" y="451" text-anchor="middle">resolution applied only if rev is unchanged;</text>
+  <text class="s" x="780" y="468" text-anchor="middle">otherwise rejected as stale and re-read</text>
+
+  <rect class="srv" x="620" y="488" width="320" height="58" rx="4" stroke-dasharray="5 3"/>
+  <text class="b" x="780" y="506" text-anchor="middle">Memo</text>
+  <text class="s" x="780" y="524" text-anchor="middle">first result of each opId and resolutionId,</text>
+  <text class="s" x="780" y="539" text-anchor="middle">returned again on retry</text>
+
+  <path class="ln" d="M140,362 L168,362" marker-end="url(#a)"/>
+  <path class="ln" d="M420,346 L618,346" marker-end="url(#a)"/>
+  <text class="lab" x="508" y="340">edits</text>
+  <path class="ln" d="M620,384 L422,384" marker-end="url(#a)"/>
+  <text class="lab" x="508" y="400">applied / conflict</text>
+  <path class="ln" d="M780,408 L780,428" marker-end="url(#a)"/>
+  <path class="ln" d="M420,468 L618,456" marker-end="url(#a)"/>
+  <text class="lab" x="508" y="452">resolution</text>
+  <path class="ln" d="M620,472 L422,498" marker-end="url(#a)"/>
+  <text class="lab" x="508" y="506">resolved / stale</text>
+</svg>

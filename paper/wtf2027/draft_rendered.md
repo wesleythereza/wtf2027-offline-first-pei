@@ -38,6 +38,10 @@ We summarize the protocol of [Thereza et al. 2026] only as far as the new result
 
 **PEI.** The unit of reconciliation is the goal. An edit carries `(opId, baseVersion, prevOpId)`. The server applies it if `prevOpId` equals the last applied opId of that goal, or, when there is no `prevOpId`, if `baseVersion` equals the current version. Otherwise it opens a conflict `(id, rev)` holding the current state and the incoming edit; while the conflict is open, further edits become alternatives and increment `rev`. A resolution names the `(id, rev)` it examined and is rejected as stale if `rev` changed. The server stores the first outcome of every opId and resolution identifier and returns it on retries (the *memo*).
 
+![Figure 1](figs/fig_sync_core.pdf)
+
+*Figure 1. The synchronization core as implemented in `core/` and the reference server. P1–P3 are the crash points of scenario S5P. Components of the original architecture that were not implemented or evaluated (connectivity monitor, telemetry, object storage, authentication) are omitted.*
+
 **Policies compared.** Following the earlier paper, LWW-D is last-writer-wins per document; LWW-C is last-writer-wins per field; VER-C and VER-M are the versioned protocol with the field and the goal as unit, respectively. VER-M is the proposal. This paper adds **MV-M**, a state-based multi-value register per goal: each goal holds a set of siblings `(versionVector, value)`; a local write creates a sibling whose version vector dominates all siblings it has seen; the join is the union minus strictly dominated siblings. A goal with more than one sibling is in review; the reviewer's choice is an ordinary write that dominates all siblings. The join is idempotent, commutative and associative (checked on 2,000 random triples), so retries need no memo.
 
 ## 3. Methodology
