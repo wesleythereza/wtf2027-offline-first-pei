@@ -97,3 +97,19 @@ test('PEI sem memória de opId: o teste detecta conflitos falsos (controle de se
 });
 
 test('unitOf agrupa os campos por meta', () => { assert.equal(unitOf('m2_criterio', 'meta'), 'm2'); assert.equal(unitOf('m2_criterio', 'field'), 'm2_criterio'); });
+
+test('outbox: dois drenadores concorrentes terminam sem girar quando tudo está em voo no outro', { timeout: 30000 }, async () => {
+  await withServers('server.js', [`--db=${TMP}/ev6.db`, '--mode=dedup'], { delayMin: 200, delayMax: 300 }, 12, async (pp, sp) => {
+    const db = nodeSqlite(`${TMP}/cli6.db`);
+    const ob = new Outbox(db, nodeHttp('127.0.0.1', pp), { device: 'tablet-01', batch: 50, timeoutMs: 2000, sleep, rand: mulberry32(2), now: Date.now, uuid: crypto.randomUUID });
+    for (let i = 0; i < 40; i++) ob.record('atividade_concluida', { i });   // um lote só: o segundo drenador encontra tudo em voo
+    let ticks = 0; const t = setInterval(() => ticks++, 10);               // só avança se o laço de eventos não estiver preso
+    await Promise.all([ob.drain(), ob.drain()]);
+    clearInterval(t);
+    assert.equal(ob.pending(), 0);
+    assert.ok(ticks > 5, `laço de eventos bloqueado (ticks=${ticks})`);
+    const st = await nodeHttp('127.0.0.1', sp).get<{ rows: number; distinct: number }>('/stats', 1000);
+    assert.equal(st.rows, 40); assert.equal(st.distinct, 40);
+    db.close();
+  });
+});

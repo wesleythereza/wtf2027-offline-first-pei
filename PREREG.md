@@ -57,6 +57,15 @@ Cada hipótese diz o resultado esperado e o que a refuta. Um resultado que refut
 - **Propriedades por construção** (UNIQUE no servidor, ordem por sequência gerada, colunas iii–v do S6, H5.2) ficam numa tabela própria de verificações, separada dos resultados empíricos.
 - **Tabelas e números do texto** saem de script (`values.json`), nunca digitados.
 
+
+## E2b — núcleo compartilhado sob a bancada completa (registrado em 21/12/2026, antes da execução)
+
+O app e a bancada passam a compartilhar `core/`. A E2b roda o núcleo (`bench/client_core.js`, mesmo protocolo de `client.js`) sob `harness.js`, em S1, S2, S3, S4, S4L, S5R e S5P, com 10 repetições e as mesmas sementes da ERI-GO, só na variante proposta.
+
+- **H2b.1** 0 perdas e 0 duplicatas em todos os ensaios. Relatar o limite superior de Clopper–Pearson (95%) por registro e por ensaio. *Refuta:* qualquer perda ou duplicata.
+- **H2b.2** Controle de sensibilidade: o mesmo cliente contra o servidor sem deduplicação (`VARIANTS=queue-naive`) produz duplicatas em S5P/P2 em pelo menos 8 de 10 ensaios. *Se falhar:* os pontos de corte não estão onde se supõe, e H2b.1 não vale como evidência.
+- **Custos** (latência local p50/p95, drenagem, requisições) são descritivos, comparados com a V3 publicada por Hodges–Lehmann com Holm, sem hipótese direcional.
+
 ## Desvios
 
 - 21/12/2026, antes de qualquer experimento: a referência à tag `erigo-2026` foi trocada pelo ramo congelado de mesmo nome, porque o envio de tags não está disponível. Nenhuma hipótese ou análise mudou.

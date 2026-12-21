@@ -53,7 +53,11 @@ export class Outbox {
   async drain(shouldStop: () => boolean = () => false): Promise<void> {
     let backoff = 100;
     while (!shouldStop() && this.pending() > 0) {
-      try { await this.sendOnce(); backoff = 100; }
+      try {
+        const n = await this.sendOnce(); backoff = 100;
+        // tudo o que está pendente já está em voo em outro drenador: ceder em vez de girar sem esperar
+        if (n === 0) await this.o.sleep(20);
+      }
       catch { await this.o.sleep(this.o.rand() * backoff); backoff = Math.min(backoff * 2, this.o.maxBackoffMs ?? 2000); }
     }
   }

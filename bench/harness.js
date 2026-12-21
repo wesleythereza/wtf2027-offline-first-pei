@@ -22,7 +22,7 @@ function start(script, argv) {
   return new Promise(res => { const p = spawn('node', ['--no-warnings', script, ...argv], { stdio: ['ignore', 'pipe', 'inherit'] }); p.stdout.once('data', () => res(p)); });
 }
 function spawnClient(argv, onMsg) {
-  const p = spawn('node', ['--no-warnings', 'client.js', ...argv], { stdio: ['ignore', 'pipe', 'inherit'] });
+  const p = spawn('node', ['--no-warnings', process.env.CLIENT || 'client.js', ...argv], { stdio: ['ignore', 'pipe', 'inherit'] });
   let buf = '';
   p.stdout.on('data', d => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i); buf = buf.slice(i + 1); if (l) { try { onMsg(JSON.parse(l)); } catch {} } } });
   p.done = new Promise(r => p.on('exit', (code, sig) => r(sig || code)));
@@ -33,6 +33,7 @@ const pct = (a, q) => { if (!a.length) return null; const s = [...a].sort((x, y)
 async function trial(o) {
   const { scenario, variant, n, rate = 0, parallel = 1, faults = {}, offlineFirst = false, cycles = null, rep, param = '', timeout = 2000 } = o;
   const extra = o.extra || {};
+  if (process.env.VARIANTS && !process.env.VARIANTS.split(',').includes(variant)) return null;   // E2b: só a variante pedida
   const seed = hashSeed(`${scenario}|${variant}|${n}|${param}|${rep}`);
   const rand = mulberry32(seed);
   const rnd = (a, b) => a + rand() * (b - a);
