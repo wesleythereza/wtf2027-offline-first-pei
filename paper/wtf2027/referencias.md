@@ -21,6 +21,8 @@ Todas as referências abaixo tiveram DOI ou URL conferidos em 21/12/2026. As mar
 - Hartung, C., Lerer, A., Anokwa, Y., Tseng, C., Brunette, W. e Borriello, G. (2010). Open Data Kit: tools to build information services for developing regions. *ICTD 2010*. DOI: 10.1145/2369220.2369236.
 - Learning Equality. *Morango developer documentation* (motor de sincronização do Kolibri). https://morango.readthedocs.io/ — sincronização ponto a ponto de dados de instituições educacionais; conflitos detectados pelo histórico de versões do registro; a estratégia de resolução fica com a aplicação.
 
+- Matias, J. A. e Macêdo, R. J. A. (2026). Resilient IIoT communication via edge-based store-and-forward and SLO monitoring. *Anais do XXVII WTF*, p. 242–246. DOI: 10.5753/wtf.2026.24074. Resumo estendido no próprio WTF; store-and-forward na borda sob instabilidade de WAN.
+
 ## Idempotência e chaves de operação
 
 - Helland, P. (2012). Idempotence is not a medical condition. *ACM Queue*, 10(4). https://queue.acm.org/detail.cfm?id=2187821 (também em *CACM* 55(5):56–65).

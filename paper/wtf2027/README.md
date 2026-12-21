@@ -9,4 +9,6 @@
 python3 paper/wtf2027/build_values.py && python3 paper/wtf2027/render.py
 ```
 
-Pendências antes da submissão: Seção 6 (campo); Resumo em português; passar para o template da SBC (LaTeX) e conferir o limite de páginas da chamada de 2027; conferir Lamport 2002 e Hollander et al. 2014; título completo de Herrera et al. 2026; ano do CGI.br; páginas/DOI do artigo da ERI-GO; verificar na chamada a regra sobre versão estendida de artigo publicado em evento regional e declará-la no formulário.
+Formato (chamadas de 2021 a 2025; a de 2026 não abriu para leitura automática): até 14 páginas com referências, português ou inglês, modelo da SBC; artigo em inglês leva só o abstract (até 10 linhas, na primeira página).
+
+Pendências antes da submissão: Seção 6 (campo); passar para o template da SBC (LaTeX) e conferir o limite de páginas da chamada de 2027; conferir Lamport 2002 e Hollander et al. 2014; título completo de Herrera et al. 2026; ano do CGI.br; páginas/DOI do artigo da ERI-GO; verificar na chamada a regra sobre versão estendida de artigo publicado em evento regional e declará-la no formulário.
