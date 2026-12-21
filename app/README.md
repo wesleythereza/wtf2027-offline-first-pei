@@ -19,7 +19,7 @@ npx expo prebuild --platform android      # gera android/ (não versionado)
 npx expo run:android --variant release    # compila e instala no aparelho conectado
 ```
 
-Se `run:android` falhar por memória do Gradle, acrescente `org.gradle.jvmargs=-Xmx4g` em `android/gradle.properties`. Alternativa sem Android Studio: `npx eas-cli@latest build -p android --profile preview` (requer conta Expo; gera APK para instalar com `adb install`).
+Se `run:android` falhar por memória do Gradle, acrescente `org.gradle.jvmargs=-Xmx4g` em `android/gradle.properties`. Alternativa sem Android Studio: na pasta `app/`, `npm install` e depois `npx eas-cli@latest build -p android --profile preview` (requer conta Expo; o perfil `preview` de `eas.json` gera APK, não AAB, para instalar com `adb install`). O EAS envia o repositório inteiro, o que inclui `../core`, de que o app depende.
 
 Verificação rápida, com o computador e o aparelho na mesma rede:
 
