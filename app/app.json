@@ -33,6 +33,11 @@
         }
       ]
     ],
-    "scheme": "offlinefirst"
+    "scheme": "offlinefirst",
+    "extra": {
+      "eas": {
+        "projectId": "c7d12a7a-5d8f-4ef9-8328-44edfe379d7c"
+      }
+    }
   }
 }
