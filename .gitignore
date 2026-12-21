@@ -11,3 +11,8 @@ ios/
 *.apk
 spec/*_TTrace_*
 spec/states/
+core/dist/
+core/node_modules/
+app/node_modules/
+app/dist/
+app/.expo/

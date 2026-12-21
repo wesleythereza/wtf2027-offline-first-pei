@@ -1,0 +1,16 @@
+{
+  "name": "@wtf2027/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Núcleo de sincronização offline-first (outbox e cliente do PEI) compartilhado pela bancada e pelo app",
+  "main": "dist/src/index.js",
+  "types": "dist/src/index.d.ts",
+  "scripts": {
+    "build": "tsc -p .",
+    "test": "tsc -p . && node --test --test-concurrency=1 dist/test/*.test.js"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2",
+    "@types/node": "^22.0.0"
+  }
+}
