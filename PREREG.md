@@ -59,4 +59,4 @@ Cada hipótese diz o resultado esperado e o que a refuta. Um resultado que refut
 
 ## Desvios
 
-Nenhum até o momento.
+- 21/12/2026, antes de qualquer experimento: a referência à tag `erigo-2026` foi trocada pelo ramo congelado de mesmo nome, porque o envio de tags não está disponível. Nenhuma hipótese ou análise mudou.
