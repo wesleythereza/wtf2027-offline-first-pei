@@ -1,0 +1,96 @@
+'use strict';
+// E2: roda os cenários no aparelho Android e grava registros no formato de bench/raw.jsonl.
+// Roda no computador do Pedro, com o aparelho ligado por USB (adb) e na mesma rede.
+// Sobe bench/server.js e bench/proxy.js (injeção de falhas) em 0.0.0.0 e um coletor de resultados.
+//
+// Uso: node field/android_harness.js --host=IP_DO_COMPUTADOR --scenarios=S2,S3,S4,S5K --reps=10 --out=field/runs/<id>/raw.jsonl
+//   --serial=XXXX   (opcional) número de série do aparelho no adb, quando houver mais de um
+// Diferença declarada em relação à bancada: S5K encerra o app com `am force-stop` em instantes aleatórios
+// durante a drenagem (equivale ao S5R, encerramento aleatório); os pontos P1–P3 do S5P não são controláveis de fora.
+const { spawn, execFileSync } = require('child_process');
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const args = Object.fromEntries(process.argv.slice(2).map(a => a.replace(/^--/, '').split('=')));
+const BENCH = path.resolve(__dirname, '..', 'bench');
+const PKG = 'br.unemat.iris.offlinefirst.avaliacao';
+const HOST = args.host; if (!HOST) { console.error('informe --host=IP do computador na rede do aparelho'); process.exit(1); }
+const OUT = args.out; if (!OUT) { console.error('informe --out=arquivo.jsonl'); process.exit(1); }
+fs.mkdirSync(path.dirname(OUT), { recursive: true });
+const REPS = +(args.reps || 10);
+const SCEN = (args.scenarios || 'S2,S3,S4,S5K').split(',');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const adb = (...a) => execFileSync('adb', [...(args.serial ? ['-s', args.serial] : []), ...a], { encoding: 'utf8' });
+const exited = p => (p.exitCode !== null || p.signalCode !== null) ? Promise.resolve() : new Promise(r => p.once('exit', r));
+
+function start(script, argv) { return new Promise(res => { const p = spawn('node', ['--no-warnings', path.join(BENCH, script), ...argv], { cwd: BENCH, stdio: ['ignore', 'pipe', 'inherit'] }); p.stdout.once('data', () => res(p)); }); }
+function call(port, p, body) {
+  return new Promise(res => { const d = body ? Buffer.from(JSON.stringify(body)) : null;
+    const rq = http.request({ host: '127.0.0.1', port, path: p, method: d ? 'POST' : 'GET', agent: false, headers: d ? { 'content-length': d.length } : {} }, rs => {
+      const c = []; rs.on('data', x => c.push(x)); rs.on('end', () => { try { res(JSON.parse(Buffer.concat(c))); } catch { res(null); } }); });
+    rq.on('error', () => res(null)); rq.end(d || undefined); });
+}
+// coletor: recebe o JSON do app e resolve a promessa do runId correspondente
+const waiting = new Map();
+const COLLECTOR_PORT = +(args.collector || 13100);
+http.createServer((req, res) => { const c = []; req.on('data', d => c.push(d)); req.on('end', () => {
+  try { const r = JSON.parse(Buffer.concat(c)); const w = waiting.get(r.runId); if (w) { waiting.delete(r.runId); w(r); } res.end('{}'); } catch { res.writeHead(400); res.end(); } }); })
+  .listen(COLLECTOR_PORT, '0.0.0.0');
+function command(q, timeoutMs = 600000) {
+  const runId = `${q.scenario}-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
+  const url = 'offlinefirst://run?' + Object.entries({ ...q, runId, collector: `http://${HOST}:${COLLECTOR_PORT}` }).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
+  const p = new Promise((res, rej) => { waiting.set(runId, res); setTimeout(() => { if (waiting.delete(runId)) rej(new Error('tempo esgotado: ' + runId)); }, timeoutMs); });
+  adb('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', `'${url}'`, PKG);
+  return p;
+}
+const forceStop = () => adb('shell', 'am', 'force-stop', PKG);
+
+const FAULTS = {
+  S2: { offline: true, hold: 10000, faults: {} , n: [10, 100, 1000], q: n => ({ scenario: 'burst', n, batch: 50 }) },
+  S3: { cycles: { up: [1000, 3000], down: [1000, 4000] }, faults: { reqDrop: 0.05 }, n: [300], q: n => ({ scenario: 'steady', n, rate: 20, batch: 50 }) },
+  S4: { faults: { respDrop: 0.3, reqDrop: 0.05, delayMin: 0, delayMax: 300 }, n: [500], q: n => ({ scenario: 'steady', n, rate: 0, batch: 50 }) },
+  S5K: { kills: 3, faults: { respDrop: 0.1, delayMin: 0, delayMax: 100 }, n: [1000], q: n => ({ scenario: 'burst', n, batch: 50 }) },
+};
+
+async function trial(scen, n, rep, ports) {
+  const F = FAULTS[scen]; const { sp, ap } = ports;
+  await call(ap, '/', { down: !!F.offline, reqDrop: 0, respDrop: 0, delayMin: 0, delayMax: 0, ...(F.offline ? {} : F.faults) });
+  forceStop(); await sleep(500);
+  await command({ scenario: 'reset', server: `http://${HOST}:${ports.pp}` }, 60000);
+  const before = await call(sp, '/stats');
+  let cyc = !!F.cycles; const cycLoop = (async () => { const r = (a, b) => a + Math.random() * (b - a);
+    while (cyc) { await call(ap, '/', { down: false }); await sleep(r(...F.cycles.up)); if (!cyc) break; await call(ap, '/', { down: true }); await sleep(r(...F.cycles.down)); }
+    await call(ap, '/', { down: false }); })();
+  const q = { ...F.q(n), server: `http://${HOST}:${ports.pp}` };
+  let result; let restoredAt = null; let kills = 0;
+  if (F.offline) {
+    const p = command(q); await sleep(F.hold); await call(ap, '/', { down: false, ...F.faults }); restoredAt = Date.now(); result = await p;
+  } else if (F.kills) {
+    command(q).catch(() => {});
+    for (let k = 0; k < F.kills; k++) { await sleep(150 + Math.random() * 450); forceStop(); kills++; await sleep(300); }
+    result = await command({ scenario: 'resume', server: q.server });
+    result.started = result.started;   // a verdade de referência vem do banco do app, que sobrevive ao encerramento
+  } else result = await command(q);
+  const doneAt = Date.now(); cyc = false; await cycLoop;
+  const st = await call(sp, '/stats'); const ids = new Set(await call(sp, '/ids'));
+  const lost = result.gtIds.filter(id => !ids.has(id)).length;
+  const rec = { scenario: scen, variant: 'queue-proposed', platform: 'android', n, rep, model: result.model, manufacturer: result.manufacturer, os: result.os,
+    started: result.started, lost, duplicates: (st.rows - st.distinct) - (before.rows - before.distinct), outOfOrder: st.outOfOrder - before.outOfOrder,
+    pendingAtEnd: result.pendingAtEnd, kills, latP50: result.latP50, latP95: result.latP95, latP99: result.latP99, latN: result.latN,
+    drainMs: result.drainMs, drainAfterRestoreMs: restoredAt ? doneAt - restoredAt : null, faults: F.faults };
+  fs.appendFileSync(OUT, JSON.stringify(rec) + '\n');
+  console.error(`${scen} n=${n} rep=${rep} gravados=${rec.started} perdidos=${lost} duplicatas=${rec.duplicates} p95=${rec.latP95?.toFixed(2)}ms`);
+}
+
+(async () => {
+  console.error('aparelho:', adb('shell', 'getprop', 'ro.product.model').trim());
+  for (const scen of SCEN) for (const n of FAULTS[scen].n) for (let rep = 0; rep < REPS; rep++) {
+    const base = 14000 + Math.floor(Math.random() * 1000) * 3, ports = { sp: base, pp: base + 1, ap: base + 2 };
+    const db = path.join(BENCH, 'tmp', `android-${scen}-${n}-${rep}-${Date.now()}.db`); fs.mkdirSync(path.dirname(db), { recursive: true });
+    const server = await start('server.js', [`--port=${ports.sp}`, `--db=${db}`, '--mode=dedup']);
+    const proxy = await start('proxy.js', [`--port=${ports.pp}`, `--target=${ports.sp}`, `--admin=${ports.ap}`, `--seed=${rep + 1}`]);
+    try { await trial(scen, n, rep, ports); } catch (e) { console.error('ensaio falhou:', e.message); }
+    server.kill(); proxy.kill(); await Promise.all([exited(server), exited(proxy)]);
+  }
+  process.exit(0);
+})();
