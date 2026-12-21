@@ -28,10 +28,9 @@ export function parseCommand(url: string): RunCommand | null {
 export async function run(cmd: RunCommand, log: (s: string) => void): Promise<Record<string, unknown>> {
   const db = expoSqlite('avaliacao.db');
   db.exec('CREATE TABLE IF NOT EXISTS gt(id TEXT PRIMARY KEY, seq INTEGER NOT NULL)');
+  // a tabela precisa existir antes do SELECT: o SQLite do aparelho lança erro (no such table) em vez de devolver vazio
+  db.exec('CREATE TABLE IF NOT EXISTS device(k TEXT PRIMARY KEY, v TEXT)');
   const device = db.get<{ v: string }>(`SELECT v FROM device WHERE k='id'`, []) ?? (() => {
-    db.exec('CREATE TABLE IF NOT EXISTS device(k TEXT PRIMARY KEY, v TEXT)');
-    const d = db.get<{ v: string }>(`SELECT v FROM device WHERE k='id'`);
-    if (d) return d;
     const v = 'tablet-' + Crypto.randomUUID().slice(0, 8); db.run(`INSERT INTO device(k, v) VALUES('id', ?)`, [v]); return { v };
   })();
   const ob = new Outbox(db, fetchTransport(cmd.server), { device: device.v, batch: cmd.batch, timeoutMs: 2000, sleep, rand: Math.random, now: Date.now, uuid: Crypto.randomUUID });
