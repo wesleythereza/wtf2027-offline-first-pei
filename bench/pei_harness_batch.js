@@ -46,8 +46,9 @@ class Device {
   async sync() {
     while (this.pending.length) {
       const batch = process.env.BATCH === 'all' ? this.pending.slice() : this.pending.slice(0, 1);   // E1: lote inteiro por requisição
-      const r = await this.retry(async () => { this.sends++; const x = await call(this.port, '/pei/ops', { device: this.name, ops: batch }); if (x.status !== 200) throw new Error(); return x; });
+      const r = await this.retry(async () => { this.sends++; const x = await call(this.port, '/pei/ops', { device: this.name, ops: batch, ...(process.env.GC ? { wm: this.acked || 0 } : {}) }); if (x.status !== 200) throw new Error(); return x; });
       for (const res of r.body.results) this.results[res.opId] = res;
+      this.acked = (this.acked || 0) + batch.length;   // respostas recebidas, em ordem (marca d'água)
       this.pending.splice(0, batch.length);
       await sleep(this.rand() * 30);
     }
@@ -58,7 +59,7 @@ async function runTrial(cfg, t) {
   const seed = hashSeed(`S7|${cfg.idem}|${cfg.unit}|${cfg.respDrop}|${t}`); const rand = mulberry32(seed);
   if (portBase > 11000) portBase = 5000;
   const sp = portBase++, pp = portBase++, ap = portBase++; const dbf = `tmp/pei-${seed}-${Date.now()}.db`;
-  const server = await start('pei_server.js', [`--port=${sp}`, `--db=${dbf}`, `--idem=${cfg.idem}`, `--unit=${cfg.unit}`]);
+  const server = await start('pei_server.js', [`--port=${sp}`, `--db=${dbf}`, `--idem=${cfg.idem}`, `--unit=${cfg.unit}`, ...(process.env.GC ? [`--gc=${process.env.GC}`] : []), ...(process.env.TRACE_DIR ? [`--trace=${process.env.TRACE_DIR}/trace-i${cfg.idem}-${cfg.unit}-d${cfg.respDrop}-${String(t).padStart(3, '0')}.jsonl`] : [])]);
   const proxy = await start('proxy.js', [`--port=${pp}`, `--target=${sp}`, `--admin=${ap}`, `--seed=${seed}`]);
   await admin(ap, { reqDrop: 0.05, respDrop: cfg.respDrop, delayMin: 0, delayMax: 30 });
   const devs = ['prof', 'terap'].map(n => { const d = new Device(n, pp, mulberry32(hashSeed(n + seed))); d.gran = cfg.unit; return d; });

@@ -44,8 +44,9 @@ class Device {
   async sync() {
     while (this.pending.length) {
       const batch = this.pending.slice(0, 1);
-      const r = await this.retry(async () => { this.sends++; const x = await call(this.port, '/pei/ops', { device: this.name, ops: batch }); if (x.status !== 200) throw new Error(); return x; });
+      const r = await this.retry(async () => { this.sends++; const x = await call(this.port, '/pei/ops', { device: this.name, ops: batch, ...(process.env.GC ? { wm: this.acked || 0 } : {}) }); if (x.status !== 200) throw new Error(); return x; });
       for (const res of r.body.results) this.results[res.opId] = res;
+      this.acked = (this.acked || 0) + batch.length;   // respostas recebidas, em ordem (marca d'água)
       this.pending.splice(0, batch.length);
       await sleep(this.rand() * 30);
     }
@@ -56,7 +57,7 @@ async function runTrial(cfg, t) {
   const seed = hashSeed(`S7|${cfg.idem}|${cfg.unit}|${cfg.respDrop}|${t}`); const rand = mulberry32(seed);
   if (portBase > 11000) portBase = 5000;
   const sp = portBase++, pp = portBase++, ap = portBase++; const dbf = `tmp/pei-${seed}-${Date.now()}.db`;
-  const server = await start('pei_server.js', [`--port=${sp}`, `--db=${dbf}`, `--idem=${cfg.idem}`, `--unit=${cfg.unit}`]);
+  const server = await start('pei_server.js', [`--port=${sp}`, `--db=${dbf}`, `--idem=${cfg.idem}`, `--unit=${cfg.unit}`, ...(process.env.GC ? [`--gc=${process.env.GC}`] : []), ...(process.env.TRACE_DIR ? [`--trace=${process.env.TRACE_DIR}/trace-i${cfg.idem}-${cfg.unit}-d${cfg.respDrop}-${String(t).padStart(3, '0')}.jsonl`] : [])]);
   const proxy = await start('proxy.js', [`--port=${pp}`, `--target=${sp}`, `--admin=${ap}`, `--seed=${seed}`]);
   await admin(ap, { reqDrop: 0.05, respDrop: cfg.respDrop, delayMin: 0, delayMax: 30 });
   const devs = ['prof', 'terap'].map(n => { const d = new Device(n, pp, mulberry32(hashSeed(n + seed))); d.gran = cfg.unit; return d; });
@@ -164,7 +165,8 @@ async function runTrial(cfg, t) {
 }
 if (require.main === module) (async () => {
   if (fs.existsSync(OUT) && fs.statSync(OUT).size > 0) { console.error(`${OUT} já existe; use um arquivo novo para não misturar execuções`); process.exit(1); }
-  for (const idem of [1, 0]) for (const unit of ['field', 'meta']) for (const respDrop of [0, 0.3]) {
+  const list = (v, d) => (v || d).split(',');   // seleção opcional de configurações (IDEMS, UNITS, DROPS); padrão = todas, como na ERI-GO
+  for (const idem of list(process.env.IDEMS, '1,0').map(Number)) for (const unit of list(process.env.UNITS, 'field,meta')) for (const respDrop of list(process.env.DROPS, '0,0.3').map(Number)) {
     const cfg = { idem, unit, respDrop };
     for (let t = 0; t < TRIALS; t++) { const r = await runTrial(cfg, t); fs.appendFileSync(OUT, JSON.stringify(r) + '\n'); }
     console.error('done', JSON.stringify(cfg));

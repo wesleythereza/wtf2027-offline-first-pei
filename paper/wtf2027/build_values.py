@@ -2,7 +2,7 @@
 Nenhum número do texto deve ser digitado à mão: o rascunho usa {{CHAVE}} e render.py substitui.
 Uso (a partir da raiz do repositório): python3 paper/wtf2027/build_values.py
 Formato: inglês (ponto decimal, vírgula de milhar), porque o artigo é escrito em inglês."""
-import json, re, glob, os
+import json, re, glob, os, gzip
 
 R = os.path.dirname(os.path.abspath(__file__)) + '/../..'
 J = lambda p: json.load(open(f'{R}/{p}'))
@@ -99,6 +99,48 @@ for log in sorted(glob.glob(f'{R}/spec/results/m*.log')):
         V[f'TLC_{m}_INV'] = re.search(r'Invariant (\w+) is violated', t).group(1)
         V[f'TLC_{m}_DEPTH'] = len(re.findall(r'^State \d+:', t, re.M))
 
+
+# ---- E5b: modelo estendido (SyncPEIx) ----
+for log in sorted(glob.glob(f'{R}/spec/results/x*.log')):
+    m = os.path.basename(log).split('_')[0].upper(); t = open(log).read()
+    s_ = re.findall(r'([\d,]+) distinct states found', t)
+    V[f'TLCX_{m}_STATES'] = th(int(s_[-1].replace(',', ''))) if s_ else '?'
+    V[f'TLCX_{m}_OK'] = 'no violation' if 'No error has been found' in t else ('violation' if 'violated' in t else 'unfinished')
+    mi = re.search(r'Invariant (\w+) is violated', t) or re.search(r'Temporal property (\w+) was violated', t)
+    if mi:
+        V[f'TLCX_{m}_INV'] = mi.group(1)
+        V[f'TLCX_{m}_DEPTH'] = len(re.findall(r'^State \d+:', t, re.M))
+# ---- validação de traços ----
+import tarfile
+for name in ('memo', 'lote', 'semmemo', 'gc', 'gclote'):
+    tf = tarfile.open(f'{R}/results_ext/trace/traces_{name}.tar.gz')
+    mem = [m_ for m_ in tf.getmembers() if m_.isfile()]
+    ev = sum(len([l for l in tf.extractfile(m_).read().decode().splitlines() if l.strip()]) for m_ in mem)
+    V[f'TRACE_{name.upper()}_TRIALS'] = len(mem); V[f'TRACE_{name.upper()}_EVENTS'] = th(ev)
+for lg in glob.glob(f'{R}/spec/trace/results/trace_*.log'):
+    key = os.path.basename(lg)[len('trace_'):-4].upper(); t = open(lg).read()
+    V[f'TV_{key}'] = 'accepted' if 'No error has been found' in t else ('rejected' if 'Deadlock reached' in t else ('invariant violated' if 'is violated' in t else '?'))
+
+# memória viva com coleta por marca d'água (eventos "memo" dos traços com --gc=watermark)
+for name in ('gc', 'gclote'):
+    tf = tarfile.open(f'{R}/results_ext/trace/traces_{name}.tar.gz'); mx = []; nops = []; fenced = 0
+    for m_ in tf.getmembers():
+        if not m_.isfile(): continue
+        E = [json.loads(l) for l in tf.extractfile(m_).read().decode().splitlines() if l.strip()]
+        live = [e['live'] for e in E if e['k'] == 'memo']; mx.append(max(live) if live else 0)
+        nops.append(sum(1 for e in E if e['k'] == 'op' and not e['replay'] and e['result'] != 'fenced'))
+        fenced += sum(1 for e in E if e['k'] == 'op' and e['result'] == 'fenced')
+    V[f'GC_{name.upper()}_MEMO_MAX'] = max(mx); V[f'GC_{name.upper()}_OPS_MAX'] = max(nops); V[f'GC_{name.upper()}_FENCED'] = fenced
+    pr = [json.loads(l) for l in gzip.open(f'{R}/results_ext/trace/pei_{name}.jsonl.gz', 'rt')]
+    V[f'GC_{name.upper()}_VIOL'] = sum((r.get('opViolations') or 0) + (r.get('unitViolations') or 0) + (r.get('opMissing') or 0) for r in pr)
+    V[f'GC_{name.upper()}_CONV'] = f"{sum(r['devicesConverged'] == r['devices'] for r in pr)}/{len(pr)}"
+V['GC_EVENTS'] = th(int(V['TRACE_GC_EVENTS'].replace(',', '')) + int(V['TRACE_GCLOTE_EVENTS'].replace(',', '')))
+V['GC_TRIALS'] = V['TRACE_GC_TRIALS'] + V['TRACE_GCLOTE_TRIALS']
+V['TV_GC_OK'] = 'accepted' if V.get('TV_GC') == V.get('TV_GCLOTE') == 'accepted' else 'NOT all accepted'
+
+V['TV_OK'] = 'accepted' if V.get('TV_MEMO') == V.get('TV_LOTE') == 'accepted' else 'NOT all accepted'
+V['TRACE_TRIALS_OK'] = V['TRACE_MEMO_TRIALS'] + V['TRACE_LOTE_TRIALS']
+V['TRACE_EVENTS_OK'] = th(int(V['TRACE_MEMO_EVENTS'].replace(',', '')) + int(V['TRACE_LOTE_EVENTS'].replace(',', '')))
 
 # ---- E2b: núcleo compartilhado sob a bancada ----
 if os.path.exists(f'{R}/results_ext/e2b/e2b_summary.json'):

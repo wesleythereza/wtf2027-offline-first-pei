@@ -10,29 +10,27 @@ Wesley Barbosa Thereza¹, Pedro Antônio Carvalho Bastos¹, Ubirajara Martin Coe
 
 Structured teaching of autistic children relies on recording every trial, and those records drive the review of the individualized education plan (PEI), a document written jointly by teachers and therapists [Cooper et al. 2020]. Brazilian schools, rural ones in particular, often lack reliable Internet access for pedagogical use [CGI.br 2026]. An app that loses a record, duplicates it, or silently drops one professional's edit to the plan distorts the data the team uses to decide what to teach next.
 
-In earlier work [Thereza et al. 2026] we proposed a synchronization core that treats the two kinds of data differently. Activity records are immutable facts and go through a transactional outbox with idempotent insertion. The PEI is reconciled per *goal* (objective, strategy and success criterion), because its three fields depend on each other: each edit carries an operation identifier (opId), the base version and the device's previous opId, so that consecutive offline edits by one device chain without conflict; any other concurrent edit opens an explicit conflict that preserves all alternatives; a reviewer's resolution is rejected if alternatives arrived after it was read; and the server memoizes the outcome of each opId and resolution identifier so that retries receive the original answer. A seeded fault-injection testbed showed no lost or duplicated records in 130 runs and no lost PEI edits in 1,600 HTTP trials.
+In earlier work [Thereza et al. 2026] we proposed a synchronization core with two paths (Section 2): a transactional outbox with idempotent insertion for immutable activity records, and, for the PEI, per-goal versions with operation chaining, explicit conflicts that keep every alternative, guarded reviewer resolutions and a server-side memo of operation outcomes. A seeded fault-injection testbed showed no lost or duplicated records in 130 runs and no lost PEI edits in 1,600 HTTP trials.
 
-That evaluation left three questions open, and each of them matters for a dependability claim:
+That evaluation left three questions open. Which mechanism prevents which failure? A statistical ablation of the memo cannot say whether it is needed for safety or only for answering retries. Is a bespoke protocol needed at all? A multi-value register CRDT [Shapiro et al. 2011b] also preserves concurrent values, without a memo. And what does goal-level reconciliation cost in human reviews?
 
-1. **Which mechanism prevents which failure?** The testbed showed that disabling the opId memo produced false conflicts under lost acknowledgements, but a statistical ablation cannot say whether the memo is *necessary* for safety, or only for answering retries correctly, nor whether other interleavings break the protocol.
-2. **Is a bespoke protocol needed at all?** A multi-value register CRDT [Shapiro et al. 2011b] also preserves concurrent values for later human decision and needs no server memo. The earlier paper argued for server-mediated optimistic control on engineering grounds, without measuring the alternative.
-3. **What does goal-level reconciliation cost?** Reviewing whole goals instead of fields avoids incoherent plans but sends more synchronizations to a human. The earlier paper reported this cost for a single workload.
+None of the mechanisms is new: outboxes, idempotency keys, optimistic concurrency and multi-value registers are established, and recent local-first work already argues that the unit of conflict should follow semantic dependencies between fields [Schiefer et al. 2022, Semenov and Aksenov 2026]. The contributions are therefore analytical:
 
-This paper answers them with a formal model, a paired comparison against a CRDT baseline, and a review-cost curve. Its contributions are:
+- a TLA+ specification of the protocol, checked within bounds of up to three devices or three edits per device, with batched requests, delayed duplicates and liveness, and validated against 2,005 server events of 200 executions of the implementation (Section 4): chaining alone prevents double application, the memo makes a retry receive its original answer, and the memo can be bounded only with a per-device watermark fence;
+- a paired comparison with a per-goal multi-value register, which matches the protocol on preservation and review once message granularity is equalized (Section 5.2);
+- a sensitivity analysis of the share of synchronization rounds that need human review, as a function of co-editing probability and team size (Section 5.3);
+- a corrected reanalysis of the earlier results (Section 5.1) and a run of the core shared with the Android app under the full testbed (Section 6);
+- [PENDING-FIELD] device, school-network and power-cut experiments (Section 6.1).
 
-- a TLA+ specification of the PEI reconciliation protocol and an exhaustive check, for up to three devices or three edits per device, of six safety invariants; the check reproduces the false-conflict failure without the memo in a four-state trace and shows that chaining alone already prevents double application (Section 4);
-- a paired comparison between the protocol and a per-goal multi-value register under the workloads of the earlier evaluation, which shows equivalence in preservation and review, isolates message granularity as the source of a difference in review rounds, and measures metadata growth over 30 rounds (Section 5.2);
-- an exact and simulated curve of the fraction of synchronization rounds that require human review as a function of co-editing probability and team size, which delimits the regime in which goal-level reconciliation is defensible (Section 5.3);
-- a corrected reanalysis of the earlier testbed results, with an estimator and interval consistent with the test and a multiple-comparison correction, and the separation of properties that hold by construction from empirical findings (Section 5.1);
-- [PENDING-FIELD] an evaluation of the same core on Android devices, under connectivity traces measured in schools and under power cuts (Section 6).
-
-All hypotheses and analyses were preregistered before the new experiments were run; deviations are listed with dates in the artifact.
+The hypotheses of Sections 5 and 6 were preregistered; the model extensions and the trace validation of Section 4 were added after a literature review and are reported as verification results.
 
 ## 2. System model and protocol
 
 We summarize the protocol of [Thereza et al. 2026] only as far as the new results need it.
 
 **System model.** A small team (a teacher and one to three therapists) shares one child's PEI. Each professional uses one device. Devices are crash-recovery with durable local storage (SQLite in WAL mode with `synchronous=FULL`); the server is crash-recovery with a durable database. The network may drop requests, drop responses, delay messages and be unavailable for long periods; it does not corrupt or forge messages. Clocks are not trusted for ordering. All devices synchronize through one server.
+
+**Retention and review.** By default the server keeps every operation outcome; Section 4.1 shows how to bound it, and the reference server implements that rule as an option. Liveness assumes that the reviewer can re-read a conflict after a stale rejection (Section 4.2).
 
 **Records.** Each record receives a UUID and a per-device sequence number and is written to the local database and to the outbox in the same transaction. The server inserts by UUID under a UNIQUE constraint and orders by (device, sequence).
 
@@ -42,21 +40,21 @@ We summarize the protocol of [Thereza et al. 2026] only as far as the new result
 
 *Figure 1. The synchronization core as implemented in `core/` and the reference server. P1–P3 are the crash points of scenario S5P. Components of the original architecture that were not implemented or evaluated (connectivity monitor, telemetry, object storage, authentication) are omitted.*
 
-**Policies compared.** Following the earlier paper, LWW-D is last-writer-wins per document; LWW-C is last-writer-wins per field; VER-C and VER-M are the versioned protocol with the field and the goal as unit, respectively. VER-M is the proposal. This paper adds **MV-M**, a state-based multi-value register per goal: each goal holds a set of siblings `(versionVector, value)`; a local write creates a sibling whose version vector dominates all siblings it has seen; the join is the union minus strictly dominated siblings. A goal with more than one sibling is in review; the reviewer's choice is an ordinary write that dominates all siblings. The join is idempotent, commutative and associative (checked on 2,000 random triples), so retries need no memo.
+**Policies compared.** As in the earlier paper, LWW-D and LWW-C are last-writer-wins per document and per field; VER-C and VER-M are the versioned protocol with the field and the goal as unit, and VER-M is the proposal. This paper adds **MV-M**, a state-based multi-value register per goal: a write creates a sibling `(versionVector, value)` that dominates every sibling it has seen, and the join keeps the union minus dominated siblings. A goal with two or more siblings is in review, and the reviewer's choice is an ordinary dominating write. The join is idempotent, commutative and associative (checked on 2,000 random triples), so retries need no memo.
 
 ## 3. Methodology
 
-**Preregistration.** Before running any new experiment we registered hypotheses H5–H8, the metrics, the statistical tests and the refutation criteria in `PREREG.md`. Eight deviations are dated in that file. Two of them added measurements after the first results were seen, and both are reported next to the preregistered ones: a batched VER-M run, because the preregistered comparison of review rounds was confounded by message granularity (Section 5.2), and a 30-round metadata measurement, because one round favors the CRDT. No hypothesis or refutation criterion was changed.
+**Preregistration.** Hypotheses H5–H8, metrics, tests and refutation criteria were registered in `PREREG.md` before the new experiments, and ten deviations are dated there. Two added measurements after first results, both reported next to the preregistered ones: a batched VER-M run, because the comparison of review rounds was confounded by message granularity (Section 5.2), and a 30-round metadata measurement, because one round favors the CRDT. No hypothesis or refutation criterion was changed.
 
-**Statistics.** For continuous metrics we report the Hodges–Lehmann estimate of the shift between two groups with the interval derived from the Mann–Whitney *U* distribution, exact for small samples without ties and asymptotic otherwise [Hollander et al. 2014], and Holm's correction across the family of comparisons. For counts of zero events we report one-sided Clopper–Pearson 95% upper bounds. The earlier paper paired a Mann–Whitney test with a bootstrap interval of the difference of medians; the two answer different questions and disagreed in two comparisons (Section 5.1).
+**Statistics.** We report the Hodges–Lehmann shift between groups with the interval derived from the Mann–Whitney *U* distribution, exact for small samples without ties and asymptotic otherwise [Hollander et al. 2014], Holm's correction across each family of comparisons, and one-sided Clopper–Pearson 95% upper bounds for zero counts.
 
 **Artifact.** The earlier artifact is kept unchanged on a frozen branch. The new code shares one TypeScript synchronization core (`core/`) between the Node.js testbed and the Android app, so the device experiments exercise the same code that the testbed measures.
 
 ## 4. Model checking the PEI protocol
 
-**Model.** `SyncPEI.tla` models one goal (the protocol treats goals independently). Its actions are: a device creates an edit (`Edit`); the server processes the head of a device's queue, with the response delivered or lost (`Process`); a device refreshes its replica (`Pull`); the reviewer reads the open conflict (`ReadConflict`); and the reviewer sends a resolution, with the response delivered or lost (`SendResolution`). A lost response leaves the operation at the head of the queue, so the next `Process` is a retry with the same identifier. Field values are abstracted away (only operation identities are tracked) and lost requests are omitted, since they are equivalent to not acting. The constant `Memo` switches the server memo on or off.
+**Model.** `SyncPEI.tla` models one goal, since the protocol treats goals independently. A device creates edits; the server processes the head of a device's queue, and the response may be lost, leaving the operation at the head to be retried with the same identifier; a device refreshes its replica; and the reviewer reads the open conflict and sends a resolution, whose response may also be lost. Field values are abstracted away, and the constant `Memo` switches the server memo on or off.
 
-**Invariants.** `NoDoubleApply`: no opId is applied twice. `NoLostEdit`: every acknowledged edit was either applied or preserved as an alternative. `NoFalseConflict`: no edit is both applied and preserved as an alternative, which is what happens when a retry of an applied edit opens a conflict against the device's own write. `StaleResolutionRejected`: no resolution is applied without having seen every alternative. `NoDoubleResolution`: no resolution identifier is applied twice. `TypeOK` completes the set. `NoLostEdit` and `StaleResolutionRejected` hold almost by construction of the model (an edit is acknowledged only after evaluation; `rev` grows with each alternative) and serve as sanity checks; the informative invariants are `NoDoubleApply` and `NoFalseConflict`.
+**Invariants.** `NoDoubleApply`: no opId is applied twice. `NoLostEdit`: every acknowledged edit was applied or preserved. `NoFalseConflict`: no edit is both applied and preserved, which is what a retry of an applied edit produces when it opens a conflict against the device's own write. `StaleResolutionRejected` and `NoDoubleResolution` cover resolutions. `NoLostEdit` and `StaleResolutionRejected` hold almost by construction; the informative invariants are `NoDoubleApply` and `NoFalseConflict`.
 
 **Results.** Table 1 lists the configurations, all checked exhaustively by TLC (breadth-first).
 
@@ -70,11 +68,41 @@ We summarize the protocol of [Thereza et al. 2026] only as far as the new result
 | m4 | 2 | 3 | on | no violation | 1,097,947 |
 | m5 | 3 | 2 | on | no violation | 8,695,431 |
 
-The counterexample of m2 is short: a device creates an edit; the server applies it and the response is lost; the device retries the same edit. The chain no longer matches, because the goal's last opId is now that very edit, and the server opens a conflict against the device's own write. This is the path behind the false conflicts measured in the earlier ablation, now obtained from the specification rather than from statistics.
+The counterexample of m2 is short: an edit is applied, its response is lost, and the retry no longer matches the chain, because the goal's last opId is now that very edit, so the server opens a conflict against the device's own write. This is the path behind the false conflicts measured in the earlier ablation, now derived from the specification.
 
-m3 is the result we did not anticipate in the earlier paper. With the memo off and `NoFalseConflict` removed, every other invariant holds, including `NoDoubleApply`: chaining already rejects the retry. **The memo is therefore not a safety mechanism against duplication; it is what makes a retry receive the correct answer.** Without it, the failure is a spurious review that a human must close, not a corrupted plan. The earlier paper did not separate these two roles of the memo.
+m3 is the result we did not anticipate: with the memo off and `NoFalseConflict` removed, every other invariant holds, including `NoDoubleApply`, because chaining already rejects the retry. **The memo is not a safety mechanism against duplication; it is what makes a retry receive the correct answer.** Without it, the failure is a spurious review, not a corrupted plan.
 
-**Limits.** The check covers the bounds of Table 1, not arbitrary numbers of devices, edits or losses. The correspondence between the model and the server code was established by hand. Batches with more than one operation per request, which Section 5.2 shows to matter for review rounds, are outside the model.
+### 4.1 Batches, delayed duplicates and a bounded memo
+
+`SyncPEI` sends one operation per request and keeps every memo entry forever. A second module, `SyncPEIx.tla`, separates sending, processing and responding; lets a request carry the device's whole queue, as in the batched runs of Section 5.2; lets the network deliver a delayed copy of an old request; and adds two rules for discarding memo entries. In both, each request reports the device's *watermark*, the number of responses it has received. Under *collection on acknowledgement* the server deletes memo entries below the watermark; under the *watermark fence* it also discards, without evaluating them, operations below it.
+
+*Table 2. Extended model. Unless noted, two devices with two edits each, at most two lost messages and one delayed duplicate; x7 and x8 allow one lost message.*
+
+| Model | Request | Memo collection | Checked | Result | Distinct states |
+|---|---|---|---|---|---|
+| x1 | one operation | none | safety | no violation | 1,250,249 |
+| x2 | whole batch | none | safety | no violation | 1,813,195 |
+| x3 | whole batch | on acknowledgement | safety | `NoFalseConflict` violated (9-state trace) | — |
+| x4 | whole batch | watermark fence | safety, bounded memo | no violation | 1,813,195 |
+| x5 | whole batch, memo off | — | safety | `NoFalseConflict` violated (7-state trace) | — |
+| x6 | whole batch | watermark fence | liveness | no violation | 2,113,671 |
+| x7 | whole batch, 3 devices | watermark fence | safety | unfinished | 16,452,029 |
+| x8 | whole batch, 3 edits/device | watermark fence | safety | unfinished | 11,383,007 |
+| x9 | as x6, one reviewer read | watermark fence | liveness | `ConflictsClose` violated | — |
+
+Batching preserves every invariant (x2), and so does a delayed duplicate while the memo is kept (x1, x2). The memo cannot be pruned on acknowledgement alone (x3): an edit is applied and acknowledged, the device reports it, the server deletes the entry, and a delayed copy of the old request is evaluated again as a conflict against the device's own write. This is the bounded-retention problem that Andreakis [2026] identifies for outbox recovery, in client-server form. With the fence (x4) every invariant holds and the memo keeps only operations above each watermark (`MemoBounded`), so its size depends on the operations in flight, not on the history. The reference server implements the fence as an option.
+
+### 4.2 Liveness
+
+Under weak fairness for sending, processing, responding and reviewing, with bounded losses, x6 verifies that every queue drains, every edit is acknowledged and every conflict is closed. The control x9 shows what the last property depends on: with a single reviewer read, a stale rejection leaves the conflict open forever, so the reviewer must be able to re-read a conflict, which the earlier paper did not state.
+
+### 4.3 Validating the implementation against the model
+
+Following Cirstea et al. [2024], the reference server logs every decision in order (operation, chain, base version, result, and whether the answer came from the memo), and `SyncPEITrace.tla` replays the server logic of `SyncPEI`: TLC accepts a trace only if each event is exactly the step the specification allows. All 2,005 events of 200 S7 executions (single operations and batches, 0% and 30% of responses lost) were accepted. A trace with one result changed was rejected, and traces of the server without memo were rejected by the specification with memo and accepted by the one without it, where they violate `NoFalseConflict`: the false conflicts of Section 5.2 are behaviors of the specification, not testbed artifacts.
+
+With the fence enabled, 200 further executions (4,006 events) were accepted with `NoFalseConflict` and `MemoBounded` checked at every step, and rejected by the specification without collection; no operation was lost and all devices converged. The live memo never exceeded 2 entries with single operations and 8 with batches, against up to 10 operations per execution. No delayed duplicate reached the server in the testbed, so the fence itself was exercised only in the model.
+
+**Limits.** All checks are bounded. Trace validation covers the server, with device and network behavior as observed inputs from the testbed, not from devices. Server crashes are covered by the restart test of the earlier paper, not by the model.
 
 ## 5. Testbed experiments
 
@@ -82,15 +110,15 @@ m3 is the result we did not anticipate in the earlier paper. With the memo off a
 
 We reran the analysis of the published raw data (unchanged on the frozen branch) with the estimator, interval and correction of Section 3. Of 28 comparisons between the non-idempotent queue (V2) and the proposal (V3) on cost metrics, 3 had *p* < 0.05 uncorrected and 2 remain after Holm's correction, both on server processing time per record (the earlier paper reported the three uncorrected ones): in S2, the proposal costs 0.0020 ms more per record (95% CI [0.0013, 0.0026]; median of V2 0.012 ms), and in S4 with 10% of responses lost, 0.0017 ms more ([0.0009, 0.0026]). The cost of deduplication is detectable and negligible in absolute terms; no client-side metric differs.
 
-The zero losses and duplicates of V3 over 77,100 records in 130 runs give one-sided 95% upper bounds of 0.005% per record and 2.8% per run. These bounds are the correct way to report a zero, but we stress that the absence of duplicates follows from the UNIQUE constraint and the ordering result from a sequence the client already generates in order: they verify the implementation, not an emergent property. The same applies to the preservation and coherence columns of the PEI simulation (Table 2).
+The zero losses and duplicates of V3 over 77,100 records in 130 runs give one-sided 95% upper bounds of 0.005% per record and 2.8% per run. The absence of duplicates follows from the UNIQUE constraint and the ordering from a sequence the client generates in order: they verify the implementation, not an emergent property, as do the preservation and coherence columns of Table 3.
 
-**Correction.** The earlier paper states that, without the memo, fewer than two thirds of new edits were applied after propagation. The metric counted the response *seen by the client*, which is overwritten on each retry, not application at the server. Instrumenting the run shows that most of the remaining edits had been applied at the first attempt and the retry opened a false conflict, which is the m2 trace above. The correct statement is that the client received an *applied* confirmation for fewer than two thirds of the new edits.
+**Correction.** The earlier paper states that, without the memo, fewer than two thirds of new edits were applied after propagation. The metric counted the response *seen by the client*, overwritten on each retry: most of the remaining edits had been applied at the first attempt and the retry opened a false conflict, the m2 trace above. The client received an *applied* confirmation for fewer than two thirds of the new edits.
 
 ### 5.2 The protocol against a multi-value register CRDT
 
-**Workloads.** S6 is the simulation of the earlier paper: 10,000 trials per clock-skew setting, two professionals editing two goals of three fields offline and synchronizing; we added MV-M on the same random stream, so the five policies see the same edits. S7 runs the HTTP services with 200 trials per configuration, 5% of requests lost, 0–30 ms delay, and 0% or 30% of responses lost.
+**Workloads.** S6 is the simulation of the earlier paper (10,000 trials per clock-skew setting; two professionals edit two goals of three fields offline and synchronize), with MV-M added on the same random stream. S7 runs the HTTP services with 200 trials per configuration, 5% of requests lost, 0–30 ms delay, and 0% or 30% of responses lost.
 
-*Table 2. S6, no clock skew (10,000 trials). Skews of ±600 s give the same picture.*
+*Table 3. S6, no clock skew (10,000 trials). Skews of ±600 s give the same picture.*
 
 | Policy | Single-author field lost | Concurrent discarded silently | Concurrent preserved | Incoherent goals | Trials with review | Bytes per edit (1 round) |
 |---|---|---|---|---|---|---|
@@ -100,9 +128,9 @@ The zero losses and duplicates of V3 over 77,100 records in 130 runs give one-si
 | VER-M | 0.0% | 0.0% | 100.0% | 0.0% | 82.9% | 14.3 |
 | MV-M | 0.0% | 0.0% | 100.0% | 0.0% | 82.9% | 9.0 |
 
-**Preservation and review.** In S6, MV-M and VER-M preserve every concurrent edit, keep every goal coherent and open reviews in an identical set of trials. In S7, MV-M lost 0/1081 and 0/1072 final edits (0% and 30% of responses lost), converged in 200/200 trials and opened no false conflict (0/200) *without any memo*, whereas VER-M without the memo had false conflicts in 143/200 trials at 30% response loss. This is the expected consequence of an idempotent join, and it confirms that, for safety, the CRDT is at least as good as the proposal.
+**Preservation and review.** In S6, MV-M and VER-M preserve every concurrent edit, keep every goal coherent and open reviews in an identical set of trials. In S7, MV-M lost 0/1081 and 0/1072 final edits, converged in 200/200 trials and opened no false conflict (0/200) *without any memo*, whereas VER-M without memo had false conflicts in 143/200 trials at 30% response loss. For safety, the CRDT is at least as good as the proposal.
 
-*Table 3. S7, 30% of responses lost (200 trials per row). Lost edits count final edits for MV-M and operations for VER-M.*
+*Table 4. S7, 30% of responses lost (200 trials per row). Lost edits count final edits for MV-M and operations for VER-M.*
 
 | Policy | Memo | Ops per request | Lost edits | False-conflict trials | Edits resent | Review attempts per trial | Stale resolutions |
 |---|---|---|---|---|---|---|---|
@@ -111,17 +139,17 @@ The zero losses and duplicates of V3 over 77,100 records in 130 runs give one-si
 | VER-M | on | whole batch | 0/1403 | 0/200 | 407 | 1.18 | 0/235 |
 | VER-M | off | 1 (earlier paper) | 0/1391 | 143/200 | 713 | 2.88 | 155/575 |
 
-**Review rounds and message granularity.** The first comparison favored MV-M: with one operation per request, as in the earlier paper, VER-M needed 1.75 review attempts per trial against 1.18 for MV-M (Hodges–Lehmann shift MV-M − VER-M -1.00 attempts, *p* < 0.001), and 60/351 of its resolutions were rejected as stale. The comparison was unfair: MV-M ships the whole goal state in one message, so the reviewer never reads a conflict that is about to receive an alternative already in flight. When VER-M also sends the whole batch per request, the two policies are indistinguishable (identical means, 1.18; HL 0.00, *p* = 1.000) and no resolution is stale (0/235). The stale resolutions of the earlier evaluation were a property of the message format, not of the reconciliation policy. The batched run is a recorded deviation from the preregistered comparison.
+**Review rounds and message granularity.** With one operation per request, as in the earlier paper, VER-M needed 1.75 review attempts per trial against 1.18 for MV-M (Hodges–Lehmann shift MV-M − VER-M -1.00, *p* < 0.001), and 60/351 of its resolutions were stale. The comparison was unfair: MV-M ships the whole goal state in one message, so the reviewer never reads a conflict about to receive an alternative already in flight. When VER-M also sends the whole batch, the two are indistinguishable (1.18 attempts; HL 0.00, *p* = 1.000) and no resolution is stale (0/235). The stale resolutions of the earlier evaluation came from the message format, not from the reconciliation policy.
 
-**Metadata.** In one round, MV-M carries fewer bytes per edit (9.0) than VER-M (14.3), which refutes our preregistered expectation. Over 30 rounds with co-editing probability 0.05 (1,000 trials), version vectors accumulate entries: MV-M reaches 23.2, 31.2 and 38.5 bytes per edit for two, three and four professionals, while VER-M grows only from 15.6 to 18.0 and does not depend on team size (18.0 with four). Both are tens of bytes; neither matters for bandwidth.
+**Metadata.** In one round MV-M carries fewer bytes per edit (9.0) than VER-M (14.3), refuting our expectation. Over 30 rounds (*p* = 0.05, 1,000 trials) version vectors grow: MV-M reaches 23.2, 31.2 and 38.5 bytes per edit for two, three and four professionals, while VER-M reaches 18.0 for every team size. Neither matters for bandwidth.
 
-**What remains of the proposal.** Under these workloads the CRDT matches the proposal on every safety and review metric. The remaining arguments for the proposal are engineering ones: an auditable server-side history of operations and resolutions, a client that does not maintain version vectors, and metadata per edit that does not grow with the team. Whether these justify a bespoke protocol is a design judgment that the numbers above inform but do not settle; we no longer claim a dependability advantage.
+**What remains of the proposal.** The CRDT matches the proposal on every safety and review metric. What remains are engineering arguments: an auditable server-side history, a client without version vectors, and metadata that does not grow with the team. We no longer claim a dependability advantage.
 
-### 5.3 The cost of goal-level review
+### 5.3 Sensitivity of goal-level review cost
 
 **Model.** Each of *k* professionals touches each of the two goals with probability *q* = √*p*, so that a pair touches the same goal with probability *p*; a professional who touches a goal edits one or two of its fields at random. VER-M and MV-M open a review on a goal touched by two or more professionals; VER-C only if two professionals touched the same field. We computed the probability of at least one review exactly, by enumeration, and simulated 100,000 trials per point. Of 30 checks (15 grid points for each version policy), 1 exact value fell outside the simulated 95% interval, in line with chance. MV-M and VER-M gave identical counts at every point, as expected.
 
-*Table 4. Trials with at least one review (%), simulated, 100,000 trials per cell.*
+*Table 5. Trials with at least one review (%), simulated, 100,000 trials per cell.*
 
 | *p* | VER-C, k=2 | VER-M, k=2 | VER-C, k=3 | VER-M, k=3 | VER-C, k=4 | VER-M, k=4 |
 |---|---|---|---|---|---|---|
@@ -131,11 +159,11 @@ The zero losses and duplicates of V3 over 77,100 records in 130 runs give one-si
 | 0.20 | 20.95 | 35.85 | 46.33 | 66.56 | 67.47 | 84.35 |
 | 0.50 | 47.85 | 75.13 | 81.86 | 95.70 | 95.12 | 99.38 |
 
-Goal-level review costs more than field-level review at every point, as preregistered, but the gap does not grow monotonically with *p*: it widens up to *p* ≈ 0.1–0.2 and then narrows as both policies saturate. Our preregistered threshold for practical defensibility was a review rate below 10% at *p* ≤ 0.05 with two professionals. It is met by a narrow margin (9.77%, 95% CI [9.59, 9.95]) and fails with three professionals (24.10%). Goal-level reconciliation is therefore defensible only for small teams whose members rarely edit the same goal between synchronizations. The real co-editing rate in schools is unknown and is the parameter that decides the question; measuring it is part of the field study.
+Goal-level review costs more than field-level review at every point, as preregistered, but the gap does not grow monotonically with *p*: it widens up to *p* ≈ 0.1–0.2 and then narrows as both policies saturate. Our preregistered threshold for practical defensibility was a review rate below 10% at *p* ≤ 0.05 with two professionals. It is met by a narrow margin (9.77%, 95% CI [9.59, 9.95]) and fails with three professionals (24.10%). Goal-level reconciliation is therefore defensible only for small teams whose members rarely edit the same goal between synchronizations. Because the co-editing probability of school teams is unknown, Table 5 is a sensitivity analysis, not an estimate. We found no measurement for structured plans. The closest evidence comes from another domain: in about 14,000 Etherpad documents, half had a single author and simultaneous edits to common parts were very rare, but collaborators often worked on common parts at different times [D'Angelo et al. 2018]. Asynchronous work on the same goal between synchronizations is exactly what opens a review here, so that evidence does not pin *p* down. Measuring it in schools is part of the field study.
 
 ## 6. The shared core under the full testbed, and on devices
 
-**The shared core under the testbed (E2b).** The Android app and the testbed now share one TypeScript core (`core/`), so the integrity results of the earlier paper, obtained with a separate reference client, no longer carry over by assumption. We ran the core as the testbed client under every scenario of the earlier evaluation (S1–S5P, the same seeds, ten repetitions): 130 trials, 77,100 records, 120 forced crashes. It lost 0 records and duplicated 0 (one-sided 95% upper bound 0.005% per record). As a sensitivity control, the same client against a server without deduplication duplicated records in 10/10 trials when killed after receiving an acknowledgement and before deleting it (P2), which shows that the crash points sit where the protocol is vulnerable. Against the reference client run on the same machine, 4 of 30 cost comparisons differed after Holm's correction, all of them in local write latency: the core takes 0.023–0.058 ms longer per write. Its write transaction reads the sequence number from the database, which the reference client keeps in memory; whatever the cause, the difference is three orders of magnitude below the 100 ms threshold of H6.2. Requests, draining time and server processing did not differ. Writing the core's tests also exposed a defect absent from the reference client: with two concurrent drainers, a drainer that found every pending record in flight in the other spun without yielding, starving the event loop. A regression test now fails without the fix.
+**The shared core under the testbed (E2b).** The Android app and the testbed share one TypeScript core (`core/`), so the integrity results of the earlier paper, obtained with a separate reference client, no longer carry over by assumption. Run as the testbed client in every earlier scenario (S1–S5P, same seeds, ten repetitions: 130 trials, 77,100 records, 120 forced crashes), the core lost 0 records and duplicated 0 (upper bound 0.005% per record). The same client against a server without deduplication duplicated records in 10/10 trials when killed between acknowledgement and deletion (P2), so the crash points sit where the protocol is vulnerable. Against the reference client on the same machine, 4 of 30 cost comparisons differed after Holm's correction, all in local write latency (0.023–0.058 ms more per write, three orders of magnitude below the 100 ms threshold of H6.2). The core's tests also exposed a defect absent from the reference client: with two concurrent drainers, one could spin without yielding while the other held every pending record in flight. A regression test now fails without the fix.
 
 ### 6.1 Devices, real networks and power cuts [PENDING-FIELD]
 
@@ -147,70 +175,94 @@ Goal-level review costs more than field-level review at every point, as preregis
 
 ## 7. Related work
 
-**Concurrency detection and preserved conflicts.** Version vectors detect concurrent updates to replicated copies since LOCUS [Parker et al. 1983]. Bayou added dependency checks and application-defined merge procedures [Terry et al. 1995]. CouchDB, and PouchDB and Couchbase Lite with it, keeps concurrent revisions of a document as leaves of a revision tree, picks a deterministic winner for reads and exposes the losers in `_conflicts`, leaving resolution to the application [Apache CouchDB 2025]. Behaviorally it is the closest design to ours: no concurrent revision is lost and resolution is explicit. The difference is the unit: CouchDB reconciles whole documents, whereas the protocol reconciles the goal, the smallest unit whose fields must be reviewed together, and guards the resolution against alternatives that arrive after it was read.
+**Preserve, coordinate or converge.** Concurrent edits of interdependent data admit three answers. The first preserves alternatives for a later decision: version vectors detect concurrency since LOCUS [Parker et al. 1983], Bayou added dependency checks and merge procedures [Terry et al. 1995], CouchDB exposes losing revisions to the application [Apache CouchDB 2025], Schiefer et al. [2022] keep conflicting edits in separate histories for users to reconcile, and Semenov and Aksenov [2026] detect conflicts from semantic dependencies between operations, even across fields. Our goal-level unit is a coarse, fixed instance of that idea; the protocol adds resolutions guarded against late alternatives, and this paper adds their cost in reviews. The second coordinates: LoRe [Haas et al. 2023] and ConLoc [Köhler et al. 2025] coordinate only operations that may violate invariants, which makes those unavailable offline. The third converges with CRDTs [Shapiro et al. 2011a], among them the multi-value register [Shapiro et al. 2011b; Stewen and Kleppmann 2024], JSON documents [Kleppmann and Beresford 2017] and local-first applications [Kleppmann et al. 2019], including at the edge under intermittent connectivity [Herrera et al. 2026].
 
-**CRDTs.** Conflict-free replicated data types converge without coordination [Shapiro et al. 2011a]. The multi-value register keeps every concurrently written value until a later write that has seen them supersedes all [Shapiro et al. 2011b]; Kleppmann and Beresford [2017] use it as a building block of a JSON datatype, and local-first software builds collaborative apps on such types [Kleppmann et al. 2019]. Herrera et al. [2026] apply CRDTs at the edge under intermittent connectivity. Section 5.2 uses a per-goal multi-value register as a baseline and finds it equivalent to the proposal on preservation and review.
+**Mobile and low-connectivity synchronization.** Simba offers tunable consistency for mobile apps [Perkins et al. 2015] after showing that popular apps lose or corrupt data under failures [Go et al. 2015]; Open Data Kit collects forms offline [Hartung et al. 2010]; Kolibri's Morango detects conflicts from record histories and leaves resolution to the application [Learning Equality 2020]. In this workshop, Matias and Macêdo [2026] buffer IoT data at the edge with store-and-forward, and Custódio and Rodrigues [2026] compare fault-tolerance strategies for MQTT middleware by loss and duplication. None addresses interdependent fields or review cost.
 
-**Mobile data synchronization.** Simba gives mobile apps a table abstraction with tunable consistency [Perkins et al. 2015], after showing that popular apps lose or corrupt data under concurrent use and failures [Go et al. 2015]. In low-connectivity settings, Open Data Kit collects forms offline and uploads them when a network is available [Hartung et al. 2010]. Kolibri, an offline-first educational platform, synchronizes institutional data peer to peer with Morango, which detects conflicts from record version histories and leaves the resolution strategy to the application [Learning Equality 2020]. Closer to the fault-tolerance community, Matias and Macêdo [2026] buffer industrial IoT data at the edge with store-and-forward to survive wide-area instability. None of these addresses records with interdependent fields or measures the cost of human review.
+**Idempotence and retention.** Idempotence makes retries safe [Helland 2012]; an HTTP idempotency-key header is being standardized [Jena et al. 2026], and the outbox keeps accepted events from being left unsent [Richardson 2018]. Andreakis [2026] shows that outbox recovery needs acceptance evidence at the destination and that finite retention of it reopens duplication; Section 4.1 is the client-server counterpart.
 
-**Idempotence.** Retries are unavoidable when responses can be lost, and idempotence is what makes them safe [Helland 2012]. An HTTP idempotency-key header is being standardized at the IETF [Jena et al. 2026], and the transactional outbox ensures that no locally accepted event is left unsent [Richardson 2018]. Our contribution here is to delimit the role of the operation memo: chaining already prevents double application, and the memo prevents the retry from being answered with a conflict against the device's own write.
-
-**Formal methods in systems.** TLA+ model checking found defects in production systems that testing had missed [Newcombe et al. 2015]. We use TLC in the same spirit at small scale: bounded models do not replace proof, but they derive from the specification the failure that the experiments had only shown statistically.
+**Formal methods and implementations.** TLA+ found defects that testing missed in production systems [Newcombe et al. 2015]; trace validation checks executions against specifications [Cirstea et al. 2024] and runs in continuous integration for a consensus system [Howard et al. 2024]. In this workshop, Peixoto and Mendizabal [2025] provide TLA+ primitives for lossy, duplicating links and Pazin and Dotti [2025] a Heard-Of framework; our model encodes losses and duplicates directly and could be rebuilt on the former.
 
 ## 8. Threats to validity
 
-**Construct.** Several zero-failure results hold by construction (UNIQUE insertion, ordering by client sequence, preservation and coherence by policy definition). We report them as verifications of the implementation and keep them apart from empirical results. The review-cost model assumes independent professionals, uniform choice of fields and two goals; real plans have more goals and correlated editing (for example, before a team meeting), which would raise co-editing.
+**Construct.** Several zero-failure results hold by construction, and we report them as verifications of the implementation. The review-cost model assumes independent professionals, uniform choice of fields and two goals; real plans have more goals and correlated editing (before a team meeting, for instance), which would raise co-editing.
 
-**Internal.** The model-to-code correspondence of Section 4 is manual. MV-M was implemented by us for this comparison; a production CRDT library could differ in metadata size, but not in the preservation and review behavior, which follows from the register's definition.
+**Internal.** Trace validation relates model and code on the server, within the behaviors the testbed produced; client code is covered by the core's tests, and the watermark fence met delayed duplicates only in the model. MV-M is our implementation; a production library could differ in metadata size but not in preservation and review, which follow from the register's definition.
 
-**External.** S6 and S7 use synthetic workloads with two professionals; Section 5.3 extends to four only in the analytical model. Field results, when available, will cover two device models and a few schools in one Brazilian state.
-
-**Conclusion.** Testbed results are seeded and repeatable; the statistics of Section 5.1 replace those of the earlier paper. All hypotheses, including the ones refuted (metadata in one round, monotonic growth of the review gap), were preregistered.
+**External.** S6 and S7 use synthetic workloads with two professionals; four appear only in the analytical model. Field results will cover few devices and schools in one Brazilian state.
 
 ## 9. Conclusion
 
-Three findings change how the protocol should be described. The operation memo is not what prevents duplicated edits; chaining is, and the memo makes retries receive the right answer. A multi-value register CRDT is as safe as the protocol and opens the same reviews once both use the same message granularity; the case for the protocol rests on auditability and client simplicity, not on dependability. And goal-level reconciliation keeps plans coherent at a human cost that is acceptable only for small teams with rare co-editing: about one synchronization round in ten requires review with two professionals at a 0.05 co-editing probability, and about one in four with three. The next step is the one that can decide the design: measuring how often professionals actually edit the same goal in schools, alongside the device and network experiments of Section 6.
+Three findings change how the protocol should be described. Chaining, not the memo, prevents duplicated edits; the memo makes retries receive the right answer and can be bounded only with a per-device watermark fence, and every conflict closes only if the reviewer can re-read it. A multi-value register CRDT is as safe as the protocol and opens the same reviews once both use the same message granularity, so the case for the protocol rests on auditability and client simplicity. And goal-level reconciliation keeps plans coherent at a cost acceptable only for small teams with rare co-editing: about one synchronization round in ten needs review with two professionals at co-editing probability 0.05, one in four with three. Measuring that probability in schools is the step that can decide the design.
 
 ## References
+
+Andreakis, A. (2026). Machine-checked dual-write recovery from a committed log. arXiv preprint. DOI 10.48550/arXiv.2608.00501
 
 Apache CouchDB (2025). Replication and conflict model. Documentation, version 3.5.1. https://docs.couchdb.org/en/3.5.1/replication/conflicts.html
 
 CGI.br – Comitê Gestor da Internet no Brasil (2026). TIC Educação 2025: principais resultados. NIC.br, São Paulo.
 
+Cirstea, H. et al. (2024). Validating traces of distributed programs against TLA+ specifications. In SEFM 2024, pp. 126–143. arXiv:2404.16075
+
 Cooper, J. O., Heron, T. E. and Heward, W. L. (2020). Applied Behavior Analysis. 3rd ed. Pearson.
+
+Custódio, T. L. and Rodrigues, L. A. (2026). Avaliação de estratégias de tolerância a falhas em middlewares MQTT para IoT. In Anais do XXVII Workshop de Testes e Tolerância a Falhas (WTF 2026), pp. 53–66. DOI 10.5753/wtf.2026.22908
+
+D'Angelo, G., Di Iorio, A. and Zacchiroli, S. (2018). Spacetime characterization of real-time collaborative editing. Proceedings of the ACM on Human-Computer Interaction, 2(CSCW). DOI 10.1145/3274310
 
 Go, Y., Agrawal, N., Aranya, A. and Ungureanu, C. (2015). Reliable, consistent, and efficient data sync for mobile apps. In USENIX FAST 15. https://www.usenix.org/conference/fast15/technical-sessions/presentation/go
 
+Haas, J. et al. (2023). LoRe: a programming model for verifiably safe local-first software. ACM Transactions on Programming Languages and Systems. DOI 10.1145/3633769
+
 Hartung, C., Lerer, A., Anokwa, Y., Tseng, C., Brunette, W. and Borriello, G. (2010). Open Data Kit: tools to build information services for developing regions. In ICTD 2010. DOI 10.1145/2369220.2369236
 
-Helland, P. (2012). Idempotence is not a medical condition. ACM Queue, 10(4). https://queue.acm.org/detail.cfm?id=2187821
+Helland, P. (2012). Idempotence is not a medical condition. Communications of the ACM, 55(5). DOI 10.1145/2160718.2160734
 
 Herrera, N. I., Gómez-Torres, E. R., González, E. E., Toasa, R. M. and Baldeón, P. (2026). CAMS F Edge DTN: context-aware offline-first synchronization and local reasoning using CRDTs and MQTT-SN. Future Internet, 18(4):180. DOI 10.3390/fi18040180
 
 Hollander, M., Wolfe, D. A. and Chicken, E. (2014). Nonparametric Statistical Methods. 3rd ed. Wiley, Hoboken.
 
-Jena, J., Dalal, S. and Tishkin, D. (2026). The Idempotency-Key HTTP Header Field. Internet-Draft draft-ietf-httpapi-idempotency-key-header-09, IETF. https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/
+Howard, H. et al. (2024). Smart casual verification of the Confidential Consortium Framework. In USENIX NSDI 24, pp. 259–276. arXiv:2406.17455
+
+Jeffery, A. and Mortier, R. (2023). AMC: towards trustworthy and explorable CRDT applications with the Automerge model checker. In PaPoC '23. DOI 10.1145/3578358.3591326
+
+Jena, J., Dalal, S. and Tishkin, D. (2026). The Idempotency-Key HTTP Header Field. Internet-Draft draft-ietf-httpapi-idempotency-key-header-09 (work in progress), IETF. https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/
 
 Kleppmann, M. and Beresford, A. R. (2017). A conflict-free replicated JSON datatype. IEEE TPDS, 28(10):2733–2746. DOI 10.1109/TPDS.2017.2697382
 
 Kleppmann, M., Wiggins, A., van Hardenberg, P. and McGranaghan, M. (2019). Local-first software. In Onward! 2019. DOI 10.1145/3359591.3359737
 
+Köhler, M. et al. (2025). Consistent local-first software: enforcing safety and invariants for local-first applications. IEEE Transactions on Software Engineering, pp. 53–65. DOI 10.1109/TSE.2024.3477723
+
 Learning Equality (2020). Morango developer documentation. https://morango.readthedocs.io/
 
-Matias, J. A. and Macêdo, R. J. A. (2026). Resilient IIoT communication via edge-based store-and-forward and SLO monitoring. In Anais do XXVII Workshop de Testes e Tolerância a Falhas (WTF 2026), pp. 242–246. DOI 10.5753/wtf.2026.24074
+Matias, J. A. and Macêdo, R. J. A. (2026). Resilient IIoT communication via edge-based store-and-forward and SLO monitoring. In Anais do XXVII Workshop de Testes e Tolerância a Falhas (WTF 2026), pp. 242–246 (work in progress). DOI 10.5753/wtf.2026.24074
 
 Newcombe, C., Rath, T., Zhang, F., Munteanu, B., Brooker, M. and Deardeuff, M. (2015). How Amazon Web Services uses formal methods. CACM, 58(4):66–73. DOI 10.1145/2699417
 
 Parker, D. S. et al. (1983). Detection of mutual inconsistency in distributed systems. IEEE TSE, SE-9(3):240–247. DOI 10.1109/TSE.1983.236733
 
+Pazin, Y. S. and Dotti, F. L. (2025). Um arcabouço em TLA+ para especificação e verificação de algoritmos distribuídos usando o modelo Heard-Of. In Anais do XXVI Workshop de Testes e Tolerância a Falhas (WTF 2025), pp. 126–139. DOI 10.5753/wtf.2025.9510
+
+Peixoto, D. C. F. and Mendizabal, O. M. (2025). Reusable TLA+ communication primitives for modeling and verifying distributed systems. In Anais do XXVI Workshop de Testes e Tolerância a Falhas (WTF 2025), pp. 113–125. DOI 10.5753/wtf.2025.8866
+
 Perkins, D., Agrawal, N., Aranya, A., Yu, C., Go, Y., Madhyastha, H. V. and Ungureanu, C. (2015). Simba: tunable end-to-end data consistency for mobile apps. In EuroSys 2015. DOI 10.1145/2741948.2741974
 
 Richardson, C. (2018). Microservices Patterns. Manning.
+
+Schiefer, N., Litt, G. and Jackson, D. (2022). Merge what you can, fork what you can't: managing data integrity in local-first software. In PaPoC '22. DOI 10.1145/3517209.3524041
+
+Semenov, G. and Aksenov, V. (2026). Semantic conflict model for collaborative data structures. In PaPoC '26. DOI 10.1145/3806077.3806700
 
 Shapiro, M., Preguiça, N., Baquero, C. and Zawirski, M. (2011a). Conflict-free replicated data types. In SSS 2011, LNCS 6976, pp. 386–400. DOI 10.1007/978-3-642-24550-3_29
 
 Shapiro, M., Preguiça, N., Baquero, C. and Zawirski, M. (2011b). A comprehensive study of convergent and commutative replicated data types. Research Report RR-7506, INRIA.
 
+Stewen, L. and Kleppmann, M. (2024). Undo and redo support for replicated registers. In PaPoC '24. DOI 10.1145/3642976.3653029
+
 Terry, D. B. et al. (1995). Managing update conflicts in Bayou, a weakly connected replicated storage system. In SOSP '95. DOI 10.1145/224056.224070
 
 Thereza, W. B., Bastos, P. A. C. and Coelho, U. M. (2026). Registros pedagógicos sob conectividade intermitente: avaliação de um protótipo do núcleo de sincronização de uma arquitetura offline-first para aplicativos educacionais voltados ao TEA. In Anais da ERI-GO 2026.
+
+Zhang, Y. et al. (2022). Model-checking-driven explorative testing of CRDT designs and implementations. Journal of Software: Evolution and Process. DOI 10.1002/smr.2555

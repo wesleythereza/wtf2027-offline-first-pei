@@ -45,3 +45,32 @@ TLC2 versão 2026.12.16 (rev 7c00e6c). SHA-256 do `tla2tools.jar` em `results/tl
 ```bash
 TLA2TOOLS=/caminho/tla2tools.jar ./run_tlc.sh   # ≈ 4 min; m5 domina o tempo
 ```
+
+## Modelo estendido (`SyncPEIx.tla`, 21/12/2026)
+
+`SyncPEI.tla` continua inalterado (modelos m1–m5). `SyncPEIx.tla` separa envio, processamento e resposta; admite requisições com uma operação ou com a fila inteira (`Batch`); perda de requisição; cópias atrasadas de requisições (`MaxDup`); e coleta da memória de opIds (`Gc`): `none` (sem limite), `ack` (apaga o memo abaixo da marca d'água informada pelo dispositivo) e `watermark` (apaga e passa a descartar, sem avaliar, operações abaixo da marca). `FairSpec` acrescenta equidade fraca para verificar vivacidade (`Drained`, `AllAcked`, `ConflictsClose`).
+
+```bash
+TLA2TOOLS=/caminho/tla2tools.jar ./run_tlcx.sh            # todos os modelos de cfgx/
+```
+
+| Modelo | O que verifica | Resultado esperado |
+|---|---|---|
+| x1, x2 | segurança com uma operação e com lote, cópia atrasada, memória sem limite | sem violação |
+| x3 | coleta só por confirmação | viola `NoFalseConflict` (cópia atrasada reavaliada) |
+| x4 | coleta com cerca por marca d'água | sem violação; `MemoBounded` |
+| x5 | lote sem memória | viola `NoFalseConflict` |
+| x6 | vivacidade com equidade | sem violação |
+| x7, x8 | x4 com 3 dispositivos / 3 edições (uma perda) | sem violação |
+| x9 | controle de vivacidade: uma só leitura do revisor | viola `ConflictsClose` |
+
+## Validação de traços (`trace/`)
+
+`bench/pei_server.js --trace=arquivo` grava cada decisão do servidor. `trace/traces_to_tla.py` converte os traços em `TraceData.tla`, e `trace/validate.sh` verifica com o TLC se cada evento é o passo permitido por `SyncPEITrace.tla` (lógica de servidor de `SyncPEI`, duas metas). Divergência = deadlock.
+
+```bash
+cd bench && TRACE_DIR=runs/trace/memo TRIALS=50 IDEMS=1 UNITS=meta node pei_harness.js runs/trace/memo/pei.jsonl
+cd ../spec/trace && TLA2TOOLS=... ./validate.sh memo ../../bench/runs/trace/memo TRUE NoFalseConflict
+```
+
+Os traços usados no artigo estão em `results_ext/trace/` (memória, lote, sem memória e o traço mutado do controle).

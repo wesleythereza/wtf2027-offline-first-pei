@@ -10,8 +10,11 @@ src = re.sub(r'[ \t]+\n', '\n', src)
 src = re.sub(r'\n{3,}', '\n\n', src).lstrip('\n')   # comentários de trabalho não vão para o texto renderizado
 keys = re.findall(r'\{\{(\w+)\}\}', src)
 missing = sorted({k for k in keys if k not in V})
-if missing:
+if missing and '--draft' not in sys.argv:
     sys.exit('chaves sem valor: ' + ', '.join(missing))
+if missing:
+    print('RASCUNHO: chaves pendentes marcadas com [pendente]:', ', '.join(missing))
+    V = {**V, **{k: '[pendente]' for k in missing}}
 out = re.sub(r'\{\{(\w+)\}\}', lambda m: str(V[m.group(1)]), src)
 open(f'{D}/draft_rendered.md', 'w').write(out)
 print(f'{len(keys)} números substituídos ({len(set(keys))} chaves distintas); draft_rendered.md gravado')

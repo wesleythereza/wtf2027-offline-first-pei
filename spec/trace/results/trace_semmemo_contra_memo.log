@@ -1,0 +1,115 @@
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=35249 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+TLC2 Version 2026.12.16.022133 (rev: 7c00e6c)
+Running breadth-first search Model-Checking with fp 3 and seed -7941821930227210704 with 1 worker on 2 cores with 1365MB heap and 64MB offheap memory [pid: 5447] (Linux 6.18.44-fc-v3140 amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /tmp/tv-semmemo_contra_memo/SyncPEITrace.tla
+Parsing file /tmp/tlc-3903922605410136930/Naturals.tla (jar:file:/home/claude/tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-3903922605410136930/Sequences.tla (jar:file:/home/claude/tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /tmp/tlc-3903922605410136930/FiniteSets.tla (jar:file:/home/claude/tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tv-semmemo_contra_memo/TraceData.tla
+Parsing file /tmp/tlc-3903922605410136930/_TLCTrace.tla (jar:file:/home/claude/tools/tla2tools.jar!/tla2sany/StandardModules/_TLCTrace.tla)
+Parsing file /tmp/tlc-3903922605410136930/TLC.tla (jar:file:/home/claude/tools/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /tmp/tlc-3903922605410136930/TLCExt.tla (jar:file:/home/claude/tools/tla2tools.jar!/tla2sany/StandardModules/TLCExt.tla)
+Parsing file /tmp/tlc-3903922605410136930/Integers.tla (jar:file:/home/claude/tools/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TraceData
+Semantic processing of module TLC
+Semantic processing of module Integers
+Semantic processing of module TLCExt
+Semantic processing of module _TLCTrace
+Semantic processing of module SyncPEITrace
+Linting of module TraceData
+Linting of module TLCExt
+Linting of module _TLCTrace
+Linting of module SyncPEITrace
+Starting... (2026-12-21 14:52:42)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-21 14:52:43.
+Error: Deadlock reached.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ nextC = 1
+/\ preserved = {}
+/\ cOpen = [m1 |-> FALSE, m2 |-> FALSE]
+/\ applied = {}
+/\ lastOp = [m1 |-> "", m2 |-> ""]
+/\ cId = [m1 |-> 0, m2 |-> 0]
+/\ i = 1
+/\ j = 1
+/\ memo = {}
+/\ resMemo = {}
+/\ version = [m1 |-> 0, m2 |-> 0]
+/\ wm = [prof |-> 0, terap |-> 0]
+/\ cRev = [m1 |-> 0, m2 |-> 0]
+
+State 2: <Next line 125, col 7 to line 125, col 106 of module SyncPEITrace>
+/\ nextC = 1
+/\ preserved = {}
+/\ cOpen = [m1 |-> FALSE, m2 |-> FALSE]
+/\ applied = {"terap-0"}
+/\ lastOp = [m1 |-> "terap-0", m2 |-> ""]
+/\ cId = [m1 |-> 0, m2 |-> 0]
+/\ i = 2
+/\ j = 1
+/\ memo = {<<"terap-0", "applied", "terap", 0>>}
+/\ resMemo = {}
+/\ version = [m1 |-> 1, m2 |-> 0]
+/\ wm = [prof |-> 0, terap |-> 0]
+/\ cRev = [m1 |-> 0, m2 |-> 0]
+
+State 3: <Next line 125, col 7 to line 125, col 106 of module SyncPEITrace>
+/\ nextC = 2
+/\ preserved = {"prof-0"}
+/\ cOpen = [m1 |-> TRUE, m2 |-> FALSE]
+/\ applied = {"terap-0"}
+/\ lastOp = [m1 |-> "terap-0", m2 |-> ""]
+/\ cId = [m1 |-> 1, m2 |-> 0]
+/\ i = 3
+/\ j = 1
+/\ memo = {<<"terap-0", "applied", "terap", 0>>, <<"prof-0", "conflict", "prof", 0>>}
+/\ resMemo = {}
+/\ version = [m1 |-> 1, m2 |-> 0]
+/\ wm = [prof |-> 0, terap |-> 0]
+/\ cRev = [m1 |-> 1, m2 |-> 0]
+
+State 4: <Next line 125, col 7 to line 125, col 106 of module SyncPEITrace>
+/\ nextC = 2
+/\ preserved = {"prof-0", "terap-1"}
+/\ cOpen = [m1 |-> TRUE, m2 |-> FALSE]
+/\ applied = {"terap-0"}
+/\ lastOp = [m1 |-> "terap-0", m2 |-> ""]
+/\ cId = [m1 |-> 1, m2 |-> 0]
+/\ i = 4
+/\ j = 1
+/\ memo = { <<"terap-0", "applied", "terap", 0>>,
+  <<"prof-0", "conflict", "prof", 0>>,
+  <<"terap-1", "conflict", "terap", 0>> }
+/\ resMemo = {}
+/\ version = [m1 |-> 1, m2 |-> 0]
+/\ wm = [prof |-> 0, terap |-> 0]
+/\ cRev = [m1 |-> 2, m2 |-> 0]
+
+State 5: <Next line 125, col 7 to line 125, col 106 of module SyncPEITrace>
+/\ nextC = 2
+/\ preserved = {"prof-0", "terap-1"}
+/\ cOpen = [m1 |-> TRUE, m2 |-> FALSE]
+/\ applied = {"terap-0", "terap-2"}
+/\ lastOp = [m1 |-> "terap-0", m2 |-> "terap-2"]
+/\ cId = [m1 |-> 1, m2 |-> 0]
+/\ i = 5
+/\ j = 1
+/\ memo = { <<"terap-0", "applied", "terap", 0>>,
+  <<"prof-0", "conflict", "prof", 0>>,
+  <<"terap-1", "conflict", "terap", 0>>,
+  <<"terap-2", "applied", "terap", 0>> }
+/\ resMemo = {}
+/\ version = [m1 |-> 1, m2 |-> 1]
+/\ wm = [prof |-> 0, terap |-> 0]
+/\ cRev = [m1 |-> 2, m2 |-> 0]
+
+5 states generated, 5 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 5.
+Finished in 02s at (2026-12-21 14:52:43)
+Trace exploration spec path: ./SyncPEITrace_TTrace_1797875560.tla

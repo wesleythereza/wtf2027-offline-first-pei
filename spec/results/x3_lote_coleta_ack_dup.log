@@ -1,0 +1,392 @@
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=35249 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+TLC2 Version 2026.12.16.022133 (rev: 7c00e6c)
+Running breadth-first search Model-Checking with fp 99 and seed 4381347577531134939 with 2 workers on 2 cores with 5461MB heap and 64MB offheap memory [pid: 533] (Linux 6.18.44-fc-v3140 amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /home/claude/wtf2027-offline-first-pei/spec/SyncPEIx.tla
+Parsing file /tmp/tlc-7649375813358894714/Naturals.tla (jar:file:/home/claude/tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-7649375813358894714/Sequences.tla (jar:file:/home/claude/tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /tmp/tlc-7649375813358894714/FiniteSets.tla (jar:file:/home/claude/tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-7649375813358894714/_TLCTrace.tla (jar:file:/home/claude/tools/tla2tools.jar!/tla2sany/StandardModules/_TLCTrace.tla)
+Parsing file /tmp/tlc-7649375813358894714/TLC.tla (jar:file:/home/claude/tools/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /tmp/tlc-7649375813358894714/TLCExt.tla (jar:file:/home/claude/tools/tla2tools.jar!/tla2sany/StandardModules/TLCExt.tla)
+Parsing file /tmp/tlc-7649375813358894714/Integers.tla (jar:file:/home/claude/tools/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module Integers
+Semantic processing of module TLCExt
+Semantic processing of module _TLCTrace
+Semantic processing of module SyncPEIx
+Linting of module TLCExt
+Linting of module _TLCTrace
+Linting of module SyncPEIx
+Starting... (2026-12-21 14:32:40)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-21 14:32:40.
+Error: Invariant NoFalseConflict is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ applyCount = ( <<"prof", 0>> :> 0 @@
+  <<"prof", 1>> :> 0 @@
+  <<"terap", 0>> :> 0 @@
+  <<"terap", 1>> :> 0 )
+/\ preserved = {}
+/\ cur = [prof |-> 0, terap |-> 0]
+/\ resN = 0
+/\ dups = 0
+/\ cOpen = FALSE
+/\ lastOp = <<"none", 0>>
+/\ rcv = [prof |-> 0, terap |-> 0]
+/\ applied = {}
+/\ pending = [prof |-> <<>>, terap |-> <<>>]
+/\ cAlts = {}
+/\ chain = [prof |-> <<"none", 0>>, terap |-> <<"none", 0>>]
+/\ losses = 0
+/\ cId = 0
+/\ resApplyCount = <<0, 0>>
+/\ version = 0
+/\ sentRep = [prof |-> 0, terap |-> 0]
+/\ badRes = FALSE
+/\ stale = {}
+/\ sent = [prof |-> 0, terap |-> 0]
+/\ base = [prof |-> 0, terap |-> 0]
+/\ cRev = 0
+/\ lastDev = "none"
+/\ acked = {}
+/\ resMemo = <<"none", "none">>
+/\ gen = [prof |-> 0, terap |-> 0]
+/\ memo = ( <<"prof", 0>> :> "none" @@
+  <<"prof", 1>> :> "none" @@
+  <<"terap", 0>> :> "none" @@
+  <<"terap", 1>> :> "none" )
+/\ wm = [prof |-> 0, terap |-> 0]
+/\ resPending = [valid |-> FALSE, rid |-> 0, id |-> 0, rev |-> 0, alts |-> {}]
+/\ busy = "none"
+
+State 2: <Edit("prof") line 90, col 3 to line 95, col 83 of module SyncPEIx>
+/\ applyCount = ( <<"prof", 0>> :> 0 @@
+  <<"prof", 1>> :> 0 @@
+  <<"terap", 0>> :> 0 @@
+  <<"terap", 1>> :> 0 )
+/\ preserved = {}
+/\ cur = [prof |-> 0, terap |-> 0]
+/\ resN = 0
+/\ dups = 0
+/\ cOpen = FALSE
+/\ lastOp = <<"none", 0>>
+/\ rcv = [prof |-> 0, terap |-> 0]
+/\ applied = {}
+/\ pending = [ prof |-> <<[base |-> 0, id |-> <<"prof", 0>>, prev |-> <<"none", 0>>]>>,
+  terap |-> <<>> ]
+/\ cAlts = {}
+/\ chain = [prof |-> <<"prof", 0>>, terap |-> <<"none", 0>>]
+/\ losses = 0
+/\ cId = 0
+/\ resApplyCount = <<0, 0>>
+/\ version = 0
+/\ sentRep = [prof |-> 0, terap |-> 0]
+/\ badRes = FALSE
+/\ stale = {}
+/\ sent = [prof |-> 0, terap |-> 0]
+/\ base = [prof |-> 0, terap |-> 0]
+/\ cRev = 0
+/\ lastDev = "none"
+/\ acked = {}
+/\ resMemo = <<"none", "none">>
+/\ gen = [prof |-> 1, terap |-> 0]
+/\ memo = ( <<"prof", 0>> :> "none" @@
+  <<"prof", 1>> :> "none" @@
+  <<"terap", 0>> :> "none" @@
+  <<"terap", 1>> :> "none" )
+/\ wm = [prof |-> 0, terap |-> 0]
+/\ resPending = [valid |-> FALSE, rid |-> 0, id |-> 0, rev |-> 0, alts |-> {}]
+/\ busy = "none"
+
+State 3: <Send("prof",TRUE) line 99, col 3 to line 106, col 84 of module SyncPEIx>
+/\ applyCount = ( <<"prof", 0>> :> 0 @@
+  <<"prof", 1>> :> 0 @@
+  <<"terap", 0>> :> 0 @@
+  <<"terap", 1>> :> 0 )
+/\ preserved = {}
+/\ cur = [prof |-> 0, terap |-> 0]
+/\ resN = 0
+/\ dups = 1
+/\ cOpen = FALSE
+/\ lastOp = <<"none", 0>>
+/\ rcv = [prof |-> 0, terap |-> 0]
+/\ applied = {}
+/\ pending = [ prof |-> <<[base |-> 0, id |-> <<"prof", 0>>, prev |-> <<"none", 0>>]>>,
+  terap |-> <<>> ]
+/\ cAlts = {}
+/\ chain = [prof |-> <<"prof", 0>>, terap |-> <<"none", 0>>]
+/\ losses = 0
+/\ cId = 0
+/\ resApplyCount = <<0, 0>>
+/\ version = 0
+/\ sentRep = [prof |-> 0, terap |-> 0]
+/\ badRes = FALSE
+/\ stale = { [ op |-> [base |-> 0, id |-> <<"prof", 0>>, prev |-> <<"none", 0>>],
+    dev |-> "prof" ] }
+/\ sent = [prof |-> 1, terap |-> 0]
+/\ base = [prof |-> 0, terap |-> 0]
+/\ cRev = 0
+/\ lastDev = "none"
+/\ acked = {}
+/\ resMemo = <<"none", "none">>
+/\ gen = [prof |-> 1, terap |-> 0]
+/\ memo = ( <<"prof", 0>> :> "none" @@
+  <<"prof", 1>> :> "none" @@
+  <<"terap", 0>> :> "none" @@
+  <<"terap", 1>> :> "none" )
+/\ wm = [prof |-> 0, terap |-> 0]
+/\ resPending = [valid |-> FALSE, rid |-> 0, id |-> 0, rev |-> 0, alts |-> {}]
+/\ busy = "none"
+
+State 4: <Edit("prof") line 90, col 3 to line 95, col 83 of module SyncPEIx>
+/\ applyCount = ( <<"prof", 0>> :> 0 @@
+  <<"prof", 1>> :> 0 @@
+  <<"terap", 0>> :> 0 @@
+  <<"terap", 1>> :> 0 )
+/\ preserved = {}
+/\ cur = [prof |-> 0, terap |-> 0]
+/\ resN = 0
+/\ dups = 1
+/\ cOpen = FALSE
+/\ lastOp = <<"none", 0>>
+/\ rcv = [prof |-> 0, terap |-> 0]
+/\ applied = {}
+/\ pending = [ prof |->
+      << [base |-> 0, id |-> <<"prof", 0>>, prev |-> <<"none", 0>>],
+         [base |-> 0, id |-> <<"prof", 1>>, prev |-> <<"prof", 0>>] >>,
+  terap |-> <<>> ]
+/\ cAlts = {}
+/\ chain = [prof |-> <<"prof", 1>>, terap |-> <<"none", 0>>]
+/\ losses = 0
+/\ cId = 0
+/\ resApplyCount = <<0, 0>>
+/\ version = 0
+/\ sentRep = [prof |-> 0, terap |-> 0]
+/\ badRes = FALSE
+/\ stale = { [ op |-> [base |-> 0, id |-> <<"prof", 0>>, prev |-> <<"none", 0>>],
+    dev |-> "prof" ] }
+/\ sent = [prof |-> 1, terap |-> 0]
+/\ base = [prof |-> 0, terap |-> 0]
+/\ cRev = 0
+/\ lastDev = "none"
+/\ acked = {}
+/\ resMemo = <<"none", "none">>
+/\ gen = [prof |-> 2, terap |-> 0]
+/\ memo = ( <<"prof", 0>> :> "none" @@
+  <<"prof", 1>> :> "none" @@
+  <<"terap", 0>> :> "none" @@
+  <<"terap", 1>> :> "none" )
+/\ wm = [prof |-> 0, terap |-> 0]
+/\ resPending = [valid |-> FALSE, rid |-> 0, id |-> 0, rev |-> 0, alts |-> {}]
+/\ busy = "none"
+
+State 5: <ServerStep("prof") line 125, col 3 to line 129, col 96 of module SyncPEIx>
+/\ applyCount = ( <<"prof", 0>> :> 1 @@
+  <<"prof", 1>> :> 0 @@
+  <<"terap", 0>> :> 0 @@
+  <<"terap", 1>> :> 0 )
+/\ preserved = {}
+/\ cur = [prof |-> 1, terap |-> 0]
+/\ resN = 0
+/\ dups = 1
+/\ cOpen = FALSE
+/\ lastOp = <<"prof", 0>>
+/\ rcv = [prof |-> 0, terap |-> 0]
+/\ applied = {<<"prof", 0>>}
+/\ pending = [ prof |->
+      << [base |-> 0, id |-> <<"prof", 0>>, prev |-> <<"none", 0>>],
+         [base |-> 0, id |-> <<"prof", 1>>, prev |-> <<"prof", 0>>] >>,
+  terap |-> <<>> ]
+/\ cAlts = {}
+/\ chain = [prof |-> <<"prof", 1>>, terap |-> <<"none", 0>>]
+/\ losses = 0
+/\ cId = 0
+/\ resApplyCount = <<0, 0>>
+/\ version = 1
+/\ sentRep = [prof |-> 0, terap |-> 0]
+/\ badRes = FALSE
+/\ stale = { [ op |-> [base |-> 0, id |-> <<"prof", 0>>, prev |-> <<"none", 0>>],
+    dev |-> "prof" ] }
+/\ sent = [prof |-> 1, terap |-> 0]
+/\ base = [prof |-> 0, terap |-> 0]
+/\ cRev = 0
+/\ lastDev = "prof"
+/\ acked = {}
+/\ resMemo = <<"none", "none">>
+/\ gen = [prof |-> 2, terap |-> 0]
+/\ memo = ( <<"prof", 0>> :> "applied" @@
+  <<"prof", 1>> :> "none" @@
+  <<"terap", 0>> :> "none" @@
+  <<"terap", 1>> :> "none" )
+/\ wm = [prof |-> 0, terap |-> 0]
+/\ resPending = [valid |-> FALSE, rid |-> 0, id |-> 0, rev |-> 0, alts |-> {}]
+/\ busy = "prof"
+
+State 6: <Respond("prof",FALSE) line 133, col 3 to line 143, col 66 of module SyncPEIx>
+/\ applyCount = ( <<"prof", 0>> :> 1 @@
+  <<"prof", 1>> :> 0 @@
+  <<"terap", 0>> :> 0 @@
+  <<"terap", 1>> :> 0 )
+/\ preserved = {}
+/\ cur = [prof |-> 0, terap |-> 0]
+/\ resN = 0
+/\ dups = 1
+/\ cOpen = FALSE
+/\ lastOp = <<"prof", 0>>
+/\ rcv = [prof |-> 1, terap |-> 0]
+/\ applied = {<<"prof", 0>>}
+/\ pending = [ prof |-> <<[base |-> 0, id |-> <<"prof", 1>>, prev |-> <<"prof", 0>>]>>,
+  terap |-> <<>> ]
+/\ cAlts = {}
+/\ chain = [prof |-> <<"prof", 1>>, terap |-> <<"none", 0>>]
+/\ losses = 0
+/\ cId = 0
+/\ resApplyCount = <<0, 0>>
+/\ version = 1
+/\ sentRep = [prof |-> 0, terap |-> 0]
+/\ badRes = FALSE
+/\ stale = { [ op |-> [base |-> 0, id |-> <<"prof", 0>>, prev |-> <<"none", 0>>],
+    dev |-> "prof" ] }
+/\ sent = [prof |-> 0, terap |-> 0]
+/\ base = [prof |-> 0, terap |-> 0]
+/\ cRev = 0
+/\ lastDev = "prof"
+/\ acked = {<<"prof", 0>>}
+/\ resMemo = <<"none", "none">>
+/\ gen = [prof |-> 2, terap |-> 0]
+/\ memo = ( <<"prof", 0>> :> "applied" @@
+  <<"prof", 1>> :> "none" @@
+  <<"terap", 0>> :> "none" @@
+  <<"terap", 1>> :> "none" )
+/\ wm = [prof |-> 0, terap |-> 0]
+/\ resPending = [valid |-> FALSE, rid |-> 0, id |-> 0, rev |-> 0, alts |-> {}]
+/\ busy = "none"
+
+State 7: <Send("prof",FALSE) line 99, col 3 to line 106, col 84 of module SyncPEIx>
+/\ applyCount = ( <<"prof", 0>> :> 1 @@
+  <<"prof", 1>> :> 0 @@
+  <<"terap", 0>> :> 0 @@
+  <<"terap", 1>> :> 0 )
+/\ preserved = {}
+/\ cur = [prof |-> 0, terap |-> 0]
+/\ resN = 0
+/\ dups = 1
+/\ cOpen = FALSE
+/\ lastOp = <<"prof", 0>>
+/\ rcv = [prof |-> 1, terap |-> 0]
+/\ applied = {<<"prof", 0>>}
+/\ pending = [ prof |-> <<[base |-> 0, id |-> <<"prof", 1>>, prev |-> <<"prof", 0>>]>>,
+  terap |-> <<>> ]
+/\ cAlts = {}
+/\ chain = [prof |-> <<"prof", 1>>, terap |-> <<"none", 0>>]
+/\ losses = 0
+/\ cId = 0
+/\ resApplyCount = <<0, 0>>
+/\ version = 1
+/\ sentRep = [prof |-> 1, terap |-> 0]
+/\ badRes = FALSE
+/\ stale = { [ op |-> [base |-> 0, id |-> <<"prof", 0>>, prev |-> <<"none", 0>>],
+    dev |-> "prof" ] }
+/\ sent = [prof |-> 1, terap |-> 0]
+/\ base = [prof |-> 0, terap |-> 0]
+/\ cRev = 0
+/\ lastDev = "prof"
+/\ acked = {<<"prof", 0>>}
+/\ resMemo = <<"none", "none">>
+/\ gen = [prof |-> 2, terap |-> 0]
+/\ memo = ( <<"prof", 0>> :> "applied" @@
+  <<"prof", 1>> :> "none" @@
+  <<"terap", 0>> :> "none" @@
+  <<"terap", 1>> :> "none" )
+/\ wm = [prof |-> 0, terap |-> 0]
+/\ resPending = [valid |-> FALSE, rid |-> 0, id |-> 0, rev |-> 0, alts |-> {}]
+/\ busy = "none"
+
+State 8: <Learn("prof") line 116, col 3 to line 121, col 86 of module SyncPEIx>
+/\ applyCount = ( <<"prof", 0>> :> 1 @@
+  <<"prof", 1>> :> 0 @@
+  <<"terap", 0>> :> 0 @@
+  <<"terap", 1>> :> 0 )
+/\ preserved = {}
+/\ cur = [prof |-> 0, terap |-> 0]
+/\ resN = 0
+/\ dups = 1
+/\ cOpen = FALSE
+/\ lastOp = <<"prof", 0>>
+/\ rcv = [prof |-> 1, terap |-> 0]
+/\ applied = {<<"prof", 0>>}
+/\ pending = [ prof |-> <<[base |-> 0, id |-> <<"prof", 1>>, prev |-> <<"prof", 0>>]>>,
+  terap |-> <<>> ]
+/\ cAlts = {}
+/\ chain = [prof |-> <<"prof", 1>>, terap |-> <<"none", 0>>]
+/\ losses = 0
+/\ cId = 0
+/\ resApplyCount = <<0, 0>>
+/\ version = 1
+/\ sentRep = [prof |-> 1, terap |-> 0]
+/\ badRes = FALSE
+/\ stale = { [ op |-> [base |-> 0, id |-> <<"prof", 0>>, prev |-> <<"none", 0>>],
+    dev |-> "prof" ] }
+/\ sent = [prof |-> 1, terap |-> 0]
+/\ base = [prof |-> 0, terap |-> 0]
+/\ cRev = 0
+/\ lastDev = "prof"
+/\ acked = {<<"prof", 0>>}
+/\ resMemo = <<"none", "none">>
+/\ gen = [prof |-> 2, terap |-> 0]
+/\ memo = ( <<"prof", 0>> :> "none" @@
+  <<"prof", 1>> :> "none" @@
+  <<"terap", 0>> :> "none" @@
+  <<"terap", 1>> :> "none" )
+/\ wm = [prof |-> 1, terap |-> 0]
+/\ resPending = [valid |-> FALSE, rid |-> 0, id |-> 0, rev |-> 0, alts |-> {}]
+/\ busy = "none"
+
+State 9: <Next line 188, col 6 to line 188, col 37 of module SyncPEIx>
+/\ applyCount = ( <<"prof", 0>> :> 1 @@
+  <<"prof", 1>> :> 0 @@
+  <<"terap", 0>> :> 0 @@
+  <<"terap", 1>> :> 0 )
+/\ preserved = {<<"prof", 0>>}
+/\ cur = [prof |-> 0, terap |-> 0]
+/\ resN = 0
+/\ dups = 1
+/\ cOpen = TRUE
+/\ lastOp = <<"prof", 0>>
+/\ rcv = [prof |-> 1, terap |-> 0]
+/\ applied = {<<"prof", 0>>}
+/\ pending = [ prof |-> <<[base |-> 0, id |-> <<"prof", 1>>, prev |-> <<"prof", 0>>]>>,
+  terap |-> <<>> ]
+/\ cAlts = {<<"prof", 0>>}
+/\ chain = [prof |-> <<"prof", 1>>, terap |-> <<"none", 0>>]
+/\ losses = 0
+/\ cId = 1
+/\ resApplyCount = <<0, 0>>
+/\ version = 1
+/\ sentRep = [prof |-> 1, terap |-> 0]
+/\ badRes = FALSE
+/\ stale = {}
+/\ sent = [prof |-> 1, terap |-> 0]
+/\ base = [prof |-> 0, terap |-> 0]
+/\ cRev = 1
+/\ lastDev = "prof"
+/\ acked = {<<"prof", 0>>}
+/\ resMemo = <<"none", "none">>
+/\ gen = [prof |-> 2, terap |-> 0]
+/\ memo = ( <<"prof", 0>> :> "conflict" @@
+  <<"prof", 1>> :> "none" @@
+  <<"terap", 0>> :> "none" @@
+  <<"terap", 1>> :> "none" )
+/\ wm = [prof |-> 1, terap |-> 0]
+/\ resPending = [valid |-> FALSE, rid |-> 0, id |-> 0, rev |-> 0, alts |-> {}]
+/\ busy = "none"
+
+5923 states generated, 2680 distinct states found, 1331 states left on queue.
+The depth of the complete state graph search is 10.
+Finished in 00s at (2026-12-21 14:32:41)
+Trace exploration spec path: ./SyncPEIx_TTrace_1797874360.tla

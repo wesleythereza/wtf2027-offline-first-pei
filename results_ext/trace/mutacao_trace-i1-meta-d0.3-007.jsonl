@@ -1,0 +1,15 @@
+{"k": "op", "unit": "m1", "opId": "terap-0", "dev": "terap", "prev": "", "base": 0, "result": "applied", "cid": 0, "replay": false}
+{"k": "op", "unit": "m1", "opId": "prof-0", "dev": "prof", "prev": "", "base": 0, "result": "conflict", "cid": 1, "replay": false}
+{"k": "op", "unit": "m2", "opId": "terap-1", "dev": "terap", "prev": "", "base": 0, "result": "applied", "cid": 0, "replay": false}
+{"k": "op", "unit": "m1", "opId": "prof-1", "dev": "prof", "prev": "prof-0", "base": 0, "result": "conflict", "cid": 1, "replay": false}
+{"k": "res", "unit": "m1", "rid": "rev-0", "cid": 1, "rev": 1, "result": "stale", "replay": false}
+{"k": "op", "unit": "m2", "opId": "terap-1", "dev": "terap", "prev": "", "base": 0, "result": "applied", "cid": 0, "replay": true}
+{"k": "res", "unit": "m1", "rid": "rev-0", "cid": 1, "rev": 1, "result": "stale", "replay": true}
+{"k": "op", "unit": "m1", "opId": "prof-1", "dev": "prof", "prev": "prof-0", "base": 0, "result": "conflict", "cid": 1, "replay": true}
+{"k": "op", "unit": "m2", "opId": "prof-2", "dev": "prof", "prev": "", "base": 0, "result": "conflict", "cid": 2, "replay": false}
+{"k": "res", "unit": "m1", "rid": "rev-1", "cid": 1, "rev": 2, "result": "resolved", "replay": false}
+{"k": "op", "unit": "m2", "opId": "prof-3", "dev": "prof", "prev": "prof-2", "base": 0, "result": "conflict", "cid": 2, "replay": false}
+{"k": "res", "unit": "m2", "rid": "rev-2", "cid": 2, "rev": 2, "result": "resolved", "replay": false}
+{"k": "res", "unit": "m2", "rid": "rev-2", "cid": 2, "rev": 2, "result": "resolved", "replay": true}
+{"k": "op", "unit": "m1", "opId": "prof-4", "dev": "prof", "prev": "", "base": 2, "result": "conflict", "cid": 99, "replay": false}
+{"k": "op", "unit": "m2", "opId": "terap-2", "dev": "terap", "prev": "", "base": 2, "result": "applied", "cid": 0, "replay": false}
