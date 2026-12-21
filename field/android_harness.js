@@ -17,7 +17,8 @@ const PKG = 'br.unemat.iris.offlinefirst.avaliacao';
 const HOST = args.host; if (!HOST) { console.error('informe --host=IP do computador na rede do aparelho'); process.exit(1); }
 const OUT = args.out; if (!OUT) { console.error('informe --out=arquivo.jsonl'); process.exit(1); }
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
-const REPS = +(args.reps || 10);
+const REPS_ARG = String(args.reps || 10);
+const REPS_OF = sc => { if (/^\d+$/.test(REPS_ARG)) return +REPS_ARG; const m = Object.fromEntries(REPS_ARG.split(',').map(x => x.split(':'))); return +(m[sc] || args['reps-default'] || 10); };
 const SCEN = (args.scenarios || 'S2,S3,S4,S5K').split(',');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const adb = (...a) => execFileSync('adb', [...(args.serial ? ['-s', args.serial] : []), ...a], { encoding: 'utf8' });
@@ -65,31 +66,39 @@ async function trial(scen, n, rep, ports) {
     while (cyc) { await call(ap, '/', { down: false }); await sleep(r(...F.cycles.up)); if (!cyc) break; await call(ap, '/', { down: true }); await sleep(r(...F.cycles.down)); }
     await call(ap, '/', { down: false }); })();
   const q = { ...F.q(n), server: `http://${HOST}:${ports.pp}` };
-  let result; let restoredAt = null; let kills = 0;
+  let result; let restoredAt = null; let kills = 0; const killAt = [];
   if (F.offline) {
     const p = command(q); await sleep(F.hold); await call(ap, '/', { down: false, ...F.faults }); restoredAt = Date.now(); result = await p;
   } else if (F.kills) {
     command(q).catch(() => {});
-    for (let k = 0; k < F.kills; k++) { await sleep(150 + Math.random() * 450); forceStop(); kills++; await sleep(300); }
+    for (let k = 0; k < F.kills; k++) { await sleep(150 + Math.random() * 450);
+      const at = await call(sp, '/stats'); killAt.push(at ? at.distinct - before.distinct : null);   // registros já no servidor no instante do encerramento
+      forceStop(); kills++; await sleep(300); }
     result = await command({ scenario: 'resume', server: q.server });
     result.started = result.started;   // a verdade de referência vem do banco do app, que sobrevive ao encerramento
   } else result = await command(q);
   const doneAt = Date.now(); cyc = false; await cycLoop;
   const st = await call(sp, '/stats'); const ids = new Set(await call(sp, '/ids'));
+  const px = await call(ap, '/');   // GET na porta administrativa: configuração e contadores de falhas injetadas
   const lost = result.gtIds.filter(id => !ids.has(id)).length;
   const rec = { scenario: scen, variant: 'queue-proposed', platform: 'android', n, rep, model: result.model, manufacturer: result.manufacturer, os: result.os,
     started: result.started, lost, duplicates: (st.rows - st.distinct) - (before.rows - before.distinct), outOfOrder: st.outOfOrder - before.outOfOrder,
     pendingAtEnd: result.pendingAtEnd, kills, latP50: result.latP50, latP95: result.latP95, latP99: result.latP99, latN: result.latN,
-    drainMs: result.drainMs, drainAfterRestoreMs: restoredAt ? doneAt - restoredAt : null, faults: F.faults };
+    drainMs: result.drainMs, drainAfterRestoreMs: restoredAt ? doneAt - restoredAt : null, faults: F.faults,
+    // controle positivo: registros que chegaram ao servidor mais de uma vez e foram absorvidos pela deduplicação
+    // (sem a chave UNIQUE, cada um deles seria uma duplicata)
+    requests: st.requests - before.requests, recordsIn: st.recordsIn - before.recordsIn,
+    redelivered: (st.recordsIn - before.recordsIn) - (st.distinct - before.distinct),
+    injected: px && px.injected ? px.injected : null, killAt };
   fs.appendFileSync(OUT, JSON.stringify(rec) + '\n');
-  console.error(`${scen} n=${n} rep=${rep} gravados=${rec.started} perdidos=${lost} duplicatas=${rec.duplicates} p95=${rec.latP95?.toFixed(2)}ms`);
+  console.error(`${scen} n=${n} rep=${rep} gravados=${rec.started} perdidos=${lost} duplicatas=${rec.duplicates} reentregues=${rec.redelivered} p95=${rec.latP95?.toFixed(2)}ms` + (killAt.length ? ` mortes_em=${killAt.join('/')}` : ''));
 }
 
 (async () => {
   console.error('aparelho:', adb('shell', 'getprop', 'ro.product.model').trim());
-  const total = SCEN.reduce((a, sc) => a + FAULTS[sc].n.length * REPS, 0); const t0 = Date.now(); let done = 0;
+  const total = SCEN.reduce((a, sc) => a + FAULTS[sc].n.length * REPS_OF(sc), 0); const t0 = Date.now(); let done = 0;
   const mmss = ms => { const s = Math.round(ms / 1000); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + 'h' : '') + String(m).padStart(2, '0') + 'min' + String(x).padStart(2, '0') + 's'; };
-  for (const scen of SCEN) for (const n of FAULTS[scen].n) for (let rep = 0; rep < REPS; rep++) {
+  for (const scen of SCEN) for (const n of FAULTS[scen].n) for (let rep = 0, REPS = REPS_OF(scen); rep < REPS; rep++) {
     const el = Date.now() - t0; const eta = done ? el / done * (total - done) : null;
     INFO = `Ensaio ${done + 1}/${total} · ${scen} n=${n} rep ${rep + 1}/${REPS} · decorrido ${mmss(el)}` + (eta !== null ? ` · faltam ~${mmss(eta)}` : '');
     console.error(INFO);
