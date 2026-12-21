@@ -25,7 +25,7 @@ That evaluation left three questions open. Which mechanism prevents which failur
 
 None of the mechanisms is new: outboxes, idempotency keys, optimistic concurrency and multi-value registers are established, and recent local-first work already argues that the unit of conflict should follow semantic dependencies between fields [Schiefer et al. 2022, Semenov and Aksenov 2026]. The contributions are therefore analytical:
 
-- a TLA+ specification of the protocol, checked within bounds of up to three devices or three edits per device, with batched requests, delayed duplicates and liveness, and validated against {{TRACE_EVENTS_OK}} server events of {{TRACE_TRIALS_OK}} executions of the implementation (Section 4): chaining alone prevents double application, the memo makes a retry receive its original answer, and the memo can be bounded only with a per-device watermark fence;
+- a TLA+ specification of the protocol, checked exhaustively within bounds of up to three devices or three edits per device (with three devices, the extended model only partially), with batched requests, delayed duplicates and liveness, and validated against {{TRACE_EVENTS_OK}} server events of {{TRACE_TRIALS_OK}} executions of the implementation (Section 4): chaining alone prevents double application, the memo makes a retry receive its original answer, and the memo can be bounded only with a per-device watermark fence;
 - a paired comparison with a per-goal multi-value register, which matches the protocol on preservation and review once message granularity is equalized (Section 5.2);
 - a sensitivity analysis of the share of synchronization rounds that need human review, as a function of co-editing probability and team size (Section 5.3);
 - a corrected reanalysis of the earlier results (Section 5.1) and a run of the core shared with the Android app under the full testbed (Section 6);
@@ -85,7 +85,7 @@ m3 is the result we did not anticipate: with the memo off and `NoFalseConflict` 
 
 `SyncPEI` sends one operation per request and keeps every memo entry forever. A second module, `SyncPEIx.tla`, separates sending, processing and responding; lets a request carry the device's whole queue, as in the batched runs of Section 5.2; lets the network deliver a delayed copy of an old request; and adds two rules for discarding memo entries. In both, each request reports the device's *watermark*, the number of responses it has received. Under *collection on acknowledgement* the server deletes memo entries below the watermark; under the *watermark fence* it also discards, without evaluating them, operations below it.
 
-*Table 2. Extended model. Unless noted, two devices with two edits each, at most two lost messages and one delayed duplicate; x7 and x8 allow one lost message.*
+*Table 2. Extended model. Unless noted, two devices with two edits each, at most two lost messages and one delayed duplicate; x7 and x8 allow one lost message; the search of x7 was stopped after 40 minutes.*
 
 | Model | Request | Memo collection | Checked | Result | Distinct states |
 |---|---|---|---|---|---|
@@ -111,7 +111,7 @@ Following Cirstea et al. [2024], the reference server logs every decision in ord
 
 With the fence enabled, {{GC_TRIALS}} further executions ({{GC_EVENTS}} events) were {{TV_GC_OK}} with `NoFalseConflict` and `MemoBounded` checked at every step, and {{TV_GC_CONTRA_SEMCOLETA}} by the specification without collection; no operation was lost and all devices converged. The live memo never exceeded {{GC_GC_MEMO_MAX}} entries with single operations and {{GC_GCLOTE_MEMO_MAX}} with batches, against up to {{GC_GC_OPS_MAX}} operations per execution. No delayed duplicate reached the server in the testbed, so the fence itself was exercised only in the model.
 
-**Limits.** All checks are bounded. Trace validation covers the server, with device and network behavior as observed inputs from the testbed, not from devices. Server crashes are covered by the restart test of the earlier paper, not by the model.
+**Limits.** All checks are bounded, and x7 is incomplete. Trace validation covers the server, with device and network behavior as observed inputs from the testbed, not from devices. Server crashes are covered by the restart test of the earlier paper, not by the model.
 
 ## 5. Testbed experiments
 

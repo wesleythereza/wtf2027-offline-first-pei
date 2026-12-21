@@ -30,7 +30,7 @@ That evaluation left three questions open. Which mechanism prevents which failur
 
 None of the mechanisms is new: outboxes, idempotency keys, optimistic concurrency and multi-value registers are established, and recent local-first work already argues that the unit of conflict should follow semantic dependencies between fields [Schiefer et al. 2022, Semenov and Aksenov 2026]. The contributions are therefore analytical:
 
-- a TLA+ specification of the protocol, checked within bounds of up to three devices or three edits per device, with batched requests, delayed duplicates and liveness, and validated against 2,005 server events of 200 executions of the implementation (Section 4): chaining alone prevents double application, the memo makes a retry receive its original answer, and the memo can be bounded only with a per-device watermark fence;
+- a TLA+ specification of the protocol, checked exhaustively within bounds of up to three devices or three edits per device (with three devices, the extended model only partially), with batched requests, delayed duplicates and liveness, and validated against 2,005 server events of 200 executions of the implementation (Section 4): chaining alone prevents double application, the memo makes a retry receive its original answer, and the memo can be bounded only with a per-device watermark fence;
 - a paired comparison with a per-goal multi-value register, which matches the protocol on preservation and review once message granularity is equalized (Section 5.2);
 - a sensitivity analysis of the share of synchronization rounds that need human review, as a function of co-editing probability and team size (Section 5.3);
 - a corrected reanalysis of the earlier results (Section 5.1) and a run of the core shared with the Android app under the full testbed (Section 6);
@@ -96,11 +96,11 @@ m3 is the result we did not anticipate: with the memo off and `NoFalseConflict` 
 | x4 | whole batch | watermark fence | safety, bounded memo | no violation | 1,813,195 |
 | x5 | whole batch, memo off | — | safety | `NoFalseConflict` violated (7-state trace) | — |
 | x6 | whole batch | watermark fence | liveness | no violation | 2,113,671 |
-| x7 | whole batch, 3 devices | watermark fence | safety | unfinished | 16,452,029 |
-| x8 | whole batch, 3 edits/device | watermark fence | safety | unfinished | 11,383,007 |
+| x7 | whole batch, 3 devices | watermark fence | safety | no violation up to depth 25 (incomplete) | 123,332,154 |
+| x8 | whole batch, 3 edits/device | watermark fence | safety | no violation | 68,290,557 |
 | x9 | as x6, one reviewer read | watermark fence | liveness | `ConflictsClose` violated | — |
 
-Table: Table 2. Extended model. Unless noted, two devices with two edits each, at most two lost messages and one delayed duplicate; x7 and x8 allow one lost message.
+Table: Table 2. Extended model. Unless noted, two devices with two edits each, at most two lost messages and one delayed duplicate; x7 and x8 allow one lost message; the search of x7 was stopped after 40 minutes.
 
 Batching preserves every invariant (x2), and so does a delayed duplicate while the memo is kept (x1, x2). The memo cannot be pruned on acknowledgement alone (x3): an edit is applied and acknowledged, the device reports it, the server deletes the entry, and a delayed copy of the old request is evaluated again as a conflict against the device's own write. This is the bounded-retention problem that Andreakis [2026] identifies for outbox recovery, in client-server form. With the fence (x4) every invariant holds and the memo keeps only operations above each watermark (`MemoBounded`), so its size depends on the operations in flight, not on the history. The reference server implements the fence as an option.
 
@@ -114,7 +114,7 @@ Following Cirstea et al. [2024], the reference server logs every decision in ord
 
 With the fence enabled, 200 further executions (4,006 events) were accepted with `NoFalseConflict` and `MemoBounded` checked at every step, and rejected by the specification without collection; no operation was lost and all devices converged. The live memo never exceeded 2 entries with single operations and 8 with batches, against up to 10 operations per execution. No delayed duplicate reached the server in the testbed, so the fence itself was exercised only in the model.
 
-**Limits.** All checks are bounded. Trace validation covers the server, with device and network behavior as observed inputs from the testbed, not from devices. Server crashes are covered by the restart test of the earlier paper, not by the model.
+**Limits.** All checks are bounded, and x7 is incomplete. Trace validation covers the server, with device and network behavior as observed inputs from the testbed, not from devices. Server crashes are covered by the restart test of the earlier paper, not by the model.
 
 ## 5. Testbed experiments
 
@@ -237,8 +237,6 @@ Hollander, M., Wolfe, D. A. and Chicken, E. (2014). Nonparametric Statistical Me
 
 Howard, H. et al. (2024). Smart casual verification of the Confidential Consortium Framework. In USENIX NSDI 24, pp. 259–276. arXiv:2406.17455
 
-Jeffery, A. and Mortier, R. (2023). AMC: towards trustworthy and explorable CRDT applications with the Automerge model checker. In PaPoC '23. DOI 10.1145/3578358.3591326
-
 Jena, J., Dalal, S. and Tishkin, D. (2026). The Idempotency-Key HTTP Header Field. Internet-Draft draft-ietf-httpapi-idempotency-key-header-09 (work in progress), IETF. https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/
 
 Kleppmann, M. and Beresford, A. R. (2017). A conflict-free replicated JSON datatype. IEEE TPDS, 28(10):2733–2746. DOI 10.1109/TPDS.2017.2697382
@@ -277,4 +275,3 @@ Terry, D. B. et al. (1995). Managing update conflicts in Bayou, a weakly connect
 
 Thereza, W. B., Bastos, P. A. C. and Coelho, U. M. (2026). Registros pedagógicos sob conectividade intermitente: avaliação de um protótipo do núcleo de sincronização de uma arquitetura offline-first para aplicativos educacionais voltados ao TEA. In Anais da ERI-GO 2026.
 
-Zhang, Y. et al. (2022). Model-checking-driven explorative testing of CRDT designs and implementations. Journal of Software: Evolution and Process. DOI 10.1002/smr.2555

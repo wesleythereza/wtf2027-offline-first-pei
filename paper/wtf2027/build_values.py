@@ -106,6 +106,9 @@ for log in sorted(glob.glob(f'{R}/spec/results/x*.log')):
     s_ = re.findall(r'([\d,]+) distinct states found', t)
     V[f'TLCX_{m}_STATES'] = th(int(s_[-1].replace(',', ''))) if s_ else '?'
     V[f'TLCX_{m}_OK'] = 'no violation' if 'No error has been found' in t else ('violation' if 'violated' in t else 'unfinished')
+    if V[f'TLCX_{m}_OK'] == 'unfinished':   # busca interrompida: relatar a profundidade alcançada, sem chamar de exaustiva
+        lv = re.findall(r'Progress\((\d+)\)', t)
+        V[f'TLCX_{m}_OK'] = f"no violation up to depth {int(lv[-1]) - 1} (incomplete)" if lv else 'unfinished'
     mi = re.search(r'Invariant (\w+) is violated', t) or re.search(r'Temporal property (\w+) was violated', t)
     if mi:
         V[f'TLCX_{m}_INV'] = mi.group(1)

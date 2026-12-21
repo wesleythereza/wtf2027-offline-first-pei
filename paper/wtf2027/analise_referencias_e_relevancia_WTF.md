@@ -76,3 +76,14 @@ Leitura: o tema cabe no escopo (tolerância a falhas na replicação de dados so
 4. Declarar a retenção da memória como hipótese do modelo de sistema.
 5. Apresentar a Seção 5.3 como análise de sensibilidade em p e k, ancorada em D'Angelo et al. (2018) como referência de outro domínio.
 6. Campo, conforme `field/ROTEIRO.md`.
+
+## 7. Situação em 21/12/2026, à tarde
+
+Feito, sem depender do campo:
+
+- Itens 1 e 2: Seção 7 reescrita com as referências de prioridade 1 e os trabalhos do WTF; contribuições reapresentadas como análise; os trabalhos de prioridade 2 sobre teste de CRDT (Zhang et al. 2022; Jeffery e Mortier 2023) ficaram de fora para caber nas páginas.
+- Item 3: `spec/SyncPEIx.tla` com requisições em lote, cópias atrasadas, coleta da memória e vivacidade com equidade; validação de traços do servidor contra a especificação (`spec/trace/`), com controles de mutação e de servidor sem memória.
+- Item 4: a retenção da memória virou hipótese explícita do modelo de sistema; a coleta com cerca por marca d'água foi verificada no modelo e implementada como opção do servidor de referência, com traços aceitos e memória viva limitada. A cerca não chegou a ser acionada na bancada, porque nenhuma cópia atrasada chegou ao servidor.
+- Item 5: a Seção 5.3 é apresentada como análise de sensibilidade, com D'Angelo et al. (2018) como única âncora, de outro domínio.
+
+Continua dependendo do campo: item 6 e a estimativa de p.
