@@ -4,9 +4,11 @@ rodapé nem número de página; Times 12 com 6 pt antes do parágrafo; primeira 
 parágrafo da seção; título 16 pt negrito centralizado; autores 12 pt negrito; endereço 12 pt; e-mail Courier New 10;
 abstract recuado 0,8 cm dos dois lados; seção 13 pt negrito; subseção 12 pt negrito; legendas Helvetica 10 negrito,
 tabela com legenda acima e figura com legenda abaixo; referências com 6 pt antes e recuo deslocado de 0,5 cm.
-Uso (na raiz do repositório): python3 paper/wtf2027/sbc/build_docx.py
+Uso (na raiz do repositório): python3 paper/wtf2027/sbc/build_docx.py <versão>   (ex.: v3)
+Cada versão sai com nome próprio (WTF2027_offline-first_PEI_<versão>.docx) e o script se recusa a sobrescrever uma versão
+existente: as versões anteriores ficam intactas. Sem nome de versão = WTF2027_offline-first_PEI.docx (v1, intocada).
 """
-import re, os, subprocess, copy
+import re, os, sys, subprocess, copy
 from docx import Document
 from docx.shared import Pt, Cm
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -14,6 +16,10 @@ from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 
 D = os.path.dirname(os.path.abspath(__file__))
+if len(sys.argv) < 2: sys.exit('informe a versão nova, por exemplo: build_docx.py v3')
+VER = sys.argv[1]
+OUTNAME = f'WTF2027_offline-first_PEI_{VER}.docx'
+if os.path.exists(f'{D}/{OUTNAME}'): sys.exit(f'{OUTNAME} já existe; escolha outro nome de versão (as anteriores ficam intactas)')
 W = os.path.dirname(D)
 src = open(f'{W}/draft_rendered.md').read()
 
@@ -125,5 +131,6 @@ for t in doc.tables:
     for gc, w in zip(grid.findall(qn('w:gridCol')), widths): gc.set(qn('w:w'), str(int(w / 635)))
     for r in t.rows:
         for ci, c in enumerate(r.cells): c.width = widths[ci]
-doc.save(f'{D}/WTF2027_offline-first_PEI.docx')
+doc.save(f'{D}/{OUTNAME}')
+print(OUTNAME)
 print('ok')

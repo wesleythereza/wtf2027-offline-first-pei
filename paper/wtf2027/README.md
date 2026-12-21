@@ -7,7 +7,8 @@
 
 ```bash
 python3 paper/wtf2027/build_values.py && python3 paper/wtf2027/render.py
-python3 paper/wtf2027/sbc/build_docx.py      # .docx no formato do template da SBC (A4, Times 12, margens 3,5/2,5/3 cm)
+python3 paper/wtf2027/sbc/build_docx.py v3   # nova versão com nome próprio (WTF2027_offline-first_PEI_v3.docx); recusa sobrescrever versões existentes
+# v1 = WTF2027_offline-first_PEI.docx (11 p., intacta); v2 = WTF2027_offline-first_PEI_v2.docx (13 p.)
 ```
 
 - `sbc/WTF2027_offline-first_PEI.docx` e `.pdf`: versão no template, 11 páginas sem a Seção 6.1 preenchida (limite: 14).
