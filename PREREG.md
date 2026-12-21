@@ -60,3 +60,7 @@ Cada hipótese diz o resultado esperado e o que a refuta. Um resultado que refut
 ## Desvios
 
 - 21/12/2026, antes de qualquer experimento: a referência à tag `erigo-2026` foi trocada pelo ramo congelado de mesmo nome, porque o envio de tags não está disponível. Nenhuma hipótese ou análise mudou.
+- 21/12/2026, E6 (definida no código antes da execução e registrada aqui depois dela): a probabilidade p da grade foi operacionalizada assim: cada profissional toca cada meta com probabilidade q = √p, de modo que um par toca a mesma meta com probabilidade p. Ao tocar, faz 1 ou 2 edições em campos sorteados da meta.
+- 21/12/2026, durante a análise: para amostras grandes (n·m > 2.500) ou com empates, o IC de Hodges–Lehmann usa a aproximação normal de U, e o p usa a aproximação normal com correção de empates. A distribuição exata só vale sem empates e não cabe em memória para 200 × 200. A conclusão da E0 (2 de 28 após Holm) não mudou.
+- 21/12/2026, durante a análise da E1: a primeira comparação de H5.4 estava confundida pela granularidade das mensagens. A VER-M do S7 envia uma operação por requisição; o MV-M envia o estado da meta inteiro. Foi acrescentada uma rodada da VER-M com o lote inteiro por requisição (`pei_harness_batch.js`), que é a comparação justa. As duas são relatadas.
+- 21/12/2026, durante a análise da E1: H5.5 foi medida em dois regimes, primeira rodada e 30 rodadas, porque o vetor de versão acumula entradas ao longo do uso. Uma única rodada favorece o MV-M.

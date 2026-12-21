@@ -1,0 +1,118 @@
+'use strict';
+// E1 / S7-MV: o mesmo protocolo de ensaio de pei_harness.js (dois dispositivos offline, sincronização concorrente
+// sob perda de respostas, revisor atuando durante a chegada, propagação e convergência), com a política MV-M.
+// As edições da fase offline usam a mesma semente que a configuração VER-M com memória (idem=1, unit=meta) de S7,
+// para que a carga seja pareada. Não há memória de operações: o reenvio é idempotente pela junção.
+// Uso: TRIALS=200 node pei_harness_mv.js <saida.jsonl>
+const { spawn } = require('child_process');
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const R = require('./reconcile');
+const MV = require('./mvreg');
+const { mulberry32, hashSeed } = require('./rng');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const OUT = process.argv[2]; if (!OUT) { console.error('uso: node pei_harness_mv.js <saida.jsonl>'); process.exit(1); }
+const TRIALS = +(process.env.TRIALS || 200);
+const DROPS = (process.env.DROPS || '0,0.3').split(',').map(Number);
+let portBase = 7000 + Math.floor(Math.random() * 500);
+fs.mkdirSync('tmp', { recursive: true });
+const exited = p => (p.exitCode !== null || p.signalCode !== null) ? Promise.resolve() : new Promise(r => p.once('exit', r));
+function start(script, argv) { return new Promise(res => { const p = spawn('node', ['--no-warnings', script, ...argv], { stdio: ['ignore', 'pipe', 'inherit'] }); p.stdout.once('data', () => res(p)); }); }
+function call(port, p, body, timeout = 1000) {
+  return new Promise((resolve, reject) => {
+    const data = body ? Buffer.from(JSON.stringify(body)) : null;
+    const rq = http.request({ host: '127.0.0.1', port, path: p, method: body ? 'POST' : 'GET', agent: false,
+      headers: data ? { 'content-type': 'application/json', 'content-length': data.length } : {} }, rs => {
+      const c = []; rs.on('data', d => c.push(d)); rs.on('end', () => { try { resolve({ status: rs.statusCode, body: JSON.parse(Buffer.concat(c)) }); } catch (e) { reject(e); } });
+      rs.on('error', reject);
+    });
+    rq.setTimeout(timeout, () => rq.destroy(new Error('timeout'))); rq.on('error', reject); rq.end(data || undefined);
+  });
+}
+const admin = (port, cfg) => call(port, '/', cfg).catch(() => null);
+
+class Device {
+  constructor(name, port, rand) { Object.assign(this, { name, port, rand, replica: null, touched: new Set(), finals: {}, sends: 0, messages: 0, bytes: 0 }); }
+  async retry(fn) { let b = 50; for (;;) { try { return await fn(); } catch { await sleep(this.rand() * b); b = Math.min(2 * b, 800); } } }
+  async pull() { const r = await this.retry(() => call(this.port, '/pei/mv/state')); this.replica = r.body.state; this.touched = new Set(); return r.body.state; }
+  edit(field, value) { MV.write(this.replica, this.name, field, value); this.touched.add(R.metaOf(field)); this.finals[field] = value; }
+  async sync() {
+    if (!this.touched.size) return;
+    const state = Object.fromEntries([...this.touched].map(m => [m, this.replica[m]]));
+    this.messages++; this.bytes += JSON.stringify([...this.touched].map(m => this.replica[m].map(s => Object.entries(s.vv)))).length;
+    const r = await this.retry(async () => { this.sends++; const x = await call(this.port, '/pei/mv/sync', { device: this.name, state }); if (x.status !== 200) throw new Error(); return x; });
+    this.touched = new Set();
+    return r.body.state;
+  }
+}
+
+async function runTrial(drop, t) {
+  const seed = hashSeed(`S7|1|meta|${drop}|${t}`); const rand = mulberry32(seed);   // mesma semente de VER-M (idem=1)
+  if (portBase > 11000) portBase = 7000;
+  const sp = portBase++, pp = portBase++, ap = portBase++; const dbf = `tmp/peimv-${seed}-${Date.now()}.db`;
+  const server = await start('pei_server_mv.js', [`--port=${sp}`, `--db=${dbf}`]);
+  const proxy = await start('proxy.js', [`--port=${pp}`, `--target=${sp}`, `--admin=${ap}`, `--seed=${seed}`]);
+  await admin(ap, { reqDrop: 0.05, respDrop: drop, delayMin: 0, delayMax: 30 });
+  const devs = ['prof', 'terap'].map(n => new Device(n, pp, mulberry32(hashSeed(n + seed))));
+  for (const d of devs) await d.pull();
+  for (const d of devs) { const k = 1 + Math.floor(rand() * 4); for (let i = 0; i < k; i++) d.edit(R.FIELDS[Math.floor(rand() * R.FIELDS.length)], `${d.name}-${i}-${Math.floor(rand() * 1e6)}`); }
+  const round1 = Object.fromEntries(devs.map(d => [d.name, { ...d.finals }]));
+  let syncing = true; const rev = { attempts: 0, sends: 0, stillOpen: 0 }; let revReplica = MV.newState();
+  const reviewer = (async () => {
+    for (;;) {
+      let s; try { s = (await call(pp, '/pei/mv/state')).body.state; } catch { await sleep(20); continue; }
+      const open = MV.METAS.filter(m => MV.inConflict(s, m));
+      if (!open.length && !syncing) break;
+      for (const m of open) {
+        await sleep(rand() * 40);
+        const seen = s[m]; const decision = { ...seen[0].value };
+        for (const sib of seen) for (const f of MV.fieldsOf(m)) if (sib.value[f] !== 'v0') decision[f] = sib.value[f];   // última alternativa por campo
+        revReplica = MV.join(revReplica, s); MV.resolve(revReplica, m, seen, decision, 'revisor');
+        const msg = { device: 'revisor', state: { [m]: revReplica[m] } };
+        rev.attempts++;
+        for (let tries = 0; tries < 20; tries++) {
+          try { rev.sends++; const r = await call(pp, '/pei/mv/sync', msg); if (MV.inConflict(r.body.state, m)) rev.stillOpen++; break; } catch { await sleep(20); }
+        }
+      }
+      await sleep(20 + rand() * 40);
+    }
+  })();
+  await Promise.all(devs.map(d => d.sync())); syncing = false; await reviewer;
+  const auditMid = (await call(sp, '/pei/mv/audit')).body;
+  const conflictMetas = [...new Set(auditMid.episodes.map(e => e.meta))];
+  let propTried = 0, propApplied = 0;
+  for (const d of devs) {
+    await d.pull();
+    const meta = conflictMetas.length ? conflictMetas[Math.floor(rand() * conflictMetas.length)] : 'm1';
+    const field = MV.fieldsOf(meta)[0]; const v = `${d.name}-prop`;
+    d.edit(field, v); const st = await d.sync(); propTried++;
+    if (!MV.inConflict(st, meta) && MV.valueOf(st, field) === v) propApplied++;
+  }
+  const serverState = (await call(sp, '/pei/mv/state')).body.state;
+  let converged = 0; for (const d of devs) { await d.pull(); if (JSON.stringify(d.replica) === JSON.stringify(serverState)) converged++; }
+  const a = (await call(sp, '/pei/mv/audit')).body;
+  server.kill(); proxy.kill(); await Promise.all([exited(server), exited(proxy)]);
+  for (const f of fs.readdirSync('tmp')) if (f.startsWith(path.basename(dbf))) fs.rmSync('tmp/' + f, { force: true });
+  // invariantes
+  const recv = a.received.map(x => ({ ...x, s: JSON.parse(x.sibling) }));
+  let lostEdits = 0, finalsTotal = 0;
+  for (const d of devs) for (const [f, v] of Object.entries(d.finals)) { finalsTotal++; if (!recv.some(x => x.device === d.name && x.s.value[f] === v)) lostEdits++; }
+  const dots = {}; let dotClash = 0;
+  for (const x of recv) { const k = x.meta + '|' + MV.vvKey(x.s.vv); const val = JSON.stringify(x.s.value); if (dots[k] && dots[k] !== val) dotClash++; dots[k] = val; }
+  const episodes = a.episodes.map(e => JSON.parse(e.siblings));
+  const falseConflicts = episodes.filter(sibs => new Set(sibs.map(s => s.by).filter(b => b !== 'revisor' && b !== 'inicial')).size <= 1).length;
+  const editRetx = devs.reduce((s, d) => s + d.sends - d.messages, 0);
+  return { policy: 'mv-meta', respDrop: drop, trial: t, seed, finals: finalsTotal, lostEdits, dotClash, episodes: episodes.length, falseConflicts,
+    reviewAttempts: rev.attempts, resolutionsLeftOpen: rev.stillOpen, resSends: rev.sends, resRetransmissions: rev.sends - rev.attempts,
+    editSends: devs.reduce((s, d) => s + d.sends, 0), editRetransmissions: editRetx, metaBytes: devs.reduce((s, d) => s + d.bytes, 0),
+    propTried, propApplied, devicesConverged: converged, devices: devs.length,
+    openAtEnd: MV.METAS.filter(m => MV.inConflict(serverState, m)).length, round1 };
+}
+(async () => {
+  if (fs.existsSync(OUT) && fs.statSync(OUT).size > 0) { console.error(`${OUT} já existe`); process.exit(1); }
+  for (const drop of DROPS) {
+    for (let t = 0; t < TRIALS; t++) fs.appendFileSync(OUT, JSON.stringify(await runTrial(drop, t)) + '\n');
+    console.error('done respDrop', drop);
+  }
+})();

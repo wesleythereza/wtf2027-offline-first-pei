@@ -42,7 +42,7 @@ def mann_whitney(a, b):
     if np.all(np.concatenate([a, b]) == a[0]):
         return 1.0
     ties = len(np.unique(np.concatenate([a, b]))) < len(a) + len(b)
-    if ties:
+    if ties or len(a) * len(b) > 2500:
         return float(stats.mannwhitneyu(b, a, alternative='two-sided', method='asymptotic').pvalue)
     u = float(sum((bj > ai) for ai in a for bj in b))
     cdf = _u_cdf(len(a), len(b))
@@ -57,6 +57,12 @@ def hodges_lehmann(a, b, alpha=0.05):
     d = np.sort((b[None, :] - a[:, None]).ravel())
     est = float(np.median(d))
     n, m = len(a), len(b)
+    if n * m > 2500 or len(np.unique(np.concatenate([a, b]))) < n + m:
+        # amostras grandes ou com empates: k pela aproximação normal de U (Hollander e Wolfe)
+        z = stats.norm.ppf(1 - alpha / 2)
+        k = int(math.floor(n * m / 2 - z * math.sqrt(n * m * (n + m + 1) / 12)))
+        k = max(k, 0)
+        return est, (float(d[k]), float(d[len(d) - 1 - k])), 1 - alpha
     cdf = _u_cdf(n, m)
     # maior c tal que P(U <= c) <= alpha/2; IC = [d_(c+1), d_(N-c)] (índices a partir de 1)
     # k = maior valor com P(U <= k) <= alpha/2; aceita-se a diferença D quando k < U(D) < N - k,

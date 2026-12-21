@@ -1,0 +1,73 @@
+{
+ "s6_mv_equals_verm_review": true,
+ "mv_drop0.0": {
+  "finals": 1081,
+  "lost": 0,
+  "lost_ci": [
+   0.0,
+   0.0034066535738146993
+  ],
+  "falseConflictTrials": 0,
+  "dotClash": 0,
+  "openAtEnd": 0
+ },
+ "mv_drop0.3": {
+  "finals": 1072,
+  "lost": 0,
+  "lost_ci": [
+   0.0,
+   0.0034352050295239204
+  ],
+  "falseConflictTrials": 0,
+  "dotClash": 0,
+  "openAtEnd": 0
+ },
+ "h54_drop0.0_single": {
+  "hl": 0.0,
+  "ci": [
+   -1.0,
+   0.0
+  ],
+  "p": 2.5763993237867693e-06,
+  "meanVER": 1.64,
+  "meanMV": 1.145,
+  "staleVER": 76,
+  "resVER": 328
+ },
+ "h54_drop0.0_batch": {
+  "hl": 0.0,
+  "ci": [
+   0.0,
+   0.0
+  ],
+  "p": 1.0,
+  "meanVER": 1.145,
+  "meanMV": 1.145,
+  "staleVER": 0,
+  "resVER": 229
+ },
+ "h54_drop0.3_single": {
+  "hl": -1.0,
+  "ci": [
+   -1.0,
+   0.0
+  ],
+  "p": 1.1873270173798895e-08,
+  "meanVER": 1.755,
+  "meanMV": 1.175,
+  "staleVER": 60,
+  "resVER": 351
+ },
+ "h54_drop0.3_batch": {
+  "hl": 0.0,
+  "ci": [
+   0.0,
+   0.0
+  ],
+  "p": 1.0,
+  "meanVER": 1.175,
+  "meanMV": 1.175,
+  "staleVER": 0,
+  "resVER": 235
+ }
+}
