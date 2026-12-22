@@ -33,3 +33,18 @@ RELAY_ON="usbrelay R1_1=1" RELAY_OFF="usbrelay R1_1=0" node power/monitor.js --p
 ```
 
 Critério (H6.4): em todos os ciclos, `integrity_check = ok`, sequência contígua e nenhum registro confirmado antes do corte ausente depois do religamento. O teste local com `kill -9` valida a lógica do monitor, mas **não** testa o que interessa (cache de escrita do cartão SD); por isso a bancada física é necessária. Cartões SD baratos podem mentir sobre `fsync`; se houver falha, registre a marca e o modelo do cartão e repita com outro, porque isso mede o hardware e não o protocolo.
+
+## Correção de 22/12/2026 (parecer da v7, A1) e simulador
+
+O roteiro enviava `{ down: false }` ao proxy no início de todo ensaio (o laço de ciclos do S3 rodava em todos os cenários).
+No S2, que começa offline, a rede voltava antes do comando: os 30 ensaios do S2 da rodada r2 rodaram com a rede ligada
+(drenagem de 0,5 a 1,5 s, espera após religar = 0). No S5D a mesma chamada podia chegar depois do `{ down: true }` e
+anular a queda: nos 30 ensaios sem disparo da r3, nenhuma requisição foi recusada e todos os registros chegaram em lotes
+de 20, o tamanho do comando de gravação (os demais ensaios entregam em lotes de 40 a 50, os da retomada).
+Correção: o laço só existe com ciclos; cada ensaio com queda grava `outage` (proxy em queda, requisições recusadas e
+registros já entregues no instante de religar, tempo até a primeira entrega) e `outageValid`, que só é verdadeiro se o
+proxy recusou requisições e nada foi entregue antes de religar.
+
+`sim/adb` e `sim/app_sim.js` simulam o app (mesmo núcleo, `node:sqlite`) para testar o roteiro sem emulador:
+`PATH=$PWD/field/sim:$PATH node field/android_harness.js --host=127.0.0.1 --scenarios=S2,S5D --reps=S2:1,S5D:2 --record-wait=6000 --out=/tmp/t.jsonl`.
+Com o roteiro antigo, o simulador reproduz o defeito (S2 com 0 recusas); com o novo, todos os ensaios têm `outageValid: true`.
