@@ -160,5 +160,28 @@ if os.path.exists(f'{R}/results_ext/e2b/e2b_summary.json'):
     if sig:
         V['E2B_LAT_HL_MIN'] = f"{min(c['hl'] for c in sig):.3f}"; V['E2B_LAT_HL_MAX'] = f"{max(c['hl'] for c in sig):.3f}"
 
+
+# ---- E2 no emulador (Android 14, API 34): app real, fora de H6.1/H6.2 (ver PREREG) ----
+EMU = [f'{R}/field/runs/emulador-pixel8-api34-r2/raw.jsonl', f'{R}/field/runs/emulador-pixel8-api34-r3/raw.jsonl']
+if all(os.path.exists(f) for f in EMU):
+    rows = [json.loads(l) for f in EMU for l in open(f) if l.strip()]
+    r3 = [r for r in rows if 'redelivered' in r]
+    eff = lambda r: [(a, r['started']) for a, al in zip(r.get('killAt', []), r.get('killAlive', [])) if a is not None and al]
+    kd = [x for r in rows if r['scenario'] == 'S5D' for x in eff(r)]
+    kw = [r for r in rows if r['scenario'] == 'S5K']
+    rec = sum(r['started'] for r in rows)
+    V['EMU_TRIALS'] = len(rows); V['EMU_RECORDS'] = th(rec)
+    V['EMU_LOST'] = sum(r['lost'] for r in rows); V['EMU_DUP'] = sum(r['duplicates'] for r in rows); V['EMU_PEND'] = sum(r['pendingAtEnd'] for r in rows)
+    V['EMU_UB_REC'] = f"{100 * (1 - 0.05 ** (1 / rec)):.4f}"
+    V['EMU_KILLS_DRAIN'] = len(kd); V['EMU_UB_KILL'] = f"{100 * (1 - 0.05 ** (1 / len(kd))):.2f}"
+    fr = sorted(a / n for a, n in kd); V['EMU_KILL_FRAC_MED'] = f"{100 * fr[len(fr) // 2]:.0f}"; V['EMU_KILL_FRAC_MAX'] = f"{100 * fr[-1]:.0f}"
+    V['EMU_S5D_TRIALS'] = sum(1 for r in rows if r['scenario'] == 'S5D')
+    V['EMU_S5D_NOKILL'] = sum(1 for r in rows if r['scenario'] == 'S5D' and not eff(r))
+    V['EMU_S5D_MISSING'] = 200 - V['EMU_S5D_TRIALS']
+    V['EMU_KILLS_WRITE'] = len(kw)
+    V['EMU_REDELIV'] = th(sum(r['redelivered'] for r in r3)); V['EMU_REDELIV_TRIALS'] = f"{sum(1 for r in r3 if r['redelivered'] > 0)}/{len(r3)}"
+    V['EMU_RESP_DROPS'] = th(sum((r['injected'] or {}).get('respDrop', 0) for r in r3))
+    V['EMU_S4_TRIALS'] = sum(1 for r in rows if r['scenario'] == 'S4')
+
 json.dump(V, open(f'{R}/paper/wtf2027/values.json', 'w'), indent=1, sort_keys=True)
 print(f'{len(V)} valores gravados em paper/wtf2027/values.json')

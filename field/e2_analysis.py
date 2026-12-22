@@ -20,7 +20,9 @@ for (sc, n), v in sorted(g.items()):
     rec = sum(r['started'] for r in v); lost = sum(r['lost'] for r in v); dup = sum(r['duplicates'] for r in v)
     pend = sum(r['pendingAtEnd'] for r in v)
     red = [r.get('redelivered') for r in v]; red = sum(red) if all(x is not None for x in red) else None
-    if 'effectiveKills' in v[0]: ek = sum(r['effectiveKills'] for r in v)
+    if 'killAt' in v[0] and 'killAlive' in v[0]:
+        # efetivo = o roteiro de fato encerrou o processo (killAt não nulo) e ele estava vivo
+        ek = sum(1 for r in v for a, al in zip(r['killAt'], r['killAlive']) if a is not None and al)
     elif sc == 'S5K': ek = len(v)            # rodada r2: só o primeiro encerramento encontra o processo vivo (ver PREREG)
     else: ek = sum(r['kills'] for r in v)
     p95 = [r['latP95'] for r in v if r.get('latP95') is not None]; dr = [r['drainMs'] / 1000 for r in v if r.get('drainMs') is not None]
@@ -32,6 +34,13 @@ print(f"Total: {T['trials']} ensaios, {T['rec']} registros, {T['lost']} perdidos
 u = cp_upper(T['lost'], T['rec']); print(f"Limite superior (95%) da probabilidade de perda por registro: {u:.2e}")
 u = cp_upper(T['dup'], T['rec']); print(f"Limite superior (95%) da probabilidade de duplicata por registro: {u:.2e}")
 if T['ek']:
-    fail = sum(1 for r in rows if (r.get('effectiveKills') or (r['scenario'] == 'S5K')) and (r['lost'] or r['duplicates'] or r['pendingAtEnd']))
+    killed = lambda r: (r['scenario'] == 'S5K') or any(a is not None and al for a, al in zip(r.get('killAt', []), r.get('killAlive', [])))
+    fail = sum(1 for r in rows if killed(r) and (r['lost'] or r['duplicates'] or r['pendingAtEnd']))
     u = cp_upper(fail, T['ek']); print(f"Limite superior (95%) da probabilidade de falha por encerramento efetivo: {u:.2%}")
+ka = [(a, r['started']) for r in rows for a, al in zip(r.get('killAt', []), r.get('killAlive', [])) if a is not None and al]
+if ka:
+    fr = sorted(a / n for a, n in ka)
+    print(f"Fração já entregue no instante do encerramento: mín {fr[0]:.2f}, mediana {fr[len(fr)//2]:.2f}, máx {fr[-1]:.2f} (n={len(fr)})")
+nk = [r for r in rows if 'killAt' in r and r['killAt'] and all(a is None for a in r['killAt'])]
+if nk: print(f"Ensaios em que a drenagem não começou em 20 s após religar a rede (sem encerramento; contam só como integridade): {len(nk)}")
 print("Aparelhos:", sorted({(r['model'], r['os']) for r in rows}))
