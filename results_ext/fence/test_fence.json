@@ -1,0 +1,77 @@
+[
+ {
+  "scenario": "operação única",
+  "config": "A sem coleta",
+  "late": [
+   "applied(replay)"
+  ],
+  "version": 2,
+  "conflict": null,
+  "memoLive": 2,
+  "memoTotal": 2,
+  "ok": true
+ },
+ {
+  "scenario": "operação única",
+  "config": "B coleta + cerca",
+  "late": [
+   "fenced"
+  ],
+  "version": 2,
+  "conflict": null,
+  "memoLive": 1,
+  "memoTotal": 2,
+  "ok": true
+ },
+ {
+  "scenario": "operação única",
+  "config": "C mutante (coleta sem cerca)",
+  "late": [
+   "conflict"
+  ],
+  "version": 2,
+  "conflict": 1,
+  "memoLive": 2,
+  "memoTotal": 3,
+  "ok": true
+ },
+ {
+  "scenario": "lote",
+  "config": "A sem coleta",
+  "late": [
+   "applied(replay)",
+   "applied(replay)"
+  ],
+  "version": 3,
+  "conflict": null,
+  "memoLive": 3,
+  "memoTotal": 3,
+  "ok": true
+ },
+ {
+  "scenario": "lote",
+  "config": "B coleta + cerca",
+  "late": [
+   "fenced",
+   "fenced"
+  ],
+  "version": 3,
+  "conflict": null,
+  "memoLive": 1,
+  "memoTotal": 3,
+  "ok": true
+ },
+ {
+  "scenario": "lote",
+  "config": "C mutante (coleta sem cerca)",
+  "late": [
+   "conflict",
+   "conflict"
+  ],
+  "version": 3,
+  "conflict": 1,
+  "memoLive": 3,
+  "memoTotal": 5,
+  "ok": true
+ }
+]

@@ -9,7 +9,10 @@ const GRAN = args.unit || 'field';
 // --gc=watermark: cada requisição informa quantas respostas o dispositivo recebeu (wm); o servidor tira da memória as operações
 // abaixo da marca e descarta, sem avaliar, operações que cheguem abaixo dela (verificado em spec/SyncPEIx.tla, modelo x4).
 // As entradas coletadas ficam marcadas (collected=1) para a auditoria do harness; a consulta da memória as ignora.
-const GC = args.gc === 'watermark';
+// --gc=ack: MUTANTE de controle (só para bench/test_fence.js): coleta a memória pela marca, mas sem a cerca;
+// corresponde ao modelo x3 do SyncPEIx, em que uma cópia atrasada reabre um conflito falso.
+const GC = args.gc === 'watermark' || args.gc === 'ack';
+const FENCE = args.gc === 'watermark';
 const seqOf = opId => +String(opId).slice(String(opId).lastIndexOf('-') + 1);
 const db = new DatabaseSync(args.db);
 // --trace=arquivo: registra cada decisão na ordem de processamento, para validação contra spec/SyncPEI (não muda o comportamento)
@@ -52,7 +55,7 @@ http.createServer(async (req, res) => {
       if (Number.isInteger(b.wm) && b.wm > wm) { wm = b.wm; setWm.run(b.device, wm); collect.run(b.device, wm); tr({ k: 'learn', dev: b.device, wm }); }
     }
     for (const op of b.ops) {
-      if (GC && seqOf(op.opId) < wm) { tr({ k: 'op', unit: R.unitOf(op.field, GRAN), opId: op.opId, dev: b.device, seq: seqOf(op.opId), prev: op.prevOpId || '', base: op.baseVersion ?? -1, result: 'fenced', cid: 0, replay: false }); out.push({ opId: op.opId, result: 'fenced' }); continue; }
+      if (FENCE && seqOf(op.opId) < wm) { tr({ k: 'op', unit: R.unitOf(op.field, GRAN), opId: op.opId, dev: b.device, seq: seqOf(op.opId), prev: op.prevOpId || '', base: op.baseVersion ?? -1, result: 'fenced', cid: 0, replay: false }); out.push({ opId: op.opId, result: 'fenced' }); continue; }
       const unit = R.unitOf(op.field, GRAN);
       const prev = IDEM ? memo.get(op.opId) : null;
       if (prev) { insReplay.run('op', op.opId, Date.now()); tr({ k: 'op', unit, opId: op.opId, dev: b.device, seq: seqOf(op.opId), prev: op.prevOpId || '', base: op.baseVersion ?? -1, result: prev.result, cid: prev.conflictId || 0, replay: true }); out.push({ opId: op.opId, result: prev.result, conflictId: prev.conflictId, replay: true }); continue; }

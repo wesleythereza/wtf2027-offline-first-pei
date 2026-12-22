@@ -66,7 +66,11 @@ export class PeiClient {
       const rows = this.db.all<PeiOp & { ord: number }>('SELECT opId, field, value, baseVersion, prevOpId, ord FROM pei_pending ORDER BY ord LIMIT ?', [this.o.batchAll ? 1_000_000 : 1]);
       if (!rows.length) return;
       const ops: PeiOp[] = rows.map(({ opId, field, value, baseVersion, prevOpId }) => ({ opId, field, value, baseVersion, prevOpId }));
-      const r = await this.retry(() => this.net.post<{ results: PeiResult[] }>('/pei/ops', { device: this.o.device, ops }, this.o.timeoutMs ?? 1000));
+      // marca d'água: toda operação com número de ordem menor que a primeira pendente já recebeu resposta
+      // (a fila só perde uma operação quando a resposta chega). Deriva da tabela persistente, logo sobrevive a reinícios.
+      // O servidor só a usa com --gc=watermark; sem coleta, é ignorada.
+      const wm = rows[0].ord;
+      const r = await this.retry(() => this.net.post<{ results: PeiResult[] }>('/pei/ops', { device: this.o.device, ops, wm }, this.o.timeoutMs ?? 1000));
       this.db.tx(() => {
         for (const x of r.results) {
           this.db.run('INSERT OR REPLACE INTO pei_results(opId, result, conflictId, replay) VALUES(?,?,?,?)', [x.opId, x.result, x.conflictId ?? null, x.replay ? 1 : 0]);

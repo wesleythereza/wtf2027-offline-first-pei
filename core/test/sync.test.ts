@@ -62,12 +62,12 @@ test('outbox: eventos gravados antes de um reinício são enviados pela nova ins
 });
 
 const FIELDS = ['m1_objetivo', 'm1_estrategia', 'm1_criterio', 'm2_objetivo', 'm2_estrategia', 'm2_criterio'];
-async function peiTrial(idem: 0 | 1, seed: number, batchAll: boolean) {
+async function peiTrial(idem: 0 | 1, seed: number, batchAll: boolean, gc = false) {
   let audit: { ops: any[]; history: any[]; conflicts: any[] } = { ops: [], history: [], conflicts: [] };
   const generated: string[] = [];
-  await withServers('pei_server.js', [`--db=${TMP}/pei-${idem}-${seed}-${batchAll}.db`, `--idem=${idem}`, '--unit=meta'], { respDrop: 0.3, reqDrop: 0.05, delayMax: 30 }, seed, async (pp, sp) => {
+  await withServers('pei_server.js', [`--db=${TMP}/pei-${idem}-${seed}-${batchAll}.db`, `--idem=${idem}`, '--unit=meta', ...(gc ? ['--gc=watermark'] : [])], { respDrop: 0.3, reqDrop: 0.05, delayMax: 30 }, seed, async (pp, sp) => {
     const rand = mulberry32(seed);
-    const clients = ['prof', 'terap'].map((d, i) => new PeiClient(nodeSqlite(`${TMP}/pc-${d}-${idem}-${seed}-${batchAll}.db`), nodeHttp('127.0.0.1', pp),
+    const clients = ['prof', 'terap'].map((d, i) => new PeiClient(nodeSqlite(`${TMP}/pc-${d}-${idem}-${seed}-${batchAll}-${gc}.db`), nodeHttp('127.0.0.1', pp),
       { device: d, granularity: 'meta', batchAll, timeoutMs: 300, sleep, rand: mulberry32(seed * 7 + i) }));
     for (const c of clients) await c.pull();
     for (const c of clients) { const k = 1 + Math.floor(rand() * 4); for (let i = 0; i < k; i++) generated.push(c.edit(FIELDS[Math.floor(rand() * 6)], `v${seed}-${i}-${Math.floor(rand() * 1e6)}`).opId); }
@@ -80,7 +80,8 @@ async function peiTrial(idem: 0 | 1, seed: number, batchAll: boolean) {
   const first: Record<string, string> = {}; for (const o of audit.ops) if (!(o.opId in first)) first[o.opId] = o.result;
   const missing = generated.filter(id => !(first[id] === 'applied' ? hist.has(id) : alts.has(id)));
   const counts: Record<string, number> = {}; for (const h of audit.history) counts[h.opId] = (counts[h.opId] || 0) + 1;
-  return { missing, doubleApplied: Object.values(counts).filter(n => n > 1).length, falseConflicts: audit.conflicts.filter((c: any) => c.sameDevice === 1).length };
+  const collected = audit.ops.filter((o: any) => o.collected === 1).length;
+  return { collected, missing, doubleApplied: Object.values(counts).filter(n => n > 1).length, falseConflicts: audit.conflicts.filter((c: any) => c.sameDevice === 1).length };
 }
 
 test('PEI com memória de opId: 20 ensaios sob perda de respostas, sem perda, sem aplicação dupla, sem conflito falso', async () => {
@@ -94,6 +95,16 @@ test('PEI sem memória de opId: o teste detecta conflitos falsos (controle de se
   let falseTotal = 0;
   for (let s = 1; s <= 20; s++) { const r = await peiTrial(0, s, false); assert.equal(r.doubleApplied, 0); falseTotal += r.falseConflicts; }
   assert.ok(falseTotal > 0, 'nenhum conflito falso em 20 ensaios sem memória: o teste não seria capaz de detectá-los');
+});
+
+test('PEI com coleta por marca d\'água (cliente envia wm): 20 ensaios sem perda, sem aplicação dupla, sem conflito falso, com memória coletada', async () => {
+  let collected = 0;
+  for (let s = 1; s <= 20; s++) {
+    const r = await peiTrial(1, s, s % 2 === 0, true);
+    assert.deepEqual(r.missing, [], `ensaio ${s}`); assert.equal(r.doubleApplied, 0); assert.equal(r.falseConflicts, 0, `ensaio ${s}`);
+    collected += r.collected;
+  }
+  assert.ok(collected > 0, 'nenhuma entrada coletada: o cliente não está enviando a marca');
 });
 
 test('unitOf agrupa os campos por meta', () => { assert.equal(unitOf('m2_criterio', 'meta'), 'm2'); assert.equal(unitOf('m2_criterio', 'field'), 'm2_criterio'); });
