@@ -31,7 +31,7 @@ None of the mechanisms is new: outboxes, idempotency records, optimistic concurr
 - a TLA+ specification of the protocol, checked within finite bounds, with ablations that separate necessary from redundant mechanisms, batched requests, delayed duplicates, liveness, and validation against {{TRACE_EVENTS_OK}} server events of the implementation (Section 4);
 - a paired comparison with a per-goal multi-value register, including the ordinary edit over an open conflict that separates them (Section 5.2);
 - an exact model of the share of synchronization rounds that need human review, by co-editing probability, team size and number of goals (Section 5.3);
-- a corrected reanalysis of the earlier results, runs of the shared core under the full testbed for records and for the PEI, and a run of the app's record path on an Android emulator under process kills and network faults (Sections 5.1 and 6).
+- a corrected reanalysis of the earlier results, runs of the shared core under the full testbed for records and for the PEI, and runs of the app's record path on an Android emulator under process kills and network faults (Sections 5.1 and 6).
 
 Sections 5 and 6 test preregistered hypotheses; the model results are verification results. Field experiments on physical devices, school networks and power cuts were preregistered but not run (Section 9).
 
