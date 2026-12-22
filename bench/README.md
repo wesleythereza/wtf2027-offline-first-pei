@@ -42,6 +42,7 @@ node restart_test.js                                           # só a verifica�
   - Recusa um banco criado com outra unidade de reconciliação.
   - Registra cada reenvio atendido pela memória (tabela `replays`).
 - **`pei_harness.js`:** S7. O revisor é um agente automatizado que escolhe, por campo, a última alternativa recebida e reenvia a mesma resolução até obter resposta.
+  - Desde 22/12/2026 (artigo v7): `BATCH=all` (substitui `pei_harness_batch.js`), `CLIENT=core` (dispositivos com o `PeiClient` do núcleo), `THIRD=untouched|one|both` (terceiro passo: edição ordinária sobre meta com conflito aberto, com o revisor parado), critério de estado final (`finalLost`) e `PORT_BASE`. A semente passou a ser a de `idem=1` em todas as linhas, para que com e sem memória recebam a mesma carga; `LEGACY_SEEDS=1` reproduz a semente da ERI-GO. `pei_harness_mv.js` ganhou o mesmo critério e o terceiro passo. Rodada e análise: `runs/s7v7/run.sh` e `e1_s7v7.py`.
   - **Reenvios:** `editSends` e `editRetransmissions` contam cada tentativa no cliente. `serverOpReplays` e `serverResReplays` contam os reenvios atendidos pelo servidor, inclusive os de resposta perdida. `opsRecoveredFromMemo` conta as edições cuja resposta final veio da memória.
   - **Violações:** `opViolations` é contado por edição; `unitViolations` (lacunas de versão) é contado por unidade.
 - **`restart_test.js`:** encerra os servidores com SIGKILL, reinicia sobre o mesmo banco e confere estado, versões, conflitos, resoluções e reenvios.

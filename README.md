@@ -14,7 +14,7 @@ Equipe: Wesley Barbosa Thereza, Pedro Antônio Carvalho Bastos, Ubirajara Martin
 | `paper/erigo2026/` | Versão final do artigo da ERI-GO (.docx), base do texto novo | Referência |
 | `core/` | Núcleo de sincronização em TypeScript, compartilhado pela bancada e pelo app (`npm test`: 7 testes) | Concluído |
 | `app/` | Cliente de avaliação em React Native (Expo, `expo-sqlite`); só o caminho de registros (outbox) | Concluído; rodado no emulador |
-| `spec/` | Especificação TLA+ do protocolo (m1–m8, x1–x9; x7 parcial) e validação de traços | Concluído |
+| `spec/` | Especificação TLA+ do protocolo (m1–m10, x1–x9; x7 parcial) e validação de traços | Concluído |
 | `field/` | Roteiro do app (`android_harness.js`), análise (`e2_analysis.py`), rodadas do emulador (`runs/`), sonda de rede e bancada de energia | Emulador concluído; campo (aparelhos, escolas, energia) não executado: trabalho futuro |
 
 ## Plano
@@ -43,8 +43,13 @@ Requer Node.js 22.5+ (`node:sqlite`) e Python 3 com NumPy, SciPy e Matplotlib.
 ## Reprodução (resumo)
 
 - Node.js ≥ 22.5 (usa `node:sqlite`), Python 3.10 com SciPy, Java 17+ e `tla2tools.jar` (TLC 2026.12.16, SHA-256 em `spec/results/tla2tools.sha256`).
-- Modelos: `cd spec && TLA2TOOLS=/caminho/tla2tools.jar ./run_tlc.sh` (m1–m8) e `./run_tlcx.sh` (x1–x9; x7 foi interrompido após 40 min).
-- Núcleo: `cd core && npm install && npm test`. Cerca: `node bench/test_fence.js`. Semântica do MV: `node bench/test_mv_semantics.js`.
-- Análises: `python3 bench/e1_paired.py` (em `bench/`), `python3 bench/e6_goals.py` (em `bench/`), `python3 field/e2_analysis.py field/runs/emulador-pixel8-api34-r2/raw.jsonl field/runs/emulador-pixel8-api34-r3/raw.jsonl`.
+- Modelos: `cd spec && TLA2TOOLS=/caminho/tla2tools.jar ./run_tlc.sh` (m1–m10) e `./run_tlcx.sh` (x1–x9; x7 foi interrompido após 40 min).
+- Núcleo: `cd core && npm install && npm test` (registro da execução de 22/12/2026 em `results_ext/core/npm_test.log`). Cerca: `node bench/test_fence.js`. Semântica do MV: `node bench/test_mv_semantics.js`.
+- S7 da v7 (mesma carga em todas as linhas, critério de estado final, cliente do núcleo, terceiro passo): `bench/runs/s7v7/run.sh` (≈ 40 min; dados brutos versionados em `results_ext/e1/s7v7/`) e `cd bench && python3 e1_s7v7.py`.
+- Análises: `python3 bench/e1_paired.py` (em `bench/`; análise da v6, substituída no artigo pela de `e1_s7v7.py`), `python3 bench/e6_goals.py` (em `bench/`), `python3 field/e2_analysis.py field/runs/emulador-pixel8-api34-r2/raw.jsonl field/runs/emulador-pixel8-api34-r3/raw.jsonl`.
 - Números do artigo: `python3 paper/wtf2027/build_values.py && python3 paper/wtf2027/render.py && python3 paper/wtf2027/sbc/build_docx.py vN`.
 - App: `cd app && npm install && npx eas-cli@latest build -p android --profile preview`; roteiro em `field/README.md` e `app/README.md`.
+
+## Licença
+
+Código sob MIT e dados e textos sob CC BY 4.0 (ver `LICENSE`); `app/` mantém a licença do modelo do Expo.

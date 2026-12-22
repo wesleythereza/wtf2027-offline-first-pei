@@ -42,10 +42,11 @@ VARIABLES
   gen, chain, base, pending, acked,\* dispositivos
   losses,                          \* respostas perdidas até aqui
   resN, resPending,                \* revisor
-  selfConf                         \* conflito aberto contra a própria escrita anterior do dispositivo
+  selfConf,                        \* conflito aberto contra a própria escrita anterior do dispositivo
+  silentOW                         \* edição aplicada sobre escrita de outro autor que ela não viu
 
 serverVars == <<version, lastOp, lastDev, cOpen, cId, cRev, cAlts, memo,
-                applied, applyCount, preserved, selfConf>>
+                applied, applyCount, preserved, selfConf, silentOW>>
 resVars    == <<resMemo, resApplyCount, badRes, resN, resPending>>
 devVars    == <<gen, chain, base>>
 vars       == <<serverVars, resVars, devVars, pending, acked, losses>>
@@ -68,6 +69,7 @@ Init ==
   /\ losses = 0
   /\ resN = 0 /\ resPending = NoRes
   /\ selfConf = FALSE
+  /\ silentOW = FALSE
 
 (* Um dispositivo offline cria uma edição sobre sua réplica. *)
 Edit(d) ==
@@ -86,6 +88,12 @@ Accept(op) ==
     [] Check = "chain" -> IF op.prev # None THEN op.prev = lastOp ELSE TRUE
     [] Check = "base"  -> op.base = version
 
+(* A edição foi escrita sobre o estado atual: continua a cadeia do próprio  *)
+(* dispositivo (nada foi aplicado depois da edição anterior dele) ou parte  *)
+(* da versão atual. Aplicar uma edição que não é Fresh sobre a escrita de   *)
+(* outro autor (dispositivo ou revisor) é uma sobrescrita silenciosa.       *)
+Fresh(op) == (op.prev # None /\ op.prev = lastOp) \/ op.base = version
+
 (* O servidor avalia a operação no início da fila de d. Se lost, a     *)
 (* resposta se perde e a operação continua na fila (será reenviada).   *)
 Process(d, lost) ==
@@ -99,20 +107,21 @@ Process(d, lost) ==
                /\ cRev' = cRev + 1
                /\ preserved' = preserved \cup {op.id}
                /\ memo' = First(memo, op.id, "conflict")
-               /\ UNCHANGED <<version, lastOp, lastDev, cOpen, cId, applied, applyCount, selfConf>>
+               /\ UNCHANGED <<version, lastOp, lastDev, cOpen, cId, applied, applyCount, selfConf, silentOW>>
           ELSE IF Accept(op)
           THEN /\ version' = version + 1                \* aplicada
                /\ lastOp' = op.id /\ lastDev' = d
                /\ applied' = applied \cup {op.id}
                /\ applyCount' = [applyCount EXCEPT ![op.id] = @ + 1]
                /\ memo' = First(memo, op.id, "applied")
+               /\ silentOW' = (silentOW \/ (~Fresh(op) /\ lastDev \notin {"none", d}))
                /\ UNCHANGED <<cOpen, cId, cRev, cAlts, preserved, selfConf>>
           ELSE /\ cOpen' = TRUE /\ cId' = cId + 1         \* abre conflito
                /\ selfConf' = (selfConf \/ (op.prev # None /\ op.prev = lastOp))
                /\ cRev' = 1 /\ cAlts' = {op.id}
                /\ preserved' = preserved \cup {op.id}
                /\ memo' = First(memo, op.id, "conflict")
-               /\ UNCHANGED <<version, lastOp, lastDev, applied, applyCount>>
+               /\ UNCHANGED <<version, lastOp, lastDev, applied, applyCount, silentOW>>
        /\ IF lost
           THEN /\ losses' = losses + 1
                /\ UNCHANGED <<pending, acked>>
@@ -148,7 +157,7 @@ SendResolution(lost) ==
             /\ badRes' = (badRes \/ (r.alts # cAlts))
             /\ resApplyCount' = [resApplyCount EXCEPT ![r.rid] = @ + 1]
             /\ resMemo' = First(resMemo, r.rid, "resolved")
-            /\ UNCHANGED <<cId, cRev, memo, applied, applyCount, preserved, selfConf>>
+            /\ UNCHANGED <<cId, cRev, memo, applied, applyCount, preserved, selfConf, silentOW>>
        ELSE /\ resMemo' = First(resMemo, r.rid, "stale")
             /\ UNCHANGED <<serverVars, resApplyCount, badRes>>
   /\ IF lost
@@ -189,6 +198,10 @@ StaleResolutionRejected == ~badRes
 (* escrita anterior do dispositivo (papel do encadeamento: várias edições offline *)
 (* em sequência sem conflitar consigo mesmo).                                     *)
 NoSelfConflict == ~selfConf
+
+(* Nenhuma edição é aplicada, sem conflito, sobre uma escrita de outro autor *)
+(* (dispositivo ou revisor) que ela não viu: a edição concorrente é detectada. *)
+NoSilentOverwrite == ~silentOW
 
 (* Nenhuma resolução é aplicada duas vezes. *)
 NoDoubleResolution == \A r \in ResIds : resApplyCount[r] <= 1

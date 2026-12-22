@@ -92,7 +92,7 @@ V['E6_MV_EQ_VERM'] = 'identical' if mv_eq else 'different'
 
 # ---- E5: TLC ----
 for log in sorted(glob.glob(f'{R}/spec/results/m*.log')):
-    m = os.path.basename(log)[:2].upper(); t = open(log).read()
+    m = re.match(r'(m\d+)_', os.path.basename(log)).group(1).upper(); t = open(log).read()
     s = re.findall(r'(\d+) distinct states found', t)
     V[f'TLC_{m}_STATES'] = th(int(s[-1])) if s else '?'
     V[f'TLC_{m}_OK'] = 'no violation' if 'No error has been found' in t else 'violation'
@@ -109,7 +109,7 @@ for log in sorted(glob.glob(f'{R}/spec/results/x*.log')):
     V[f'TLCX_{m}_OK'] = 'no violation' if 'No error has been found' in t else ('violation' if 'violated' in t else 'unfinished')
     if V[f'TLCX_{m}_OK'] == 'unfinished':   # busca interrompida: relatar a profundidade alcançada, sem chamar de exaustiva
         lv = re.findall(r'Progress\((\d+)\)', t)
-        V[f'TLCX_{m}_OK'] = f"stopped while exploring depth {int(lv[-1])}; no violation found (incomplete)" if lv else 'unfinished'
+        V[f'TLCX_{m}_OK'] = f"no violation up to depth {int(lv[-1])} (incomplete)" if lv else 'unfinished'
     mi = re.search(r'Invariant (\w+) is violated', t) or re.search(r'Temporal property (\w+) was violated', t)
     if mi:
         V[f'TLCX_{m}_INV'] = mi.group(1)
@@ -185,6 +185,12 @@ if all(os.path.exists(f) for f in EMU):
     inj = lambda k: sum((r['injected'] or {}).get(k, 0) for r in r3)
     V['EMU_RESP_DROPS'] = th(inj('respDrop')); V['EMU_REQ_DROPS'] = th(inj('reqDrop')); V['EMU_REQ_DOWN'] = th(inj('reqDown')); V['EMU_FWD'] = th(inj('forwarded'))
     V['EMU_S4_TRIALS'] = sum(1 for r in rows if r['scenario'] == 'S4')
+    # v7: ensaios S5D sem disparo — requisições recusadas durante a queda e encaminhadas depois (P2 do segundo parecer)
+    nk = [r for r in d5 if not eff(r)]; kk = [r for r in d5 if eff(r)]
+    V['EMU_NOKILL_REQDOWN'] = sorted({r['injected']['reqDown'] for r in nk}) == [0] and 'no' or 'some'
+    V['EMU_KILL_REQDOWN_MIN'] = min(r['injected']['reqDown'] for r in kk); V['EMU_KILL_REQDOWN_MAX'] = max(r['injected']['reqDown'] for r in kk)
+    fw = sorted({r['injected']['forwarded'] for r in nk}); V['EMU_NOKILL_FWD'] = fw[0] if len(fw) == 1 else f"{fw[0]}–{fw[-1]}"
+    V['EMU_NOKILL_LOST'] = sum(r['lost'] + r['pendingAtEnd'] for r in nk)
 
 # ---- pareceres pré-submissão: ablações do modelo, cerca, MV, E1 pareada, E6 por número de metas ----
 fz = J('results_ext/fence/test_fence.json')
@@ -213,6 +219,48 @@ gap = lambda k: [vm[(p, k)]['trialsReview'] - vc[(p, k)]['trialsReview'] for p i
 mono = lambda g: all(b > a for a, b in zip(g, g[1:]))
 V['E6_GAP_MONO_K2'] = 'grows' if mono(gap(2)) else 'does not grow monotonically'
 V['E6_GAP_NONMONO_KS'] = ' and '.join(f'k = {k}' for k in (2, 3, 4) if not mono(gap(k))) or 'no team size'
+
+# ---- v7: S7 refeito (bench/runs/s7v7): mesma carga em todas as linhas, estado final, cliente do núcleo, terceiro passo ----
+# Substitui as chaves S7_*, PAIR_* e H54_* calculadas acima a partir das rodadas anteriores.
+s7 = J('results_ext/e1/s7v7_summary.json')
+assert s7['seeds_paired'], 'as linhas do S7 v7 deveriam ter as mesmas sementes'
+for key, r in s7['rows'].items():
+    k = f'S7_{key}'
+    V[k + '_LOST'] = f"{r['recvLost']}/{th(r['recvN'])}"
+    V[k + '_FLOST'] = f"{r['finalLost']}/{th(r['finalN'])}"
+    V[k + '_FUB'] = f"{r['finalUB']:.2f}" if r['finalUB'] is not None else '--'
+    V[k + '_FALSE'] = f"{r['falseTrials']}/{r['trials']}"
+    V[k + '_RETX'] = th(r['retx'])
+    V[k + '_ATT'] = f2(r['attMean'])
+    V[k + '_STALE'] = f"{r['stale']}/{r['staleN']}"
+    V[k + '_PROP'] = f"{r['propApplied']}/{r['propTried']}"
+    V[k + '_CONV'] = f"{r['converged']}/{r['trials']}"
+    V[k + '_DBL'] = r['dbl']
+for d in ('0.0', '0.3'):
+    for g in ('single', 'batch', 'core_single', 'core_batch'):
+        if f'drop{d}_{g}' not in s7['h54']: continue
+        h = s7['h54'][f'drop{d}_{g}']; q = s7['paired'][f'drop{d}_{g}']
+        kk = f"{int(float(d) * 100)}_{g.upper()}"
+        V[f'H54_{kk}_HL'] = f"{h['hl']:.2f}"; V[f'H54_{kk}_CI'] = f"[{h['ci'][0]:.2f}, {h['ci'][1]:.2f}]"
+        V[f'H54_{kk}_P'] = '< 0.001' if h['p'] < 0.001 else f"= {h['p']:.3f}"
+        V[f'PAIR_{kk}_EQ'] = f"{q['equal']}/{q['pairs']}"; V[f'PAIR_{kk}_LESS'] = q['mv_less']; V[f'PAIR_{kk}_MORE'] = q['mv_more']
+        V[f'PAIR_{kk}_MEAN'] = f"{q['mean']:.2f}"; V[f'PAIR_{kk}_CI'] = f"[{q['ci_mean'][0]:.2f}, {q['ci_mean'][1]:.2f}]"
+for key, r in s7['third'].items():
+    k = f'T3_{key}'.upper()
+    V[k + '_N'] = r['trials']; V[k + '_CONF'] = r['trialsWithConflict']; V[k + '_EDITED'] = r['trialsEdited']; V[k + '_EDITS'] = r['edits']
+    V[k + '_FLOST'] = r['finalLost']; V[k + '_FN'] = r['finalN']; V[k + '_TLOST'] = r['trialsLost']; V[k + '_RECV'] = r['recvLost']
+    V[k + '_ATT'] = f2(r['attMean']); V[k + '_OPEN'] = r['openAtEnd']; V[k + '_COORD'] = r['lostCoord']
+V['T3_MV_30_FLOST_ALL'] = sum(s7['third'][f'MV_{v}_30']['finalLost'] for v in ('untouched', 'one', 'both'))
+V['T3_MV_30_EDITED_ALL'] = sum(s7['third'][f'MV_{v}_30']['trialsEdited'] for v in ('untouched', 'one', 'both'))
+V['T3_MV_30_TLOST_ALL'] = sum(s7['third'][f'MV_{v}_30']['trialsLost'] for v in ('untouched', 'one', 'both'))
+V['T3_VS_30_FLOST_ALL'] = sum(s7['third'][f'VS_{v}_30']['finalLost'] for v in ('untouched', 'one', 'both'))
+V['T3_VS_30_EDITED_ALL'] = sum(s7['third'][f'VS_{v}_30']['trialsEdited'] for v in ('untouched', 'one', 'both'))
+V['T3_VS_30_OPEN_ALL'] = sum(s7['third'][f'VS_{v}_30']['openAtEnd'] for v in ('untouched', 'one', 'both'))
+V['T3_MV_30_OPEN_ALL'] = sum(s7['third'][f'MV_{v}_30']['openAtEnd'] for v in ('untouched', 'one', 'both'))
+V['S7_TRIALS'] = s7['rows']['VS_30']['trials']
+V['T3_MV_30_TLOST_PHRASE'] = 'every one of the' if V['T3_MV_30_TLOST_ALL'] == V['T3_MV_30_EDITED_ALL'] else f"{V['T3_MV_30_TLOST_ALL']} of the"
+V['T3_VS_30_FLOST_WORD'] = 'none' if V['T3_VS_30_FLOST_ALL'] == 0 else f"{V['T3_VS_30_FLOST_ALL']} values" 
+V['T3_TRIALS'] = s7['third']['MV_one_30']['trials']
 
 pr = open(f'{R}/PREREG.md').read().split('## Desvios', 1)[1]
 V['PREREG_DEVS'] = sum(1 for l in pr.splitlines() if l.startswith('- ') and not l.startswith('- Nota'))

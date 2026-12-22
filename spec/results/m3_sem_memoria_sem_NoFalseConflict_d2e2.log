@@ -1,15 +1,15 @@
-Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=39739 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=42013 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
 Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
 TLC2 Version 2026.12.16.022133 (rev: 7c00e6c)
-Running breadth-first search Model-Checking with fp 121 and seed -3590213230539587844 with 2 workers on 2 cores with 5461MB heap and 64MB offheap memory [pid: 646] (Linux 6.18.44-fc-v4990 amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 77 and seed 2464884472549104291 with 2 workers on 2 cores with 5461MB heap and 64MB offheap memory [pid: 938] (Linux 6.18.44-fc-v4990 amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Parsing file /home/claude/wtf2027-offline-first-pei/spec/SyncPEI.tla
-Parsing file /tmp/tlc-4822713508445814176/Naturals.tla (jar:file:/home/claude/tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
-Parsing file /tmp/tlc-4822713508445814176/Sequences.tla (jar:file:/home/claude/tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
-Parsing file /tmp/tlc-4822713508445814176/FiniteSets.tla (jar:file:/home/claude/tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
-Parsing file /tmp/tlc-4822713508445814176/_TLCTrace.tla (jar:file:/home/claude/tools/tla2tools.jar!/tla2sany/StandardModules/_TLCTrace.tla)
-Parsing file /tmp/tlc-4822713508445814176/TLC.tla (jar:file:/home/claude/tools/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
-Parsing file /tmp/tlc-4822713508445814176/TLCExt.tla (jar:file:/home/claude/tools/tla2tools.jar!/tla2sany/StandardModules/TLCExt.tla)
-Parsing file /tmp/tlc-4822713508445814176/Integers.tla (jar:file:/home/claude/tools/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Parsing file /tmp/tlc-14935913344953491920/Naturals.tla (jar:file:/home/claude/tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-14935913344953491920/Sequences.tla (jar:file:/home/claude/tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /tmp/tlc-14935913344953491920/FiniteSets.tla (jar:file:/home/claude/tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-14935913344953491920/_TLCTrace.tla (jar:file:/home/claude/tools/tla2tools.jar!/tla2sany/StandardModules/_TLCTrace.tla)
+Parsing file /tmp/tlc-14935913344953491920/TLC.tla (jar:file:/home/claude/tools/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /tmp/tlc-14935913344953491920/TLCExt.tla (jar:file:/home/claude/tools/tla2tools.jar!/tla2sany/StandardModules/TLCExt.tla)
+Parsing file /tmp/tlc-14935913344953491920/Integers.tla (jar:file:/home/claude/tools/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
 Semantic processing of module Naturals
 Semantic processing of module Sequences
 Semantic processing of module FiniteSets
@@ -21,16 +21,16 @@ Semantic processing of module SyncPEI
 Linting of module TLCExt
 Linting of module _TLCTrace
 Linting of module SyncPEI
-Starting... (2026-12-22 06:19:16)
+Starting... (2026-12-22 10:13:23)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-22 06:19:16.
-Progress(16) at 2026-12-22 06:19:19: 286,478 states generated (286,478 s/min), 112,235 distinct states found (112,235 ds/min), 28,042 states left on queue.
+Finished computing initial states: 1 distinct state generated at 2026-12-22 10:13:23.
+Progress(17) at 2026-12-22 10:13:26: 395,655 states generated (395,655 s/min), 144,713 distinct states found (144,713 ds/min), 22,475 states left on queue.
 Model checking completed. No error has been found.
   Estimates of the probability that TLC did not check all reachable states
   because two distinct states had the same fingerprint:
   calculated (optimistic):  val = 3.1E-9
-  based on the actual fingerprints:  val = 2.9E-8
+  based on the actual fingerprints:  val = 2.7E-9
 504818 states generated, 166567 distinct states found, 0 states left on queue.
 The depth of the complete state graph search is 20.
-The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 3).
-Finished in 04s at (2026-12-22 06:19:20)
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 6 and the 95th percentile is 3).
+Finished in 04s at (2026-12-22 10:13:27)

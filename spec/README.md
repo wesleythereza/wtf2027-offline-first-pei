@@ -8,7 +8,7 @@
 - perda de respostas com reenvio da mesma operação ou resolução;
 - memória de opId e de resolutionId ligada ou desligada (`Memo`).
 
-## Resultados (21/12/2026)
+## Resultados (21/12/2026; m9, m10 e `NoSilentOverwrite` em 22/12/2026)
 
 TLC2 versão 2026.12.16 (rev 7c00e6c). SHA-256 do `tla2tools.jar` em `results/tla2tools.sha256`. Busca exaustiva em largura; registros completos em `results/`.
 
@@ -22,8 +22,12 @@ TLC2 versão 2026.12.16 (rev 7c00e6c). SHA-256 do `tla2tools.jar` em `results/tl
 | m6 | 2 | 2 | 2 | 2 | não; regra só de encadeamento (`Check = "chain"`) | **NoDoubleApply violada** (4 estados) | — | — |
 | m7 | 2 | 2 | 2 | 2 | não; regra só de versão-base (`Check = "base"`) | **NoSelfConflict violada** (5 estados) | — | — |
 | m8 | 2 | 2 | 2 | 2 | como m7, sem `NoSelfConflict` | `NoDoubleApply` vale | 192.376 | 20 |
+| m9 | 2 | 2 | 2 | 2 | sim; regra só de encadeamento | **NoSilentOverwrite violada** (5 estados) | — | — |
+| m10 | 2 | 2 | 2 | 2 | como m9, sem `NoSilentOverwrite` | todas as demais valem, inclusive `NoDoubleApply` | 6.581 | 18 |
 
-Ablação (22/12/2026, pedida no parecer pré-submissão): quem impede a aplicação dupla é a verificação da versão-base no início da cadeia; o encadeamento evita que a segunda edição offline de um dispositivo conflite com a primeira (`NoSelfConflict`). As edições encadeadas herdam a proteção da primeira da cadeia.
+Ablação (22/12/2026, pedida no parecer pré-submissão): sem a memória, quem impede a aplicação dupla é a verificação da versão-base no início da cadeia; o encadeamento evita que a segunda edição offline de um dispositivo conflite com a primeira (`NoSelfConflict`). As edições encadeadas herdam a proteção da primeira da cadeia.
+
+Invariante `NoSilentOverwrite` e m9/m10 (22/12/2026, segundo parecer pré-submissão): com a memória ligada, só o encadeamento já impede a aplicação dupla (m10: todas as invariantes anteriores valem), porque o reenvio recebe o resultado memorizado. Memória e versão-base são defesas redundantes contra a aplicação dupla. O que só a versão-base faz é detectar edições concorrentes: sem ela, a primeira edição de cada cadeia é aplicada sem conferir nada, e a edição de um dispositivo sobrescreve, sem conflito, a do outro, que ela não viu (m9, 5 estados: dois dispositivos editam offline e o servidor aplica as duas). As invariantes anteriores não viam isso, porque `NoLostEdit` conta a edição sobrescrita como aplicada. `NoSilentOverwrite`: nenhuma edição é aplicada, sem conflito, sobre a escrita de outro autor (dispositivo ou revisor) quando não continua a cadeia do próprio dispositivo nem parte da versão atual. m1–m8 foram reexecutados com ela e deram os mesmos números de estados.
 
 **Contraexemplo de m2** (`results/m2_sem_memoria_d2e2.log`):
 
@@ -33,12 +37,12 @@ Ablação (22/12/2026, pedida no parecer pré-submissão): quem impede a aplica�
 
 É o mesmo caminho medido na ablação de S7 (`audit/AUDIT.md`, achado A1). Confirma H7.2 do `PREREG.md`.
 
-**m3** mostra que, sem a memória, a aplicação dupla continua impedida: o encadeamento rejeita o reenvio. O custo da falta de memória é o conflito falso, não a duplicação.
+**m3** mostra que, sem a memória, a aplicação dupla continua impedida: a versão-base rejeita o reenvio da primeira edição da cadeia (correção de 22/12/2026: a versão anterior atribuía isso ao encadeamento). O custo da falta de memória é o conflito falso, não a duplicação.
 
 ## O que estes resultados não afirmam
 
 - **Limites.** A verificação vale para os limites da tabela. Não é prova para qualquer número de dispositivos, edições ou perdas.
-- **Invariantes que decorrem do modelo.** Duas invariantes valem quase por construção. NoLostEdit vale porque uma edição só é confirmada ao dispositivo depois de avaliada. StaleResolutionRejected vale porque `rev` cresce a cada nova alternativa. No artigo, elas entram como verificação de consistência do modelo. As propriedades informativas são NoDoubleApply com e sem memória, e NoFalseConflict, que vale com memória e é violada sem ela.
+- **Invariantes que decorrem do modelo.** Duas invariantes valem quase por construção. NoLostEdit vale porque uma edição só é confirmada ao dispositivo depois de avaliada. StaleResolutionRejected vale porque `rev` cresce a cada nova alternativa. No artigo, elas entram como verificação de consistência do modelo. As propriedades informativas são NoDoubleApply com e sem memória, e NoFalseConflict, que vale com memória e é violada sem ela. `NoSilentOverwrite` também vale por construção com a regra do servidor (aplicar exige continuar a cadeia ou partir da versão atual); ela é informativa nas ablações, onde mostra o que a versão-base acrescenta (m9).
 - **Correspondência com o código.** A correspondência entre o modelo e `pei_server.js` foi feita à mão; nenhuma ferramenta a verifica. Ficaram fora do modelo:
   - os valores dos campos;
   - a granularidade (uma meta só);
@@ -48,7 +52,7 @@ Ablação (22/12/2026, pedida no parecer pré-submissão): quem impede a aplica�
 ## Reproduzir
 
 ```bash
-TLA2TOOLS=/caminho/tla2tools.jar ./run_tlc.sh   # ≈ 4 min; m5 domina o tempo
+TLA2TOOLS=/caminho/tla2tools.jar ./run_tlc.sh   # ≈ 5 min; m5 domina o tempo
 ```
 
 ## Modelo estendido (`SyncPEIx.tla`, 21/12/2026)

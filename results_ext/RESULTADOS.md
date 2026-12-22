@@ -2,6 +2,10 @@
 
 Atualizado em 21/12/2026. Cada linha remete ao arquivo que gera o número. Tabelas completas: `e0/e0_tabelas.md`, `e1/e1_tabelas.md`, `e6/e6_tabela.md`, `../spec/README.md`.
 
+## Atualização de 22/12/2026 (artigo v7)
+
+O S7 foi refeito (`bench/runs/s7v7/`, análise `bench/e1_s7v7.py`, tabelas `e1/s7v7_tabelas.md`): mesma carga por ensaio em todas as linhas (a linha sem memória da ERI-GO usava outra semente), critério de estado final além do de recebimento, cliente do PEI do núcleo (`CLIENT=core`) e um terceiro passo com edição ordinária sobre meta em conflito. Com 30% de respostas perdidas: nenhuma linha perdeu edição por nenhum dos critérios (0/860 valores finais); VER-M sem memória teve conflito falso em 140/200 ensaios; o cliente do núcleo teve 1,71 tentativas de revisão por ensaio contra 1,76 do cliente de referência; H5.4 continua não refutada pelo critério registrado (HL −1,00, IC [−1,00; 0,00]) e, pareada, o MV-M precisou de menos tentativas em 98 de 200 ensaios e de mais em 0. Terceiro passo: o MV-M descartou sem revisão 475 valores concorrentes, em todos os 204 ensaios em que houve a edição ordinária; a VER-M não descartou nenhum. Os números da tabela abaixo para H5.1, H5.3 e H5.4 são da rodada anterior e foram substituídos no artigo por estes. Modelo: invariante `NoSilentOverwrite` e m9/m10 (`../spec/README.md`).
+
 ## Veredito por hipótese
 
 | Hipótese | Veredito | Evidência |

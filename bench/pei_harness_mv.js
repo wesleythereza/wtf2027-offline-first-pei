@@ -4,6 +4,8 @@
 // As edições da fase offline usam a mesma semente que a configuração VER-M com memória (idem=1, unit=meta) de S7,
 // para que a carga seja pareada. Não há memória de operações: o reenvio é idempotente pela junção.
 // Uso: TRIALS=200 node pei_harness_mv.js <saida.jsonl>
+// v7 (22/12/2026): critério de estado final (além do de recebimento) e THIRD=untouched|one|both, como em pei_harness.js:
+// com o revisor parado, um editor ('coord') puxa o estado com irmãos e faz uma escrita ordinária em cada meta em conflito.
 const { spawn } = require('child_process');
 const http = require('http');
 const fs = require('fs');
@@ -12,10 +14,11 @@ const R = require('./reconcile');
 const MV = require('./mvreg');
 const { mulberry32, hashSeed } = require('./rng');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const THIRD = process.env.THIRD || '';
 const OUT = process.argv[2]; if (!OUT) { console.error('uso: node pei_harness_mv.js <saida.jsonl>'); process.exit(1); }
 const TRIALS = +(process.env.TRIALS || 200);
 const DROPS = (process.env.DROPS || '0,0.3').split(',').map(Number);
-let portBase = 7000 + Math.floor(Math.random() * 500);
+const PORT0 = +(process.env.PORT_BASE || 7000); let portBase = PORT0 + (process.env.PORT_BASE ? 0 : Math.floor(Math.random() * 500));
 fs.mkdirSync('tmp', { recursive: true });
 const exited = p => (p.exitCode !== null || p.signalCode !== null) ? Promise.resolve() : new Promise(r => p.once('exit', r));
 function start(script, argv) { return new Promise(res => { const p = spawn('node', ['--no-warnings', script, ...argv], { stdio: ['ignore', 'pipe', 'inherit'] }); p.stdout.once('data', () => res(p)); }); }
@@ -49,7 +52,7 @@ class Device {
 
 async function runTrial(drop, t) {
   const seed = hashSeed(`S7|1|meta|${drop}|${t}`); const rand = mulberry32(seed);   // mesma semente de VER-M (idem=1)
-  if (portBase > 11000) portBase = 7000;
+  if (portBase > PORT0 + 6000) portBase = PORT0;
   const sp = portBase++, pp = portBase++, ap = portBase++; const dbf = `tmp/peimv-${seed}-${Date.now()}.db`;
   const server = await start('pei_server_mv.js', [`--port=${sp}`, `--db=${dbf}`]);
   const proxy = await start('proxy.js', [`--port=${pp}`, `--target=${sp}`, `--admin=${ap}`, `--seed=${seed}`]);
@@ -59,16 +62,18 @@ async function runTrial(drop, t) {
   for (const d of devs) { const k = 1 + Math.floor(rand() * 4); for (let i = 0; i < k; i++) d.edit(R.FIELDS[Math.floor(rand() * R.FIELDS.length)], `${d.name}-${i}-${Math.floor(rand() * 1e6)}`); }
   const round1 = Object.fromEntries(devs.map(d => [d.name, { ...d.finals }]));
   let syncing = true; const rev = { attempts: 0, sends: 0, stillOpen: 0 }; let revReplica = MV.newState();
+  let reviewerGo = !THIRD; const seen = {};   // valores que o revisor viu nos irmãos ao decidir, por campo
   const reviewer = (async () => {
+    while (!reviewerGo) await sleep(10);
     for (;;) {
       let s; try { s = (await call(pp, '/pei/mv/state')).body.state; } catch { await sleep(20); continue; }
       const open = MV.METAS.filter(m => MV.inConflict(s, m));
       if (!open.length && !syncing) break;
       for (const m of open) {
         await sleep(rand() * 40);
-        const seen = s[m]; const decision = { ...seen[0].value };
-        for (const sib of seen) for (const f of MV.fieldsOf(m)) if (sib.value[f] !== 'v0') decision[f] = sib.value[f];   // última alternativa por campo
-        revReplica = MV.join(revReplica, s); MV.resolve(revReplica, m, seen, decision, 'revisor');
+        const sibs = s[m]; const decision = { ...sibs[0].value };
+        for (const sib of sibs) for (const f of MV.fieldsOf(m)) { if (sib.value[f] !== 'v0') decision[f] = sib.value[f]; (seen[f] = seen[f] || new Set()).add(sib.value[f]); }   // última alternativa por campo
+        revReplica = MV.join(revReplica, s); MV.resolve(revReplica, m, sibs, decision, 'revisor');
         const msg = { device: 'revisor', state: { [m]: revReplica[m] } };
         rev.attempts++;
         for (let tries = 0; tries < 20; tries++) {
@@ -78,7 +83,27 @@ async function runTrial(drop, t) {
       await sleep(20 + rand() * 40);
     }
   })();
-  await Promise.all(devs.map(d => d.sync())); syncing = false; await reviewer;
+  await Promise.all(devs.map(d => d.sync()));
+  const finals = {}; for (const d of devs) for (const [f, v] of Object.entries(d.finals)) finals[d.name + '|' + f] = v;
+  let thirdMetas = 0, thirdEdits = 0, coord = null;
+  if (THIRD) {
+    coord = new Device('coord', pp, mulberry32(hashSeed('coord' + seed))); const st = await coord.pull();
+    for (const meta of MV.METAS) {
+      if (!MV.inConflict(st, meta)) continue;
+      thirdMetas++;
+      const by = f => devs.filter(d => f in d.finals).length;
+      const want = { untouched: 0, one: 1, both: 2 }[THIRD];
+      const f = MV.fieldsOf(meta).find(x => by(x) === want); if (!f) continue;
+      const v = `coord-${meta}`; coord.edit(f, v); finals['coord|' + f] = v; thirdEdits++;
+    }
+    await coord.sync();
+  }
+  reviewerGo = true; syncing = false; await reviewer;
+  // critério de estado final (antes da propagação): o valor está num irmão do estado do servidor ou entre o que o revisor viu
+  const midState = (await call(sp, '/pei/mv/state')).body.state;
+  let finalLost = 0, finalLostCoord = 0;
+  for (const [k, v] of Object.entries(finals)) { const f = k.split('|')[1];
+    if (!(midState[R.metaOf(f)].some(sib => sib.value[f] === v) || seen[f]?.has(v))) { finalLost++; if (k.startsWith('coord|')) finalLostCoord++; } }
   const auditMid = (await call(sp, '/pei/mv/audit')).body;
   const conflictMetas = [...new Set(auditMid.episodes.map(e => e.meta))];
   let propTried = 0, propApplied = 0;
@@ -102,11 +127,12 @@ async function runTrial(drop, t) {
   for (const x of recv) { const k = x.meta + '|' + MV.vvKey(x.s.vv); const val = JSON.stringify(x.s.value); if (dots[k] && dots[k] !== val) dotClash++; dots[k] = val; }
   const episodes = a.episodes.map(e => JSON.parse(e.siblings));
   const falseConflicts = episodes.filter(sibs => new Set(sibs.map(s => s.by).filter(b => b !== 'revisor' && b !== 'inicial')).size <= 1).length;
-  const editRetx = devs.reduce((s, d) => s + d.sends - d.messages, 0);
+  const editRetx = [...devs, ...(coord ? [coord] : [])].reduce((s, d) => s + d.sends - d.messages, 0);
   return { policy: 'mv-meta', respDrop: drop, trial: t, seed, finals: finalsTotal, lostEdits, dotClash, episodes: episodes.length, falseConflicts,
     reviewAttempts: rev.attempts, resolutionsLeftOpen: rev.stillOpen, resSends: rev.sends, resRetransmissions: rev.sends - rev.attempts,
     editSends: devs.reduce((s, d) => s + d.sends, 0), editRetransmissions: editRetx, metaBytes: devs.reduce((s, d) => s + d.bytes, 0),
     propTried, propApplied, devicesConverged: converged, devices: devs.length,
+    finalsAll: Object.keys(finals).length, finalLost, finalLostCoord, thirdMetas, thirdEdits, third: THIRD || null,
     openAtEnd: MV.METAS.filter(m => MV.inConflict(serverState, m)).length, round1 };
 }
 (async () => {

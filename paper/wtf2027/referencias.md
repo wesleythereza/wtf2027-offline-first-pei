@@ -50,3 +50,8 @@ Todas as referências abaixo tiveram DOI ou URL conferidos em 21/12/2026. As mar
 - **Andreakis (2026)**: título corrigido para "...from a Commit Log" (conferido no arXiv).
 - **Herrera et al. (2026)**: retirado do artigo; o DOI 10.3390/fi18040180 não foi confirmado nesta conferência.
 - **Köhler et al. (2025)**: ConLoc confirmado como artigo de periódico apresentado no FSE 2025 (journal-first); DOI da TSE mantido como estava.
+
+## Atualização de 22/12/2026 (v7)
+
+- Kleppmann e Beresford (2017), CRDT para JSON, deixou de ser citado (corte de espaço; era periférico à comparação com o registrador multivalor). A referência continua verificada acima.
+- Thereza, Bastos e Coelho (2026): anais da ERI-GO ainda sem páginas e DOI na SOL em 22/12/2026; citado como "to appear". Completar quando os anais forem publicados.

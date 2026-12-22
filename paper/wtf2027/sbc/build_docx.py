@@ -112,16 +112,35 @@ for t in doc.tables:
                 if ri == 0:
                     for r in p.runs: r.font.bold = True
 # larguras de coluna proporcionais à palavra mais longa (evita quebrar palavras nos cabeçalhos)
+from PIL import ImageFont
+_F = {True: ImageFont.truetype('/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf', 100),
+      False: ImageFont.truetype('/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf', 100)}
+wcm = lambda w, bold: _F[bold].getlength(w) / 10 / 28.35   # 10 pt, em cm
 TOTAL = Cm(15.0)
 for t in doc.tables:
     ncol = len(t.columns)
-    need = []
+    # v7: cada coluna recebe no mínimo a largura da sua palavra mais longa (negrito no cabeçalho), para não quebrar
+    # palavras ("Retransmitte/d", "VER-/M" na v6); a sobra vai para as colunas de texto mais longo.
+    # largura real das palavras em Times 10 pt (Liberation Serif tem as mesmas métricas), mais as margens da célula
+    mins, avgs = [], []
     for ci in range(ncol):
-        words = [w for r in t.rows for w in r.cells[ci].text.split()]
-        longest = max((len(w) for w in words), default=4)
-        avg = sum(len(r.cells[ci].text) for r in t.rows) / len(t.rows)
-        need.append(max(longest + 3.5, 0.45 * avg))
-    widths = [int(TOTAL * n / sum(need)) for n in need]
+        head = max((wcm(w, True) for w in t.rows[0].cells[ci].text.split()), default=0)
+        body = max((wcm(w, False) for r in t.rows[1:] for w in r.cells[ci].text.split()), default=0)
+        mins.append(max(head, body) + 0.5)
+        avgs.append(sum(len(r.cells[ci].text) for r in t.rows) / len(t.rows))
+    # largura desejada: a célula mais longa numa linha só; se não couber, a sobra (15 cm − mínimos) vai para as colunas
+    # na proporção do que lhes falta para não quebrar linha
+    wants = [max(max(wcm(r.cells[ci].text, ri == 0) for ri, r in enumerate(t.rows)) + 0.5, mins[ci]) for ci in range(ncol)]
+    if sum(mins) > 15.0:
+        print(f'aviso: tabela com {ncol} colunas: mínimo {sum(mins):.1f} cm, reduzido a 15 cm')
+        widths_cm = [m * 15.0 / sum(mins) for m in mins]
+    elif sum(wants) <= 15.0:
+        widths_cm = [w + (15.0 - sum(wants)) / ncol for w in wants]
+    else:
+        gap = [w - m for w, m in zip(wants, mins)]
+        widths_cm = [m + (15.0 - sum(mins)) * g / sum(gap) for m, g in zip(mins, gap)]
+    widths = [Cm(x) for x in widths_cm]
+    TOTAL = Cm(15.0)
     tbl = t._tbl
     tblPr = tbl.tblPr
     for el in tblPr.findall(qn('w:tblW')): tblPr.remove(el)

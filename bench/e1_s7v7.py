@@ -1,0 +1,97 @@
+"""S7 refeito para a v7 (bench/runs/s7v7, 22/12/2026): todas as linhas com a mesma carga por ensaio (semente de idem=1),
+critério de recebimento e critério de estado final, cliente de referência e cliente do núcleo, e o terceiro passo
+(edição ordinária sobre meta com conflito aberto). Também refaz H5.4 (Hodges–Lehmann) e a análise pareada sobre esta rodada.
+Uso: python3 e1_s7v7.py [pasta]   (de bench/; padrão ../results_ext/e1/s7v7, cópia de runs/s7v7)   Saída: ../results_ext/e1/s7v7_summary.json e s7v7_tabelas.md"""
+import json, random
+from stats import hodges_lehmann, mann_whitney, clopper_pearson
+
+import sys
+D = sys.argv[1] if len(sys.argv) > 1 else '../results_ext/e1/s7v7'   # cópia versionada dos dados brutos de runs/s7v7
+import os
+def L(f):   # junta f.jsonl e f_d30.jsonl (a segunda passada rodou 30% de perda em arquivo próprio)
+    rows = []
+    for g in (f, f + '_d30'):
+        if os.path.exists(f'{D}/{g}.jsonl'): rows += [json.loads(x) for x in open(f'{D}/{g}.jsonl')]
+    return rows
+cfgs = {'MV': 'mv', 'VS': 'ver_ref_one_memo', 'VB': 'ver_ref_all_memo', 'VN': 'ver_ref_one_nomemo',
+        'CS': 'ver_core_one_memo', 'CB': 'ver_core_all_memo'}
+data = {k: L(f) for k, f in cfgs.items()}
+pc = lambda a, b: round(100 * a / b, 2) if b else None
+out = {'rows': {}, 'third': {}, 'h54': {}, 'paired': {}, 'seeds_paired': None}
+
+# mesma carga: as sementes de todas as linhas coincidem por (queda, ensaio)
+sd = {k: {(r['respDrop'], r['trial']): r['seed'] for r in v} for k, v in data.items()}
+out['seeds_paired'] = all(sd[k][x] == sd['VS'][x] for k in sd for x in sd[k])
+
+for k, rows in data.items():
+    for drop in (0.0, 0.3):
+        W = [r for r in rows if r['respDrop'] == drop]; n = len(W)
+        if not n: continue
+        if k == 'MV':
+            recv_lost, recv_n = sum(r['lostEdits'] for r in W), sum(r['finals'] for r in W)
+            fin_n = sum(r['finalsAll'] for r in W)
+            stale, stale_n = sum(r['resolutionsLeftOpen'] for r in W), sum(r['reviewAttempts'] for r in W)
+        else:
+            recv_lost, recv_n = sum(r['opMissing'] for r in W), sum(r['generated'] for r in W)
+            fin_n = sum(r['finals'] for r in W)
+            stale, stale_n = sum(r['resGenuineStale'] for r in W), sum(r['resolutionIds'] for r in W)
+        fin_lost = sum(r['finalLost'] for r in W)
+        out['rows'][f'{k}_{int(drop * 100)}'] = dict(
+            trials=n, recvLost=recv_lost, recvN=recv_n, finalLost=fin_lost, finalN=fin_n,
+            finalUB=round(100 * clopper_pearson(fin_lost, fin_n)[1], 2) if fin_lost == 0 else None,
+            falseTrials=sum(r['falseConflicts'] > 0 for r in W), retx=sum(r['editRetransmissions'] for r in W),
+            attMean=sum(r['reviewAttempts'] for r in W) / n, stale=stale, staleN=stale_n,
+            propApplied=sum(r['propApplied'] for r in W), propTried=sum(r['propTried'] for r in W),
+            converged=sum(r['devicesConverged'] == r['devices'] for r in W),
+            dbl=sum(r.get('doubleApplied', 0) for r in W))
+
+# H5.4 e análise pareada: MV − VER-M (com memória), por ensaio
+for drop in (0.0, 0.3):
+    mv = {r['trial']: r for r in data['MV'] if r['respDrop'] == drop}
+    for g, k in (('single', 'VS'), ('batch', 'VB'), ('core_single', 'CS'), ('core_batch', 'CB')):
+        V = [r for r in data[k] if r['respDrop'] == drop]
+        if not V: continue
+        A = [r['reviewAttempts'] for r in V]; B = [mv[r['trial']]['reviewAttempts'] for r in V]
+        est, (lo, hi), _ = hodges_lehmann(A, B); p = mann_whitney(A, B)
+        out['h54'][f'drop{drop}_{g}'] = dict(hl=est, ci=[lo, hi], p=p)
+        diff = [b - a for a, b in zip(A, B)]; n = len(diff)
+        rnd = random.Random(20261222); boots = sorted(sum(rnd.choice(diff) for _ in range(n)) / n for _ in range(10000))
+        out['paired'][f'drop{drop}_{g}'] = dict(pairs=n, equal=sum(x == 0 for x in diff), mv_less=sum(x < 0 for x in diff),
+                                                mv_more=sum(x > 0 for x in diff), mean=sum(diff) / n, ci_mean=[boots[250], boots[9749]])
+
+# terceiro passo
+for pol, pre in (('MV', 'mv_third_'), ('VS', 'ver_ref_one_memo_third_')):
+    for v in ('untouched', 'one', 'both'):
+        rows = L(pre + v)
+        for drop in (0.0, 0.3):
+            W = [r for r in rows if r['respDrop'] == drop]
+            if not W: continue
+            fn = (lambda r: r['finalsAll']) if pol == 'MV' else (lambda r: r['finals'])
+            lost = sum(r['finalLost'] for r in W); N = sum(fn(r) for r in W)
+            out['third'][f'{pol}_{v}_{int(drop * 100)}'] = dict(
+                trials=len(W), trialsWithConflict=sum(r['thirdMetas'] > 0 for r in W), metasInConflict=sum(r['thirdMetas'] for r in W),
+                edits=sum(r['thirdEdits'] for r in W), trialsEdited=sum(r['thirdEdits'] > 0 for r in W),
+                finalLost=lost, finalN=N, lostCoord=sum(r['finalLostCoord'] for r in W),
+                trialsLost=sum(r['finalLost'] > 0 for r in W),
+                lostPerEditedTrial=None, attMean=sum(r['reviewAttempts'] for r in W) / len(W),
+                recvLost=sum((r['lostEdits'] if pol == 'MV' else r['opMissing']) for r in W),
+                openAtEnd=sum(r['openAtEnd'] for r in W), converged=sum(r['devicesConverged'] == r['devices'] for r in W))
+
+json.dump(out, open('../results_ext/e1/s7v7_summary.json', 'w'), indent=1)
+T = ['# S7 v7 (bench/runs/s7v7)', '', f"Sementes pareadas em todas as linhas: {out['seeds_paired']}", '',
+     '| Linha | Queda | Perdidas (recebimento) | Perdidas (estado final) | Conflito falso | Retransmissões | Tentativas de revisão | Resoluções obsoletas | Propagação | Convergência |',
+     '|---|---|---|---|---|---|---|---|---|---|']
+nm = {'MV': 'MV-M', 'VS': 'VER-M memo, 1 op', 'VB': 'VER-M memo, lote', 'VN': 'VER-M sem memo, 1 op', 'CS': 'VER-M memo, 1 op, núcleo', 'CB': 'VER-M memo, lote, núcleo'}
+for key, r in out['rows'].items():
+    k, d = key.split('_')
+    T.append(f"| {nm[k]} | {d}% | {r['recvLost']}/{r['recvN']} | {r['finalLost']}/{r['finalN']} | {r['falseTrials']}/{r['trials']} | {r['retx']} | {r['attMean']:.2f} | {r['stale']}/{r['staleN']} | {r['propApplied']}/{r['propTried']} | {r['converged']}/{r['trials']} |")
+T += ['', '## Terceiro passo', '', '| Política | Variante | Queda | Ensaios com conflito aberto | Ensaios editados | Valores perdidos (estado final) | Ensaios com perda | Perdidas (recebimento) | Tentativas de revisão | Abertos no fim |', '|---|---|---|---|---|---|---|---|---|---|']
+for key, r in out['third'].items():
+    p, v, d = key.split('_')
+    T.append(f"| {p} | {v} | {d}% | {r['trialsWithConflict']} | {r['trialsEdited']} | {r['finalLost']}/{r['finalN']} | {r['trialsLost']} | {r['recvLost']} | {r['attMean']:.2f} | {r['openAtEnd']} |")
+T += ['', '## H5.4 e pareada (MV − VER-M)', '']
+for key in out['h54']:
+    h, q = out['h54'][key], out['paired'][key]
+    T.append(f"- {key}: HL {h['hl']:.2f} [{h['ci'][0]:.2f}, {h['ci'][1]:.2f}], p={h['p']:.4f}; pares iguais {q['equal']}, MV menos {q['mv_less']}, MV mais {q['mv_more']}, média {q['mean']:.2f} [{q['ci_mean'][0]:.2f}, {q['ci_mean'][1]:.2f}]")
+open('../results_ext/e1/s7v7_tabelas.md', 'w').write('\n'.join(T) + '\n')
+print('\n'.join(T))
