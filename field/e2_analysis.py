@@ -10,7 +10,8 @@ def cp_upper(k, n, alpha=0.05):
     from scipy.stats import beta
     return beta.ppf(1 - alpha, k + 1, n - k)
 
-rows = [json.loads(l) for f in sys.argv[1:] for l in open(f) if l.strip()]
+allrows = [json.loads(l) for f in sys.argv[1:] for l in open(f) if l.strip()]
+failed = [r for r in allrows if r.get('status') == 'failed']; rows = [r for r in allrows if r.get('status', 'completed') == 'completed']
 g = collections.defaultdict(list)
 for r in rows: g[(r['scenario'], r['n'])].append(r)
 print('| Cenário | n | Ensaios | Registros | Perdidos | Duplicatas | Pendentes | Reentregues (absorvidos) | Encerramentos efetivos | p95 grav. (mediana, ms) | Drenagem (mediana, s) |')
@@ -43,4 +44,5 @@ if ka:
     print(f"Fração já entregue no instante do encerramento: mín {fr[0]:.2f}, mediana {fr[len(fr)//2]:.2f}, máx {fr[-1]:.2f} (n={len(fr)})")
 nk = [r for r in rows if 'killAt' in r and r['killAt'] and all(a is None for a in r['killAt'])]
 if nk: print(f"Ensaios em que a drenagem não começou em 20 s após religar a rede (sem encerramento; contam só como integridade): {len(nk)}")
+if failed: print(f"Ensaios que falharam no roteiro (linha de falha registrada): {len(failed)}")
 print("Aparelhos:", sorted({(r['model'], r['os']) for r in rows}))

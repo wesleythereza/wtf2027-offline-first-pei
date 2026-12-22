@@ -12,10 +12,10 @@ Equipe: Wesley Barbosa Thereza, Pedro Antônio Carvalho Bastos, Ubirajara Martin
 | `audit/` | Auditoria do artefato (20/12/2026) e script instrumentado de S7 | Concluída |
 | `PREREG.md` | Hipóteses e plano de análise das extensões, registrados antes dos experimentos | Registrado em 21/12/2026 |
 | `paper/erigo2026/` | Versão final do artigo da ERI-GO (.docx), base do texto novo | Referência |
-| `core/` | Núcleo de sincronização em TypeScript, compartilhado pela bancada e pelo app | A fazer (E1, E2) |
-| `app/` | Cliente de avaliação em React Native (Expo, `expo-sqlite`) | A fazer (E2) |
-| `spec/` | Especificação TLA+ do protocolo | A fazer (E5) |
-| `field/` | Sonda de rede e reprodução de traços com `tc netem` | A fazer (E3) |
+| `core/` | Núcleo de sincronização em TypeScript, compartilhado pela bancada e pelo app (`npm test`: 7 testes) | Concluído |
+| `app/` | Cliente de avaliação em React Native (Expo, `expo-sqlite`); só o caminho de registros (outbox) | Concluído; rodado no emulador |
+| `spec/` | Especificação TLA+ do protocolo (m1–m8, x1–x9; x7 parcial) e validação de traços | Concluído |
+| `field/` | Roteiro do app (`android_harness.js`), análise (`e2_analysis.py`), rodadas do emulador (`runs/`), sonda de rede e bancada de energia | Emulador concluído; campo (aparelhos, escolas, energia) não executado: trabalho futuro |
 
 ## Plano
 
@@ -39,3 +39,12 @@ RUN_ID=$(date +%Y%m%d-%H%M) ./runall.sh   # ≈ 3 h; ver bench/README.md
 ```
 
 Requer Node.js 22.5+ (`node:sqlite`) e Python 3 com NumPy, SciPy e Matplotlib.
+
+## Reprodução (resumo)
+
+- Node.js ≥ 22.5 (usa `node:sqlite`), Python 3.10 com SciPy, Java 17+ e `tla2tools.jar` (TLC 2026.12.16, SHA-256 em `spec/results/tla2tools.sha256`).
+- Modelos: `cd spec && TLA2TOOLS=/caminho/tla2tools.jar ./run_tlc.sh` (m1–m8) e `./run_tlcx.sh` (x1–x9; x7 foi interrompido após 40 min).
+- Núcleo: `cd core && npm install && npm test`. Cerca: `node bench/test_fence.js`. Semântica do MV: `node bench/test_mv_semantics.js`.
+- Análises: `python3 bench/e1_paired.py` (em `bench/`), `python3 bench/e6_goals.py` (em `bench/`), `python3 field/e2_analysis.py field/runs/emulador-pixel8-api34-r2/raw.jsonl field/runs/emulador-pixel8-api34-r3/raw.jsonl`.
+- Números do artigo: `python3 paper/wtf2027/build_values.py && python3 paper/wtf2027/render.py && python3 paper/wtf2027/sbc/build_docx.py vN`.
+- App: `cd app && npm install && npx eas-cli@latest build -p android --profile preview`; roteiro em `field/README.md` e `app/README.md`.

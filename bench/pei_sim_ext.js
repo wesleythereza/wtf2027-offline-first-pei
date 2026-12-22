@@ -138,7 +138,8 @@ if (MODE === 'e6') {
         }
         eds[d] = out.sort((a, b) => a.real - b.real).map(e => ({ ...e, deviceTs: e.real }));
       }
-      const order = [...devs].sort(() => rand() - 0.5);
+      // ordem de sincronização: Fisher–Yates com o gerador do ponto (sort com comparador aleatório não é uniforme)
+      const order = [...devs]; for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
       const any = devs.some(d => eds[d].length);
       for (const [pol, g] of POL) {
         const res = applyPolicy(pol, g, eds, order); const m = metrics(res, eds); const s = S[pol + '/' + g];

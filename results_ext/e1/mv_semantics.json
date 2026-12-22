@@ -1,0 +1,27 @@
+{
+ "mv_case1": {
+  "siblings": 2,
+  "cPreserved": true
+ },
+ "ver_case1": {
+  "resolution": "stale",
+  "conflictOpen": true,
+  "cPreserved": true
+ },
+ "mv_case2": {
+  "siblings": 1,
+  "objetivo": "v0",
+  "estrategia": "estB",
+  "criterio": "critE",
+  "objALost": true
+ },
+ "ver_case2": {
+  "result": "conflict",
+  "conflictOpen": true,
+  "alternatives": [
+   "estB",
+   "critE"
+  ],
+  "nothingLost": true
+ }
+}

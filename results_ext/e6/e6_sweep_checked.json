@@ -63,16 +63,16 @@
   "policy": "version",
   "gran": "field",
   "trials": 100000,
-  "trialsReview": 3108,
-  "trialsAnyEdit": 46675,
-  "metaBytes": 1358972,
-  "sends": 89284,
+  "trialsReview": 3074,
+  "trialsAnyEdit": 46750,
+  "metaBytes": 1364547,
+  "sends": 89641,
   "loss": 0,
   "analytic": 0.0340098474597067,
   "exact": 0.031614415417702046,
   "ci": [
-   0.03001306266667357,
-   0.032174247947529426
+   0.029678784139188306,
+   0.03182854716719389
   ]
  },
  {
@@ -82,16 +82,16 @@
   "policy": "version",
   "gran": "meta",
   "trials": 100000,
-  "trialsReview": 5448,
-  "trialsAnyEdit": 46675,
-  "metaBytes": 1398522,
-  "sends": 89284,
+  "trialsReview": 5477,
+  "trialsAnyEdit": 46750,
+  "metaBytes": 1404309,
+  "sends": 89641,
   "loss": 0,
   "analytic": 0.0552159999999996,
   "exact": 0.05521599999999938,
   "ci": [
-   0.05308123556891656,
-   0.05590467490809715
+   0.05336770446978799,
+   0.0561981888389495
   ]
  },
  {
@@ -101,16 +101,16 @@
   "policy": "mv",
   "gran": "meta",
   "trials": 100000,
-  "trialsReview": 5448,
-  "trialsAnyEdit": 46675,
-  "metaBytes": 1318829,
-  "sends": 89284,
+  "trialsReview": 5477,
+  "trialsAnyEdit": 46750,
+  "metaBytes": 1320578,
+  "sends": 89641,
   "loss": 0,
   "analytic": 0.0552159999999996,
   "exact": 0.05521599999999938,
   "ci": [
-   0.05308123556891656,
-   0.05590467490809715
+   0.05336770446978799,
+   0.0561981888389495
   ]
  },
  {
@@ -120,16 +120,16 @@
   "policy": "version",
   "gran": "field",
   "trials": 100000,
-  "trialsReview": 5996,
-  "trialsAnyEdit": 56882,
-  "metaBytes": 1823543,
-  "sends": 119822,
+  "trialsReview": 5952,
+  "trialsAnyEdit": 56877,
+  "metaBytes": 1819143,
+  "sends": 119519,
   "loss": 0,
   "analytic": 0.06512633424076497,
   "exact": 0.059997933813449866,
   "ci": [
-   0.058496306169030364,
-   0.06144928033420986
+   0.05806138479079051,
+   0.0610042276923678
   ]
  },
  {
@@ -139,16 +139,16 @@
   "policy": "version",
   "gran": "meta",
   "trials": 100000,
-  "trialsReview": 10154,
-  "trialsAnyEdit": 56882,
-  "metaBytes": 1877081,
-  "sends": 119822,
+  "trialsReview": 10020,
+  "trialsAnyEdit": 56877,
+  "metaBytes": 1872335,
+  "sends": 119519,
   "loss": 0,
   "analytic": 0.10186470999999964,
   "exact": 0.10186471000000008,
   "ci": [
-   0.09967453100055766,
-   0.10342861561510398
+   0.09834557698946118,
+   0.10207764795082704
   ]
  },
  {
@@ -158,16 +158,16 @@
   "policy": "mv",
   "gran": "meta",
   "trials": 100000,
-  "trialsReview": 10154,
-  "trialsAnyEdit": 56882,
-  "metaBytes": 1763226,
-  "sends": 119822,
+  "trialsReview": 10020,
+  "trialsAnyEdit": 56877,
+  "metaBytes": 1760840,
+  "sends": 119519,
   "loss": 0,
   "analytic": 0.10186470999999964,
   "exact": 0.10186471000000008,
   "ci": [
-   0.09967453100055766,
-   0.10342861561510398
+   0.09834557698946118,
+   0.10207764795082704
   ]
  },
  {
@@ -234,16 +234,16 @@
   "policy": "version",
   "gran": "field",
   "trials": 100000,
-  "trialsReview": 14464,
-  "trialsAnyEdit": 78038,
-  "metaBytes": 3073055,
-  "sends": 201853,
+  "trialsReview": 14489,
+  "trialsAnyEdit": 78072,
+  "metaBytes": 3075599,
+  "sends": 202040,
   "loss": 0,
   "analytic": 0.15493259016171235,
   "exact": 0.1446406751555699,
   "ci": [
-   0.14246527685133853,
-   0.1468353558033038
+   0.14271370528725474,
+   0.1470869128073149
   ]
  },
  {
@@ -253,16 +253,16 @@
   "policy": "version",
   "gran": "meta",
   "trials": 100000,
-  "trialsReview": 24098,
-  "trialsAnyEdit": 78038,
-  "metaBytes": 3162767,
-  "sends": 201853,
+  "trialsReview": 23921,
+  "trialsAnyEdit": 78072,
+  "metaBytes": 3166011,
+  "sends": 202040,
   "loss": 0,
   "analytic": 0.2389868443825034,
   "exact": 0.2389868443825044,
   "ci": [
-   0.23833181317539584,
-   0.243643217770508
+   0.23656853962344604,
+   0.24186659413087708
   ]
  },
  {
@@ -272,16 +272,16 @@
   "policy": "mv",
   "gran": "meta",
   "trials": 100000,
-  "trialsReview": 24098,
-  "trialsAnyEdit": 78038,
-  "metaBytes": 2227525,
-  "sends": 201853,
+  "trialsReview": 23921,
+  "trialsAnyEdit": 78072,
+  "metaBytes": 2227029,
+  "sends": 202040,
   "loss": 0,
   "analytic": 0.2389868443825034,
   "exact": 0.2389868443825044,
   "ci": [
-   0.23833181317539584,
-   0.243643217770508
+   0.23656853962344604,
+   0.24186659413087708
   ]
  },
  {
@@ -291,16 +291,16 @@
   "policy": "version",
   "gran": "field",
   "trials": 100000,
-  "trialsReview": 25128,
-  "trialsAnyEdit": 86877,
-  "metaBytes": 4090595,
-  "sends": 268685,
+  "trialsReview": 25164,
+  "trialsAnyEdit": 86740,
+  "metaBytes": 4089042,
+  "sends": 268578,
   "loss": 0,
   "analytic": 0.2727635523362294,
   "exact": 0.2524661141635065,
   "ci": [
-   0.24859388736766327,
-   0.2539805453651823
+   0.24895259873085665,
+   0.25434181309506554
   ]
  },
  {
@@ -310,16 +310,16 @@
   "policy": "version",
   "gran": "meta",
   "trials": 100000,
-  "trialsReview": 38892,
-  "trialsAnyEdit": 86877,
-  "metaBytes": 4209271,
-  "sends": 268685,
+  "trialsReview": 38828,
+  "trialsAnyEdit": 86740,
+  "metaBytes": 4207648,
+  "sends": 268578,
   "loss": 0,
   "analytic": 0.38856558404651154,
   "exact": 0.38856558404651187,
   "ci": [
-   0.3858967252390847,
-   0.3919497187682396
+   0.38525765034771053,
+   0.3913088307917468
   ]
  },
  {
@@ -329,16 +329,16 @@
   "policy": "mv",
   "gran": "meta",
   "trials": 100000,
-  "trialsReview": 38892,
-  "trialsAnyEdit": 86877,
-  "metaBytes": 2970449,
-  "sends": 268685,
+  "trialsReview": 38828,
+  "trialsAnyEdit": 86740,
+  "metaBytes": 2969319,
+  "sends": 268578,
   "loss": 0,
   "analytic": 0.38856558404651154,
   "exact": 0.38856558404651187,
   "ci": [
-   0.3858967252390847,
-   0.3919497187682396
+   0.38525765034771053,
+   0.3913088307917468
   ]
  },
  {
@@ -405,16 +405,16 @@
   "policy": "version",
   "gran": "field",
   "trials": 100000,
-  "trialsReview": 26609,
-  "trialsAnyEdit": 89859,
-  "metaBytes": 4324492,
-  "sends": 284080,
+  "trialsReview": 26806,
+  "trialsAnyEdit": 89735,
+  "metaBytes": 4335375,
+  "sends": 284803,
   "loss": 0,
   "analytic": 0.2819507841446912,
   "exact": 0.2664123022368652,
   "ci": [
-   0.2633528667809944,
-   0.26884070594053594
+   0.2653163816195513,
+   0.27081707671592603
   ]
  },
  {
@@ -424,16 +424,16 @@
   "policy": "version",
   "gran": "meta",
   "trials": 100000,
-  "trialsReview": 41510,
-  "trialsAnyEdit": 89859,
-  "metaBytes": 4450368,
-  "sends": 284080,
+  "trialsReview": 41843,
+  "trialsAnyEdit": 89735,
+  "metaBytes": 4461663,
+  "sends": 284803,
   "loss": 0,
   "analytic": 0.4174562255152855,
   "exact": 0.4174562255152864,
   "ci": [
-   0.4120435255565021,
-   0.4181613995741146
+   0.4153699446068063,
+   0.42149478733563706
   ]
  },
  {
@@ -443,16 +443,16 @@
   "policy": "mv",
   "gran": "meta",
   "trials": 100000,
-  "trialsReview": 41510,
-  "trialsAnyEdit": 89859,
-  "metaBytes": 2903900,
-  "sends": 284080,
+  "trialsReview": 41843,
+  "trialsAnyEdit": 89735,
+  "metaBytes": 2909812,
+  "sends": 284803,
   "loss": 0,
   "analytic": 0.4174562255152855,
   "exact": 0.4174562255152864,
   "ci": [
-   0.4120435255565021,
-   0.4181613995741146
+   0.4153699446068063,
+   0.42149478733563706
   ]
  },
  {
@@ -462,16 +462,16 @@
   "policy": "version",
   "gran": "field",
   "trials": 100000,
-  "trialsReview": 43359,
-  "trialsAnyEdit": 95136,
-  "metaBytes": 5778786,
-  "sends": 379606,
+  "trialsReview": 43287,
+  "trialsAnyEdit": 95171,
+  "metaBytes": 5770289,
+  "sends": 379090,
   "loss": 0,
   "analytic": 0.45956585057403265,
   "exact": 0.43245530187535763,
   "ci": [
-   0.43051544440753,
-   0.43666840805278156
+   0.42979606658822084,
+   0.43594782764110745
   ]
  },
  {
@@ -481,16 +481,16 @@
   "policy": "version",
   "gran": "meta",
   "trials": 100000,
-  "trialsReview": 61070,
-  "trialsAnyEdit": 95136,
-  "metaBytes": 5947758,
-  "sends": 379606,
+  "trialsReview": 61340,
+  "trialsAnyEdit": 95171,
+  "metaBytes": 5938855,
+  "sends": 379090,
   "loss": 0,
   "analytic": 0.6118931625180322,
   "exact": 0.6118931625180326,
   "ci": [
-   0.6076697565877651,
-   0.6137238214520783
+   0.6103735262445965,
+   0.6164198951437283
   ]
  },
  {
@@ -500,16 +500,16 @@
   "policy": "mv",
   "gran": "meta",
   "trials": 100000,
-  "trialsReview": 61070,
-  "trialsAnyEdit": 95136,
-  "metaBytes": 3875705,
-  "sends": 379606,
+  "trialsReview": 61340,
+  "trialsAnyEdit": 95171,
+  "metaBytes": 3875637,
+  "sends": 379090,
   "loss": 0,
   "analytic": 0.6118931625180322,
   "exact": 0.6118931625180326,
   "ci": [
-   0.6076697565877651,
-   0.6137238214520783
+   0.6103735262445965,
+   0.6164198951437283
   ]
  },
  {
@@ -576,16 +576,16 @@
   "policy": "version",
   "gran": "field",
   "trials": 100000,
-  "trialsReview": 46325,
-  "trialsAnyEdit": 97187,
-  "metaBytes": 6130184,
-  "sends": 402689,
+  "trialsReview": 46093,
+  "trialsAnyEdit": 97204,
+  "metaBytes": 6123887,
+  "sends": 402267,
   "loss": 0,
   "analytic": 0.47845087215455184,
   "exact": 0.46390603573413924,
   "ci": [
-   0.4601555102605762,
-   0.46634662158757967
+   0.4578366709095451,
+   0.46402559552230505
   ]
  },
  {
@@ -595,16 +595,16 @@
   "policy": "version",
   "gran": "meta",
   "trials": 100000,
-  "trialsReview": 66559,
-  "trialsAnyEdit": 97187,
-  "metaBytes": 6308829,
-  "sends": 402689,
+  "trialsReview": 66344,
+  "trialsAnyEdit": 97204,
+  "metaBytes": 6302258,
+  "sends": 402267,
   "loss": 0,
   "analytic": 0.6648916494400132,
   "exact": 0.6648916494400132,
   "ci": [
-   0.662656137177176,
-   0.6685142558642961
+   0.6605015566213059,
+   0.6663689611896979
   ]
  },
  {
@@ -614,16 +614,16 @@
   "policy": "mv",
   "gran": "meta",
   "trials": 100000,
-  "trialsReview": 66559,
-  "trialsAnyEdit": 97187,
-  "metaBytes": 3881830,
-  "sends": 402689,
+  "trialsReview": 66344,
+  "trialsAnyEdit": 97204,
+  "metaBytes": 3878299,
+  "sends": 402267,
   "loss": 0,
   "analytic": 0.6648916494400132,
   "exact": 0.6648916494400132,
   "ci": [
-   0.662656137177176,
-   0.6685142558642961
+   0.6605015566213059,
+   0.6663689611896979
   ]
  },
  {
@@ -633,16 +633,16 @@
   "policy": "version",
   "gran": "field",
   "trials": 100000,
-  "trialsReview": 67474,
-  "trialsAnyEdit": 99109,
-  "metaBytes": 8163313,
-  "sends": 536141,
+  "trialsReview": 67491,
+  "trialsAnyEdit": 99120,
+  "metaBytes": 8167727,
+  "sends": 536393,
   "loss": 0,
   "analytic": 0.6935399487018306,
   "exact": 0.6733467512357721,
   "ci": [
-   0.671826398041593,
-   0.6776434639865772
+   0.6719967863281059,
+   0.6778130658339669
   ]
  },
  {
@@ -652,16 +652,16 @@
   "policy": "version",
   "gran": "meta",
   "trials": 100000,
-  "trialsReview": 84354,
-  "trialsAnyEdit": 99109,
-  "metaBytes": 8402294,
-  "sends": 536141,
+  "trialsReview": 84407,
+  "trialsAnyEdit": 99120,
+  "metaBytes": 8406146,
+  "sends": 536393,
   "loss": 0,
   "analytic": 0.8435467217919568,
   "exact": 0.8435467217919569,
   "ci": [
-   0.841273383235671,
-   0.8457866723142484
+   0.8418064785835141,
+   0.8463135461158814
   ]
  },
  {
@@ -671,16 +671,16 @@
   "policy": "mv",
   "gran": "meta",
   "trials": 100000,
-  "trialsReview": 84354,
-  "trialsAnyEdit": 99109,
-  "metaBytes": 5169154,
-  "sends": 536141,
+  "trialsReview": 84407,
+  "trialsAnyEdit": 99120,
+  "metaBytes": 5171528,
+  "sends": 536393,
   "loss": 0,
   "analytic": 0.8435467217919568,
   "exact": 0.8435467217919569,
   "ci": [
-   0.841273383235671,
-   0.8457866723142484
+   0.8418064785835141,
+   0.8463135461158814
   ]
  },
  {
@@ -747,16 +747,16 @@
   "policy": "version",
   "gran": "field",
   "trials": 100000,
-  "trialsReview": 81855,
-  "trialsAnyEdit": 99931,
-  "metaBytes": 9697152,
-  "sends": 636933,
+  "trialsReview": 81803,
+  "trialsAnyEdit": 99938,
+  "metaBytes": 9691218,
+  "sends": 636548,
   "loss": 0,
   "analytic": 0.7983353465943543,
   "exact": 0.8188236416268889,
   "ci": [
-   0.8161471415425667,
-   0.8209343679278569
+   0.8156244964356024,
+   0.8204170432754702
   ]
  },
  {
@@ -766,16 +766,16 @@
   "policy": "version",
   "gran": "meta",
   "trials": 100000,
-  "trialsReview": 95696,
-  "trialsAnyEdit": 99931,
-  "metaBytes": 9980542,
-  "sends": 636933,
+  "trialsReview": 95686,
+  "trialsAnyEdit": 99938,
+  "metaBytes": 9973959,
+  "sends": 636548,
   "loss": 0,
   "analytic": 0.9571067811865476,
   "exact": 0.9571067811865475,
   "ci": [
-   0.9556838221797442,
-   0.9582095873136203
+   0.9555824306296926,
+   0.958110984836505
   ]
  },
  {
@@ -785,16 +785,16 @@
   "policy": "mv",
   "gran": "meta",
   "trials": 100000,
-  "trialsReview": 95696,
-  "trialsAnyEdit": 99931,
-  "metaBytes": 5843454,
-  "sends": 636933,
+  "trialsReview": 95686,
+  "trialsAnyEdit": 99938,
+  "metaBytes": 5843644,
+  "sends": 636548,
   "loss": 0,
   "analytic": 0.9571067811865476,
   "exact": 0.9571067811865475,
   "ci": [
-   0.9556838221797442,
-   0.9582095873136203
+   0.9555824306296926,
+   0.958110984836505
   ]
  },
  {
@@ -804,16 +804,16 @@
   "policy": "version",
   "gran": "field",
   "trials": 100000,
-  "trialsReview": 95122,
-  "trialsAnyEdit": 99997,
-  "metaBytes": 12959914,
-  "sends": 848970,
+  "trialsReview": 95143,
+  "trialsAnyEdit": 99993,
+  "metaBytes": 12940844,
+  "sends": 847826,
   "loss": 0,
   "analytic": 0.9395576926895817,
   "exact": 0.9515637536894094,
   "ci": [
-   0.949866767285232,
-   0.9525469841555573
+   0.9500794907534738,
+   0.952754248206096
   ]
  },
  {
@@ -823,16 +823,16 @@
   "policy": "version",
   "gran": "meta",
   "trials": 100000,
-  "trialsReview": 99382,
-  "trialsAnyEdit": 99997,
-  "metaBytes": 13340441,
-  "sends": 848970,
+  "trialsReview": 99355,
+  "trialsAnyEdit": 99993,
+  "metaBytes": 13320582,
+  "sends": 847826,
   "loss": 0,
   "analytic": 0.9938491861040455,
   "exact": 0.9938491861040455,
   "ci": [
-   0.993314662883667,
-   0.99429636395914
+   0.9930342479504002,
+   0.9940368028412773
   ]
  },
  {
@@ -842,16 +842,16 @@
   "policy": "mv",
   "gran": "meta",
   "trials": 100000,
-  "trialsReview": 99382,
-  "trialsAnyEdit": 99997,
-  "metaBytes": 7790488,
-  "sends": 848970,
+  "trialsReview": 99355,
+  "trialsAnyEdit": 99993,
+  "metaBytes": 7788608,
+  "sends": 847826,
   "loss": 0,
   "analytic": 0.9938491861040455,
   "exact": 0.9938491861040455,
   "ci": [
-   0.993314662883667,
-   0.99429636395914
+   0.9930342479504002,
+   0.9940368028412773
   ]
  }
 ]

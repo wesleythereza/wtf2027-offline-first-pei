@@ -76,21 +76,29 @@ async function trial(scen, n, rep, ports) {
     while (cyc) { await call(ap, '/', { down: false }); await sleep(r(...F.cycles.up)); if (!cyc) break; await call(ap, '/', { down: true }); await sleep(r(...F.cycles.down)); }
     await call(ap, '/', { down: false }); })();
   const q = { ...F.q(n), server: `http://${HOST}:${ports.pp}` };
-  let result; let restoredAt = null; let kills = 0; const killAt = []; const killAlive = [];
+  let result; let restoredAt = null; let kills = 0; const killAt = []; const killAlive = []; const killLog = []; let reconnect = null;
   if (F.offline) {
     const p = command(q); await sleep(F.hold); await call(ap, '/', { down: false, ...F.faults }); restoredAt = Date.now(); result = await p;
   } else if (F.drainKill) {
     await call(ap, '/', { down: true });                       // grava offline
     command(q).catch(() => {});
     await sleep(+(args['record-wait'] || 30000));               // tempo para terminar as gravações locais
+    // linha de base ANTES de religar a rede (correção pedida no parecer: antes, a base era lida depois da reconexão,
+    // e uma drenagem rápida podia terminar antes da leitura)
+    const base0 = await call(sp, '/stats'); reconnect = { t: Date.now(), distinct: base0.distinct - before.distinct, recordsIn: base0.recordsIn - before.recordsIn };
     await call(ap, '/', { down: false, ...F.faults });
     for (let k = 0; k < F.kills; k++) {
+      const t0 = Date.now();
       if (k > 0) command({ scenario: 'resume', server: q.server }).catch(() => {});
-      const cur = await call(sp, '/stats'); const started = await waitDrainStarted(sp, cur.distinct);
-      if (started === null) { killAt.push(null); killAlive.push(alive()); continue; }   // nada mais a drenar
+      const cur = k === 0 ? base0 : await call(sp, '/stats'); const started = await waitDrainStarted(sp, cur.distinct);
+      // registro de cada tentativa: alvo atingido, ou motivo de não disparar
+      if (started === null) { const st = await call(sp, '/stats'); killLog.push({ k, status: 'not-fired', reason: 'no-new-distinct-in-window', windowMs: 20000, tStart: t0, distinctNow: st.distinct - before.distinct, alive: alive() }); killAt.push(null); killAlive.push(false); continue; }
       await sleep(50 + Math.random() * 250);
-      const at = await call(sp, '/stats'); killAt.push(at.distinct - before.distinct); killAlive.push(alive());
-      forceStop(); kills++; await sleep(500);
+      const at = await call(sp, '/stats'); const al = alive();
+      killAt.push(at.distinct - before.distinct); killAlive.push(al);
+      forceStop(); kills++;
+      killLog.push({ k, status: al ? 'killed-alive' : 'killed-not-running', tStart: t0, tKill: Date.now(), distinctAtKill: at.distinct - before.distinct, recordsInAtKill: at.recordsIn - before.recordsIn });
+      await sleep(500);
     }
     result = await command({ scenario: 'resume', server: q.server });
   } else if (F.kills) {
@@ -105,7 +113,7 @@ async function trial(scen, n, rep, ports) {
   const st = await call(sp, '/stats'); const ids = new Set(await call(sp, '/ids'));
   const px = await call(ap, '/');   // GET na porta administrativa: configuração e contadores de falhas injetadas
   const lost = result.gtIds.filter(id => !ids.has(id)).length;
-  const rec = { scenario: scen, variant: 'queue-proposed', platform: 'android', n, rep, model: result.model, manufacturer: result.manufacturer, os: result.os,
+  const rec = { status: 'completed', scenario: scen, variant: 'queue-proposed', platform: 'android', n, rep, model: result.model, manufacturer: result.manufacturer, os: result.os,
     started: result.started, lost, duplicates: (st.rows - st.distinct) - (before.rows - before.distinct), outOfOrder: st.outOfOrder - before.outOfOrder,
     pendingAtEnd: result.pendingAtEnd, kills, latP50: result.latP50, latP95: result.latP95, latP99: result.latP99, latN: result.latN,
     drainMs: result.drainMs, drainAfterRestoreMs: restoredAt ? doneAt - restoredAt : null, faults: F.faults,
@@ -113,8 +121,9 @@ async function trial(scen, n, rep, ports) {
     // (sem a chave UNIQUE, cada um deles seria uma duplicata)
     requests: st.requests - before.requests, recordsIn: st.recordsIn - before.recordsIn,
     redelivered: (st.recordsIn - before.recordsIn) - (st.distinct - before.distinct),
-    injected: px && px.injected ? px.injected : null, killAt, killAlive,
-    effectiveKills: killAlive.filter(Boolean).length };
+    injected: px && px.injected ? px.injected : null, killAt, killAlive, killLog, reconnect,
+    // efetivo = encerramento de fato disparado (killAt não nulo) com o processo vivo (corrigido: antes contava só killAlive)
+    effectiveKills: killAt.filter((a, i) => a !== null && killAlive[i]).length };
   fs.appendFileSync(OUT, JSON.stringify(rec) + '\n');
   console.error(`${scen} n=${n} rep=${rep} gravados=${rec.started} perdidos=${lost} duplicatas=${rec.duplicates} reentregues=${rec.redelivered} p95=${rec.latP95 == null ? "-" : rec.latP95.toFixed(2) + "ms"}` + (killAt.length ? ` mortes_em=${killAt.join('/')} vivas=${killAlive.filter(Boolean).length}/${killAlive.length}` : ''));
 }
@@ -131,7 +140,8 @@ async function trial(scen, n, rep, ports) {
     const db = path.join(BENCH, 'tmp', `android-${scen}-${n}-${rep}-${Date.now()}.db`); fs.mkdirSync(path.dirname(db), { recursive: true });
     const server = await start('server.js', [`--port=${ports.sp}`, `--db=${db}`, '--mode=dedup']);
     const proxy = await start('proxy.js', [`--port=${ports.pp}`, `--target=${ports.sp}`, `--admin=${ports.ap}`, `--seed=${rep + 1}`]);
-    try { await trial(scen, n, rep, ports); } catch (e) { console.error('ensaio falhou:', e.message); }
+    try { await trial(scen, n, rep, ports); }
+    catch (e) { console.error('ensaio falhou:', e.message); fs.appendFileSync(OUT, JSON.stringify({ scenario: scen, n, rep, status: 'failed', reason: String(e.message), t: Date.now() }) + '\n'); }
     server.kill(); proxy.kill(); await Promise.all([exited(server), exited(proxy)]); done++;
   }
   console.error(`concluído: ${done} ensaios em ${mmss(Date.now() - t0)}`);

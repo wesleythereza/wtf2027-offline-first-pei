@@ -10,6 +10,7 @@ V = {}
 f1 = lambda x: f'{x:.1f}'
 f2 = lambda x: f'{x:.2f}'
 pct = lambda a, b, d=1: f'{100 * a / b:.{d}f}'
+ub0 = lambda n: 1 - 0.05 ** (1 / n)   # limite superior unilateral exato de 95% com zero eventos em n (Clopper–Pearson)
 th = lambda n: f'{n:,}'
 
 # ---- ERI-GO (valores publicados, ramo congelado) ----
@@ -31,8 +32,8 @@ for i, c in enumerate(sorted(sig, key=lambda c: c['scen'] + c['param'])):
     V[f'E0_S{i}_MED'] = f"{c['medV2']:.3f}"
 z = e0['zeros'][0]
 V['E0_ZERO_RUNS'] = z['runs']; V['E0_ZERO_RECORDS'] = th(z['records'])
-V['E0_ZERO_UB_REC'] = f"{100 * z['lost_ci_per_record'][1]:.3f}"
-V['E0_ZERO_UB_RUN'] = f"{100 * z['run_ci'][1]:.1f}"
+V['E0_ZERO_UB_REC'] = f"{100 * ub0(z['records']):.4f}"
+V['E0_ZERO_UB_RUN'] = f"{100 * ub0(z['runs']):.1f}"
 
 # ---- E1: S6 com cinco políticas ----
 s6 = J('results_ext/e1/s6_5pol.json')
@@ -108,7 +109,7 @@ for log in sorted(glob.glob(f'{R}/spec/results/x*.log')):
     V[f'TLCX_{m}_OK'] = 'no violation' if 'No error has been found' in t else ('violation' if 'violated' in t else 'unfinished')
     if V[f'TLCX_{m}_OK'] == 'unfinished':   # busca interrompida: relatar a profundidade alcançada, sem chamar de exaustiva
         lv = re.findall(r'Progress\((\d+)\)', t)
-        V[f'TLCX_{m}_OK'] = f"no violation up to depth {int(lv[-1]) - 1} (incomplete)" if lv else 'unfinished'
+        V[f'TLCX_{m}_OK'] = f"stopped while exploring depth {int(lv[-1])}; no violation found (incomplete)" if lv else 'unfinished'
     mi = re.search(r'Invariant (\w+) is violated', t) or re.search(r'Temporal property (\w+) was violated', t)
     if mi:
         V[f'TLCX_{m}_INV'] = mi.group(1)
@@ -150,8 +151,8 @@ if os.path.exists(f'{R}/results_ext/e2b/e2b_summary.json'):
     e2 = J('results_ext/e2b/e2b_summary.json'); i = e2['integrity']
     V['E2B_TRIALS'] = i['trials']; V['E2B_RECORDS'] = th(i['records']); V['E2B_LOST'] = i['lost']; V['E2B_DUP'] = i['duplicates']
     V['E2B_KILLS'] = i['kills']; V['E2B_UNFINISHED'] = i['unfinished']
-    V['E2B_UB_REC'] = f"{100 * i['ub_record']:.3f}" if i['ub_record'] is not None else 'n/a'
-    V['E2B_UB_TRIAL'] = f"{100 * i['ub_trial']:.1f}"
+    V['E2B_UB_REC'] = f"{100 * ub0(i['records']):.4f}" if i['lost'] + i['duplicates'] == 0 else 'n/a'
+    V['E2B_UB_TRIAL'] = f"{100 * ub0(i['trials']):.1f}"
     for pt in ('P1', 'P2', 'P3'):
         c = e2['control'][pt]; V[f'E2B_CTRL_{pt}'] = f"{c['trials_dup']}/{c['trials']}"; V[f'E2B_CTRL_{pt}_DUPS'] = th(c['dups'])
     V['E2B_COST_N'] = e2['costs_n']; V['E2B_COST_SIG'] = e2['costs_sig_holm']
@@ -161,27 +162,59 @@ if os.path.exists(f'{R}/results_ext/e2b/e2b_summary.json'):
         V['E2B_LAT_HL_MIN'] = f"{min(c['hl'] for c in sig):.3f}"; V['E2B_LAT_HL_MAX'] = f"{max(c['hl'] for c in sig):.3f}"
 
 
-# ---- E2 no emulador (Android 14, API 34): app real, fora de H6.1/H6.2 (ver PREREG) ----
+# ---- E2 no emulador (Android 14, API 34): app real, outbox de registros; fora de H6.1/H6.2 (ver PREREG) ----
 EMU = [f'{R}/field/runs/emulador-pixel8-api34-r2/raw.jsonl', f'{R}/field/runs/emulador-pixel8-api34-r3/raw.jsonl']
 if all(os.path.exists(f) for f in EMU):
     rows = [json.loads(l) for f in EMU for l in open(f) if l.strip()]
+    main = [r for r in rows if r['scenario'] != 'S5K']            # S2, S3, S4, S5D; o S5K (morte na gravação) é relatado à parte
     r3 = [r for r in rows if 'redelivered' in r]
     eff = lambda r: [(a, r['started']) for a, al in zip(r.get('killAt', []), r.get('killAlive', [])) if a is not None and al]
-    kd = [x for r in rows if r['scenario'] == 'S5D' for x in eff(r)]
-    kw = [r for r in rows if r['scenario'] == 'S5K']
-    rec = sum(r['started'] for r in rows)
-    V['EMU_TRIALS'] = len(rows); V['EMU_RECORDS'] = th(rec)
+    d5 = [r for r in rows if r['scenario'] == 'S5D']; kd = [x for r in d5 for x in eff(r)]; kw = [r for r in rows if r['scenario'] == 'S5K']
+    rec = sum(r['started'] for r in main)
+    V['EMU_TRIALS'] = len(main); V['EMU_RECORDS'] = th(rec)
     V['EMU_LOST'] = sum(r['lost'] for r in rows); V['EMU_DUP'] = sum(r['duplicates'] for r in rows); V['EMU_PEND'] = sum(r['pendingAtEnd'] for r in rows)
-    V['EMU_UB_REC'] = f"{100 * (1 - 0.05 ** (1 / rec)):.4f}"
-    V['EMU_KILLS_DRAIN'] = len(kd); V['EMU_UB_KILL'] = f"{100 * (1 - 0.05 ** (1 / len(kd))):.2f}"
-    fr = sorted(a / n for a, n in kd); V['EMU_KILL_FRAC_MED'] = f"{100 * fr[len(fr) // 2]:.0f}"; V['EMU_KILL_FRAC_MAX'] = f"{100 * fr[-1]:.0f}"
-    V['EMU_S5D_TRIALS'] = sum(1 for r in rows if r['scenario'] == 'S5D')
-    V['EMU_S5D_NOKILL'] = sum(1 for r in rows if r['scenario'] == 'S5D' and not eff(r))
-    V['EMU_S5D_MISSING'] = 200 - V['EMU_S5D_TRIALS']
-    V['EMU_KILLS_WRITE'] = len(kw)
+    V['EMU_OOO'] = sum(r['outOfOrder'] for r in rows)
+    V['EMU_UB_REC'] = f"{100 * ub0(rec):.4f}"; V['EMU_UB_TRIAL'] = f"{100 * ub0(len(main)):.1f}"
+    V['EMU_S5D_PLANNED'] = 200; V['EMU_S5D_TRIALS'] = len(d5); V['EMU_S5D_MISSING'] = 200 - len(d5)
+    V['EMU_S5D_NOKILL'] = sum(1 for r in d5 if not eff(r)); V['EMU_S5D_KILLED'] = sum(1 for r in d5 if eff(r))
+    V['EMU_KILLS_DRAIN'] = len(kd); V['EMU_UB_KILL'] = f"{100 * ub0(len(kd)):.2f}"; V['EMU_UB_KTRIAL'] = f"{100 * ub0(V['EMU_S5D_KILLED']):.1f}"
+    fr = sorted(a / n for a, n in kd); V['EMU_KILL_FRAC_MIN'] = f"{100 * fr[0]:.0f}"; V['EMU_KILL_FRAC_MED'] = f"{100 * fr[len(fr) // 2]:.0f}"; V['EMU_KILL_FRAC_MAX'] = f"{100 * fr[-1]:.0f}"
+    V['EMU_KILLS_WRITE'] = len(kw); V['EMU_S5K_RECORDS'] = th(sum(r['started'] for r in kw)); V['EMU_UB_WKILL'] = f"{100 * ub0(len(kw)):.0f}"
     V['EMU_REDELIV'] = th(sum(r['redelivered'] for r in r3)); V['EMU_REDELIV_TRIALS'] = f"{sum(1 for r in r3 if r['redelivered'] > 0)}/{len(r3)}"
-    V['EMU_RESP_DROPS'] = th(sum((r['injected'] or {}).get('respDrop', 0) for r in r3))
+    V['EMU_REDELIV_S4'] = th(sum(r['redelivered'] for r in r3 if r['scenario'] == 'S4')); V['EMU_REDELIV_S5D'] = th(sum(r['redelivered'] for r in r3 if r['scenario'] == 'S5D'))
+    inj = lambda k: sum((r['injected'] or {}).get(k, 0) for r in r3)
+    V['EMU_RESP_DROPS'] = th(inj('respDrop')); V['EMU_REQ_DROPS'] = th(inj('reqDrop')); V['EMU_REQ_DOWN'] = th(inj('reqDown')); V['EMU_FWD'] = th(inj('forwarded'))
     V['EMU_S4_TRIALS'] = sum(1 for r in rows if r['scenario'] == 'S4')
 
+# ---- pareceres pré-submissão: ablações do modelo, cerca, MV, E1 pareada, E6 por número de metas ----
+fz = J('results_ext/fence/test_fence.json')
+V['FENCE_OK'] = 'all six checks pass' if all(x['ok'] for x in fz) else 'a check FAILED'
+pe = J('results_ext/e1/e1_paired.json')
+for d in ('0.0', '0.3'):
+    for g in ('single', 'batch'):
+        x = pe[f'drop{d}_{g}']; k = f"PAIR_{int(float(d) * 100)}_{g.upper()}"
+        V[k + '_EQ'] = f"{x['equal']}/{x['pairs']}"; V[k + '_LESS'] = x['mv_less']; V[k + '_MORE'] = x['mv_more']
+        V[k + '_MEAN'] = f"{x['mean']:.2f}"; V[k + '_CI'] = f"[{x['ci_mean'][0]:.2f}, {x['ci_mean'][1]:.2f}]"
+e1s = J('results_ext/e1/e1_summary.json')
+for d in ('0.0', '0.3'):
+    h = e1s[f'h54_drop{d}_single']; V[f"H54_{int(float(d) * 100)}_SINGLE_CI"] = f"[{h['ci'][0]:.2f}, {h['ci'][1]:.2f}]"
+eg = J('results_ext/e6/e6_goals.json')
+for r in eg['rows']:
+    pk = {0.01: 'P1', 0.05: 'P5', 0.1: 'P10'}[r['p']]
+    V[f"E6G_G{r['G']}_K{r['k']}_{pk}_VERM"] = f"{100 * r['verm']:.1f}"; V[f"E6G_G{r['G']}_K{r['k']}_{pk}_VERC"] = f"{100 * r['verc']:.1f}"
+    V[f"E6G_G{r['G']}_K{r['k']}_{pk}_COND"] = f"{100 * r['verm_cond']:.1f}"
+for G, v in eg['pmax_10pct_k2'].items(): V[f'E6G_PMAX_G{G}'] = f"{v:.3f}"
+sw = J('results_ext/e6/e6_sweep_checked.json')
+x = next(r for r in sw if r['p'] == 0.05 and r['k'] == 2 and r['policy'] == 'version' and r['gran'] == 'meta')
+V['E6_COND_K2_SIM'] = f"{100 * x['trialsReview'] / x['trialsAnyEdit']:.1f}"
+vc = {(r['p'], r['k']): r for r in sw if r['policy'] == 'version' and r['gran'] == 'field'}
+vm = {(r['p'], r['k']): r for r in sw if r['policy'] == 'version' and r['gran'] == 'meta'}
+gap = lambda k: [vm[(p, k)]['trialsReview'] - vc[(p, k)]['trialsReview'] for p in (0.01, 0.05, 0.1, 0.2, 0.5)]
+mono = lambda g: all(b > a for a, b in zip(g, g[1:]))
+V['E6_GAP_MONO_K2'] = 'grows' if mono(gap(2)) else 'does not grow monotonically'
+V['E6_GAP_NONMONO_KS'] = ' and '.join(f'k = {k}' for k in (2, 3, 4) if not mono(gap(k))) or 'no team size'
+
+pr = open(f'{R}/PREREG.md').read().split('## Desvios', 1)[1]
+V['PREREG_DEVS'] = sum(1 for l in pr.splitlines() if l.startswith('- ') and not l.startswith('- Nota'))
 json.dump(V, open(f'{R}/paper/wtf2027/values.json', 'w'), indent=1, sort_keys=True)
 print(f'{len(V)} valores gravados em paper/wtf2027/values.json')

@@ -43,3 +43,10 @@ Todas as referências abaixo tiveram DOI ou URL conferidos em 21/12/2026. As mar
 - Cooper, J. O., Heron, T. E. e Heward, W. L. (2020). *Applied Behavior Analysis*. 3. ed. Pearson. **(ERI-GO)**
 - Cunha, M. X. C. e Carvalho, L. T. (2024). ABC Autismo Frutas. *SBIE 2024*, p. 937–950. DOI: 10.5753/sbie.2024.242598. **(ERI-GO)**
 - CGI.br (2026). *TIC Educação 2025: principais resultados*. NIC.br. **(ERI-GO)** — conectividade das escolas brasileiras.
+
+## Atualização de 22/12/2026 (pareceres pré-submissão)
+
+- **Lee, C., Park, S. J., Kejriwal, A., Matsushita, S. e Ousterhout, J. (2015).** Implementing linearizability at large scale and low latency. SOSP 2015, pp. 71–86. DOI 10.1145/2815400.2815416 — conferido (dblp, ACM). RIFL: mesma regra de coleta por marca (menor sequência sem resposta) e recusa de retransmissões antigas.
+- **Andreakis (2026)**: título corrigido para "...from a Commit Log" (conferido no arXiv).
+- **Herrera et al. (2026)**: retirado do artigo; o DOI 10.3390/fi18040180 não foi confirmado nesta conferência.
+- **Köhler et al. (2025)**: ConLoc confirmado como artigo de periódico apresentado no FSE 2025 (journal-first); DOI da TSE mantido como estava.

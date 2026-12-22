@@ -19,12 +19,17 @@ TLC2 versão 2026.12.16 (rev 7c00e6c). SHA-256 do `tla2tools.jar` em `results/tl
 | m3 | 2 | 2 | 2 | 2 | não | as demais invariantes valem (sem NoFalseConflict) | 166.567 | 20 |
 | m4 | 2 | 3 | 3 | 3 | sim | todas as invariantes valem | 1.097.947 | 26 |
 | m5 | 3 | 2 | 2 | 2 | sim | todas as invariantes valem | 8.695.431 | 25 |
+| m6 | 2 | 2 | 2 | 2 | não; regra só de encadeamento (`Check = "chain"`) | **NoDoubleApply violada** (4 estados) | — | — |
+| m7 | 2 | 2 | 2 | 2 | não; regra só de versão-base (`Check = "base"`) | **NoSelfConflict violada** (5 estados) | — | — |
+| m8 | 2 | 2 | 2 | 2 | como m7, sem `NoSelfConflict` | `NoDoubleApply` vale | 192.376 | 20 |
+
+Ablação (22/12/2026, pedida no parecer pré-submissão): quem impede a aplicação dupla é a verificação da versão-base no início da cadeia; o encadeamento evita que a segunda edição offline de um dispositivo conflite com a primeira (`NoSelfConflict`). As edições encadeadas herdam a proteção da primeira da cadeia.
 
 **Contraexemplo de m2** (`results/m2_sem_memoria_d2e2.log`):
 
 1. `prof` cria uma edição.
 2. O servidor aplica a edição (versão 1), mas a resposta se perde.
-3. `prof` reenvia a mesma edição. O encadeamento não confere mais, porque o `lastOp` agora é a própria edição, e o servidor abre um conflito contra a escrita do próprio dispositivo.
+3. `prof` reenvia a mesma edição. Ela é a primeira da cadeia (sem `prevOpId`) e leva a versão-base 0, que não confere mais com a versão 1, e o servidor abre um conflito contra a escrita do próprio dispositivo. (Correção de 22/12/2026: a versão anterior deste texto atribuía a recusa ao encadeamento.)
 
 É o mesmo caminho medido na ablação de S7 (`audit/AUDIT.md`, achado A1). Confirma H7.2 do `PREREG.md`.
 
@@ -48,7 +53,7 @@ TLA2TOOLS=/caminho/tla2tools.jar ./run_tlc.sh   # ≈ 4 min; m5 domina o tempo
 
 ## Modelo estendido (`SyncPEIx.tla`, 21/12/2026)
 
-`SyncPEI.tla` continua inalterado (modelos m1–m5). `SyncPEIx.tla` separa envio, processamento e resposta; admite requisições com uma operação ou com a fila inteira (`Batch`); perda de requisição; cópias atrasadas de requisições (`MaxDup`); e coleta da memória de opIds (`Gc`): `none` (sem limite), `ack` (apaga o memo abaixo da marca d'água informada pelo dispositivo) e `watermark` (apaga e passa a descartar, sem avaliar, operações abaixo da marca). `FairSpec` acrescenta equidade fraca para verificar vivacidade (`Drained`, `AllAcked`, `ConflictsClose`).
+`SyncPEI.tla` ganhou em 22/12/2026 a constante `Check` (regra de aplicação) e a invariante `NoSelfConflict`; m1–m5 foram reexecutados com `Check = "both"` e deram os mesmos números de estados. `SyncPEIx.tla` separa envio, processamento e resposta; admite requisições com uma operação ou com a fila inteira (`Batch`); perda de requisição; cópias atrasadas de requisições (`MaxDup`); e coleta da memória de opIds (`Gc`): `none` (sem limite), `ack` (apaga o memo abaixo da marca d'água informada pelo dispositivo) e `watermark` (apaga e passa a descartar, sem avaliar, operações abaixo da marca). `FairSpec` acrescenta equidade fraca para verificar vivacidade (`Drained`, `AllAcked`, `ConflictsClose`).
 
 ```bash
 TLA2TOOLS=/caminho/tla2tools.jar ./run_tlcx.sh            # todos os modelos de cfgx/
@@ -61,7 +66,8 @@ TLA2TOOLS=/caminho/tla2tools.jar ./run_tlcx.sh            # todos os modelos de 
 | x4 | coleta com cerca por marca d'água | sem violação; `MemoBounded` |
 | x5 | lote sem memória | viola `NoFalseConflict` |
 | x6 | vivacidade com equidade | sem violação |
-| x7, x8 | x4 com 3 dispositivos / 3 edições (uma perda) | sem violação |
+| x7 | x4 com 3 dispositivos (uma perda) | **parcial**: interrompido após 40 min explorando a profundidade 26; nenhuma violação nos 123.332.154 estados distintos explorados |
+| x8 | x4 com 3 edições por dispositivo (uma perda) | sem violação (68.290.557 estados) |
 | x9 | controle de vivacidade: uma só leitura do revisor | viola `ConflictsClose` |
 
 ## Validação de traços (`trace/`)
