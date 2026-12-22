@@ -102,7 +102,9 @@ async function runTrial(cfg, t) {
   const round1 = new Set(devs.flatMap(d => d.generated));
   // sincronização concorrente + revisor atuando durante a chegada de novas edições
   let syncing = true; const rev = { attempts: 0, sends: 0, stale: 0, resolved: 0, replayResolved: 0, replayStale: 0, lostResponses: 0 }; let resSeq = 0;
-  let reviewerGo = !THIRD; const seen = {};   // valores que o revisor viu (campos atuais e alternativas) ao decidir, por campo
+  // valores que o revisor viu (campos atuais e alternativas) ao decidir, por campo: em qualquer tentativa (seen) e só nas
+  // resoluções aceitas (seenAcc; v8, parecer da v7, G-C)
+  let reviewerGo = !THIRD; const seen = {}, seenAcc = {}; const add = (o, f, v) => (o[f] = o[f] || new Set()).add(v);
   const reviewer = (async () => {
     while (!reviewerGo) await sleep(10);
     for (;;) {
@@ -112,8 +114,8 @@ async function runTrial(cfg, t) {
       for (const [unit, u] of open) {
         await sleep(rand() * 40);
         const decisions = {}; for (const a of u.conflict.alternatives) decisions[a.field] = a.value; // decisão: última alternativa por campo
-        for (const [f, v] of Object.entries(u.fields)) (seen[f] = seen[f] || new Set()).add(v);
-        for (const a of u.conflict.alternatives) (seen[a.field] = seen[a.field] || new Set()).add(a.value);
+        const viewed = [...Object.entries(u.fields), ...u.conflict.alternatives.map(a => [a.field, a.value])];
+        for (const [f, v] of viewed) add(seen, f, v);
         const body = { resolutionId: `rev-${resSeq++}`, unit, conflictId: u.conflict.id, rev: u.conflict.rev, decisions };
         rev.attempts++;
         for (let tries = 0; tries < 20; tries++) {           // mesma resolução reenviada até obter resposta
@@ -122,6 +124,7 @@ async function runTrial(cfg, t) {
             const r = await call(pp, '/pei/resolve', body);
             if (r.body.replay) { if (r.status === 409) rev.replayStale++; else rev.replayResolved++; }
             else if (r.status === 409) rev.stale++; else rev.resolved++;
+            if (r.status !== 409) for (const [f, v] of viewed) add(seenAcc, f, v);
             break;
           } catch { rev.lostResponses++; await sleep(20); }
         }
@@ -131,7 +134,7 @@ async function runTrial(cfg, t) {
   })();
   await Promise.all(devs.map(d => d.sync()));
   // terceiro passo (THIRD): edição ordinária sobre cada meta com conflito aberto, antes de o revisor atuar
-  let thirdMetas = 0, thirdEdits = 0, thirdApplied = 0; let coord = null;
+  let thirdMetas = 0, thirdEdits = 0, thirdApplied = 0; let coord = null; const coordField = {};
   if (THIRD) {
     coord = mkDevice('coord', pp, mulberry32(hashSeed('coord' + seed)), cfg.unit, seed); await coord.pull();
     const st = (await call(sp, '/pei/state')).body;
@@ -142,7 +145,7 @@ async function runTrial(cfg, t) {
       const by = f => devs.filter(d => (d.name + '|' + f) in finals).length;
       const want = { untouched: 0, one: 1, both: 2 }[THIRD];
       const f = fs_.find(x => by(x) === want); if (!f) continue;
-      const v = `coord-${meta}`; const op = coord.edit(f, v); finals['coord|' + f] = v; thirdEdits++;
+      const v = `coord-${meta}`; const op = coord.edit(f, v); finals['coord|' + f] = v; thirdEdits++; coordField[meta] = f;
       await coord.sync(); if (coord.results[op.opId]?.result === 'applied') thirdApplied++;
     }
   }
@@ -152,9 +155,13 @@ async function runTrial(cfg, t) {
   const midState = (await call(sp, '/pei/state')).body;
   const openAlt = new Set(); const midVal = {};
   for (const u of Object.values(midState.units)) { Object.assign(midVal, u.fields); if (u.conflict) for (const x of u.conflict.alternatives) openAlt.add(x.field + '|' + x.value); }
-  let finalLost = 0, finalLostCoord = 0;
+  let finalLost = 0, finalLostCoord = 0, keptState = 0, keptSeenAcc = 0, keptSeenAttempt = 0, lostTarget = 0, lostCollateral = 0;
   for (const [k, v] of Object.entries(finals)) { const f = k.split('|')[1];
-    if (!(midVal[f] === v || openAlt.has(f + '|' + v) || seen[f]?.has(v))) { finalLost++; if (k.startsWith('coord|')) finalLostCoord++; } }
+    if (midVal[f] === v || openAlt.has(f + '|' + v)) keptState++;
+    else if (seenAcc[f]?.has(v)) keptSeenAcc++;
+    else if (seen[f]?.has(v)) keptSeenAttempt++;
+    else { finalLost++; if (k.startsWith('coord|')) finalLostCoord++;
+      const cf = coordField[R.metaOf(f)]; if (cf === f) lostTarget++; else if (cf) lostCollateral++; } }
   // propagação: cada dispositivo atualiza sua réplica e edita uma unidade que passou por conflito
   const auditMid = (await call(sp, '/pei/audit')).body;
   const conflictUnits = [...new Set(auditMid.conflicts.map(c => c.unit))];
@@ -224,6 +231,7 @@ async function runTrial(cfg, t) {
     if (onlyP.length && onlyT.length) { metasMixed++; if (!a.conflicts.some(c => R.FIELDS.some(f => R.metaOf(f) === meta && R.unitOf(f, cfg.unit) === c.unit))) metasIncoherent++; }
   }
   return { ...cfg, trial: t, seed, generated: allGen.length, lostEdits, doubleApplied, versionGaps, notPreserved, conflicts: a.conflicts.length, falseConflicts,
+    keptState, keptSeenAcc, keptSeenAttempt, lostTarget, lostCollateral, coordField,
     editSends, editRetransmissions: editSends - okPosts, okPosts, finals: Object.keys(finals).length, finalLost, finalLostCoord, thirdMetas, thirdEdits, thirdApplied,
     client: CORE ? 'core' : 'ref', batch: BATCH_ALL ? 'all' : 'one', third: THIRD || null, legacySeeds: !!process.env.LEGACY_SEEDS, serverOpReplays, opsRecoveredFromMemo, resSends: rev.sends, resRetransmissions: rev.sends - rev.attempts, serverResReplays,
     opViolations: opMissing + doubleApplied, unitViolations: versionGaps, units: nUnits,

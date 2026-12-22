@@ -43,6 +43,15 @@ if ka:
     fr = sorted(a / n for a, n in ka)
     print(f"Fração já entregue no instante do encerramento: mín {fr[0]:.2f}, mediana {fr[len(fr)//2]:.2f}, máx {fr[-1]:.2f} (n={len(fr)})")
 nk = [r for r in rows if 'killAt' in r and r['killAt'] and all(a is None for a in r['killAt'])]
-if nk: print(f"Ensaios em que a drenagem não começou em 20 s após religar a rede (sem encerramento; contam só como integridade): {len(nk)}")
+if nk: print(f"Ensaios S5D sem nenhum encerramento disparado (contam só como integridade): {len(nk)}")
+# v8 (parecer da v7, A1): validade da queda, quando o roteiro a registra
+ov = [r for r in rows if r.get('outageValid') is not None]
+if ov:
+    bad = [r for r in ov if not r['outageValid']]
+    rd = [r['outage']['reqDown'] for r in ov]
+    fd = sorted(r['outage']['firstDeliveryAfterMs'] for r in ov if r['outage'].get('firstDeliveryAfterMs') is not None)
+    print(f"Ensaios com queda verificada (requisições recusadas e nada entregue antes de religar): {len(ov) - len(bad)} de {len(ov)}; recusadas por ensaio {min(rd)}–{max(rd)}"
+          + (f"; primeira entrega após religar: mediana {fd[len(fd) // 2] / 1000:.1f} s" if fd else ''))
+    for r in bad: print(f"  sem queda efetiva: {r['scenario']} n={r['n']} rep={r['rep']} ({r['outage']})")
 if failed: print(f"Ensaios que falharam no roteiro (linha de falha registrada): {len(failed)}")
 print("Aparelhos:", sorted({(r['model'], r['os']) for r in rows}))

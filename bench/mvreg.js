@@ -54,7 +54,13 @@ const valueOf = (state, field) => { const s = state[R.metaOf(field)]; return s.l
 const preserved = (state, field, v) => state[R.metaOf(field)].some(s => s.value[field] === v);
 const metaBytes = state => JSON.stringify(Object.values(state).flat().map(s => s.vv)).length;  // bytes de metadados (vetores)
 
-module.exports = { METAS, fieldsOf, newState, clone, join, joinMeta, write, resolve, inConflict, valueOf, preserved, metaBytes, dominates, vvKey, mergeVV };
+// interface comum com mvreg_field.js (v8): o estado deste módulo é indexado por meta
+const KEYS = METAS; const keysOf = meta => [meta];
+const resolveMeta = (state, meta, seenState, decision, reviewer) => resolve(state, meta, seenState[meta], decision, reviewer);
+const valuesOf = (state, field) => state[R.metaOf(field)].map(s => s.value[field]);
+const sibValue = (key, sibling, field) => (key === R.metaOf(field) ? sibling.value[field] : undefined);
+module.exports = { KIND: 'meta', KEYS, keysOf, resolveMeta, valuesOf, sibValue,
+  METAS, fieldsOf, newState, clone, join, joinMeta, write, resolve, inConflict, valueOf, preserved, metaBytes, dominates, vvKey, mergeVV };
 
 if (require.main === module) {
   // propriedades da junção em estados aleatórios: idempotência, comutatividade, associatividade

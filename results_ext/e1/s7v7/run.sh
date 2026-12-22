@@ -5,7 +5,7 @@
 # ver_ref_one_memo_third_untouched com 0% de perda; as linhas parciais de 30% foram descartadas e o restante roda
 # em arquivos *_d30.jsonl. Para caber no tempo, o cliente do núcleo e o terceiro passo (exceto 'untouched' da VER-M) rodam
 # só com 30% de respostas perdidas, e o terceiro passo com 100 ensaios por célula.
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../.."   # só funciona a partir de bench/runs/s7v7; esta cópia em results_ext é arquivo (rode bench/runs/s7v8/run.sh)
 O=runs/s7v7
 q1() { export PORT_BASE=12000 UNITS=meta TRIALS=200
   [ -s $O/ver_ref_one_memo.jsonl ] || IDEMS=1 DROPS=0 node pei_harness.js $O/ver_ref_one_memo.jsonl

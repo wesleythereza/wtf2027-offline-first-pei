@@ -3,8 +3,8 @@
 // não há memória de operações: reenviar o mesmo estado é idempotente por construção.
 const http = require('http');
 const { DatabaseSync } = require('node:sqlite');
-const MV = require('./mvreg');
 const args = Object.fromEntries(process.argv.slice(2).map(a => a.replace(/^--/, '').split('=')));
+const MV = require(args.reg === 'field' ? './mvreg_field' : './mvreg');   // v8: --reg=field, registrador por campo (controle)
 const db = new DatabaseSync(args.db);
 db.exec('PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;');
 db.exec(`CREATE TABLE IF NOT EXISTS state(k INTEGER PRIMARY KEY, json TEXT);

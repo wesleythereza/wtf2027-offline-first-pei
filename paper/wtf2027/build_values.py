@@ -109,7 +109,7 @@ for log in sorted(glob.glob(f'{R}/spec/results/x*.log')):
     V[f'TLCX_{m}_OK'] = 'no violation' if 'No error has been found' in t else ('violation' if 'violated' in t else 'unfinished')
     if V[f'TLCX_{m}_OK'] == 'unfinished':   # busca interrompida: relatar a profundidade alcançada, sem chamar de exaustiva
         lv = re.findall(r'Progress\((\d+)\)', t)
-        V[f'TLCX_{m}_OK'] = f"no violation up to depth {int(lv[-1])} (incomplete)" if lv else 'unfinished'
+        V[f'TLCX_{m}_OK'] = f"no violation; complete to depth {int(lv[-1]) - 1}, then stopped" if lv else 'unfinished'   # Progress(n): níveis < n completos
     mi = re.search(r'Invariant (\w+) is violated', t) or re.search(r'Temporal property (\w+) was violated', t)
     if mi:
         V[f'TLCX_{m}_INV'] = mi.group(1)
@@ -164,8 +164,11 @@ if os.path.exists(f'{R}/results_ext/e2b/e2b_summary.json'):
 
 # ---- E2 no emulador (Android 14, API 34): app real, outbox de registros; fora de H6.1/H6.2 (ver PREREG) ----
 EMU = [f'{R}/field/runs/emulador-pixel8-api34-r2/raw.jsonl', f'{R}/field/runs/emulador-pixel8-api34-r3/raw.jsonl']
+R4 = f'{R}/field/runs/emulador-pixel8-api34-r4/raw.jsonl'   # v8: S2 e S5D refeitos com o roteiro corrigido (A1)
 if all(os.path.exists(f) for f in EMU):
-    rows = [json.loads(l) for f in EMU for l in open(f) if l.strip()]
+    rows = [dict(json.loads(l), _run=('r2', 'r3')[i]) for i, f in enumerate(EMU) for l in open(f) if l.strip()]
+    rows4 = [dict(json.loads(l), _run='r4') for l in open(R4) if l.strip()] if os.path.exists(R4) else []
+    rows4 = [r for r in rows4 if r.get('status') == 'completed']
     main = [r for r in rows if r['scenario'] != 'S5K']            # S2, S3, S4, S5D; o S5K (morte na gravação) é relatado à parte
     r3 = [r for r in rows if 'redelivered' in r]
     eff = lambda r: [(a, r['started']) for a, al in zip(r.get('killAt', []), r.get('killAlive', [])) if a is not None and al]
@@ -191,6 +194,38 @@ if all(os.path.exists(f) for f in EMU):
     V['EMU_KILL_REQDOWN_MIN'] = min(r['injected']['reqDown'] for r in kk); V['EMU_KILL_REQDOWN_MAX'] = max(r['injected']['reqDown'] for r in kk)
     fw = sorted({r['injected']['forwarded'] for r in nk}); V['EMU_NOKILL_FWD'] = fw[0] if len(fw) == 1 else f"{fw[0]}–{fw[-1]}"
     V['EMU_NOKILL_LOST'] = sum(r['lost'] + r['pendingAtEnd'] for r in nk)
+    # v8 (parecer da v7, A1): ensaios sem queda efetiva por defeito do roteiro, e a rodada r4 com o roteiro corrigido
+    s2old = [r for r in rows if r['_run'] == 'r2' and r['scenario'] == 'S2']
+    V['EMU_S2_OLD'] = len(s2old); V['EMU_S2_OLD_DRAIN'] = f"{min(r['drainMs'] for r in s2old) / 1000:.1f}–{max(r['drainMs'] for r in s2old) / 1000:.1f}"
+    V['EMU_S5D_NOOUT'] = len(nk); V['EMU_NOOUT_TOTAL'] = len(s2old) + len(nk)
+    bat = lambda r: r['started'] / r['injected']['forwarded']
+    nb = sorted({round(bat(r)) for r in nk}); V['EMU_NOOUT_BATCH'] = nb[0] if len(nb) == 1 else f"{nb[0]}–{nb[-1]}"
+    V['EMU_RESUME_BATCH_MIN'] = f"{min(bat(r) for r in kk):.0f}"; V['EMU_RESUME_BATCH_MAX'] = f"{max(bat(r) for r in kk):.0f}"
+    if rows4:
+        V['EMU_R4_TRIALS'] = len(rows4); V['EMU_R4_VALID'] = sum(1 for r in rows4 if r.get('outageValid'))
+        V['EMU_R4_ALLVALID'] = 'all' if V['EMU_R4_VALID'] == len(rows4) else f"{V['EMU_R4_VALID']} of the"
+        V['EMU_R4_S2'] = sum(1 for r in rows4 if r['scenario'] == 'S2'); V['EMU_R4_S5D'] = sum(1 for r in rows4 if r['scenario'] == 'S5D')
+        V['EMU_R4_REQDOWN_MIN'] = min(r['outage']['reqDown'] for r in rows4); V['EMU_R4_REQDOWN_MAX'] = max(r['outage']['reqDown'] for r in rows4)
+        V['EMU_R4_LOST'] = sum(r['lost'] + r['duplicates'] + r['pendingAtEnd'] for r in rows4)
+        fd = sorted(r['outage']['firstDeliveryAfterMs'] for r in rows4 if r['outage'].get('firstDeliveryAfterMs') is not None)
+        V['EMU_R4_FIRST_MED'] = f"{fd[len(fd) // 2] / 1000:.1f}" if fd else '--'
+        V['EMU_R4_MISSING'] = (30 + 50) - len(rows4)
+    # totais com a r4 (substituem os da v7)
+    allr = rows + rows4
+    main = [r for r in allr if r['scenario'] != 'S5K']; rec = sum(r['started'] for r in main)
+    V['EMU_TRIALS'] = len(main); V['EMU_RECORDS'] = th(rec)
+    V['EMU_LOST'] = sum(r['lost'] for r in allr); V['EMU_DUP'] = sum(r['duplicates'] for r in allr); V['EMU_PEND'] = sum(r['pendingAtEnd'] for r in allr)
+    V['EMU_UB_REC'] = f"{100 * ub0(rec):.4f}"; V['EMU_UB_TRIAL'] = f"{100 * ub0(len(main)):.1f}"
+    d5a = [r for r in allr if r['scenario'] == 'S5D']; kda = [x for r in d5a for x in eff(r)]
+    V['EMU_S5D_KILLED'] = sum(1 for r in d5a if eff(r)); V['EMU_KILLS_DRAIN'] = len(kda)
+    V['EMU_UB_KILL'] = f"{100 * ub0(len(kda)):.2f}"; V['EMU_UB_KTRIAL'] = f"{100 * ub0(V['EMU_S5D_KILLED']):.1f}"
+    fr = sorted(a / n for a, n in kda); V['EMU_KILL_FRAC_MIN'] = f"{100 * fr[0]:.0f}"; V['EMU_KILL_FRAC_MED'] = f"{100 * fr[len(fr) // 2]:.0f}"; V['EMU_KILL_FRAC_MAX'] = f"{100 * fr[-1]:.0f}"
+    V['EMU_S5D_NOKILL_R4'] = sum(1 for r in rows4 if r['scenario'] == 'S5D' and not eff(r))
+    inst = [r for r in allr if 'redelivered' in r]
+    V['EMU_REDELIV'] = th(sum(r['redelivered'] for r in inst))
+    V['EMU_REDELIV_S4'] = th(sum(r['redelivered'] for r in inst if r['scenario'] == 'S4')); V['EMU_REDELIV_S5D'] = th(sum(r['redelivered'] for r in inst if r['scenario'] == 'S5D'))
+    inj = lambda k: sum((r.get('injected') or {}).get(k, 0) for r in inst)
+    V['EMU_RESP_DROPS'] = th(inj('respDrop')); V['EMU_REQ_DROPS'] = th(inj('reqDrop')); V['EMU_REQ_DOWN'] = th(inj('reqDown'))
 
 # ---- pareceres pré-submissão: ablações do modelo, cerca, MV, E1 pareada, E6 por número de metas ----
 fz = J('results_ext/fence/test_fence.json')
@@ -209,7 +244,7 @@ for r in eg['rows']:
     pk = {0.01: 'P1', 0.05: 'P5', 0.1: 'P10'}[r['p']]
     V[f"E6G_G{r['G']}_K{r['k']}_{pk}_VERM"] = f"{100 * r['verm']:.1f}"; V[f"E6G_G{r['G']}_K{r['k']}_{pk}_VERC"] = f"{100 * r['verc']:.1f}"
     V[f"E6G_G{r['G']}_K{r['k']}_{pk}_COND"] = f"{100 * r['verm_cond']:.1f}"
-for G, v in eg['pmax_10pct_k2'].items(): V[f'E6G_PMAX_G{G}'] = f"{v:.3f}"
+for G, v in eg['pmax_10pct_k2'].items(): V[f'E6G_PMAX_G{G}'] = f"{v:.4f}"
 sw = J('results_ext/e6/e6_sweep_checked.json')
 x = next(r for r in sw if r['p'] == 0.05 and r['k'] == 2 and r['policy'] == 'version' and r['gran'] == 'meta')
 V['E6_COND_K2_SIM'] = f"{100 * x['trialsReview'] / x['trialsAnyEdit']:.1f}"
@@ -222,7 +257,7 @@ V['E6_GAP_NONMONO_KS'] = ' and '.join(f'k = {k}' for k in (2, 3, 4) if not mono(
 
 # ---- v7: S7 refeito (bench/runs/s7v7): mesma carga em todas as linhas, estado final, cliente do núcleo, terceiro passo ----
 # Substitui as chaves S7_*, PAIR_* e H54_* calculadas acima a partir das rodadas anteriores.
-s7 = J('results_ext/e1/s7v7_summary.json')
+s7 = J('results_ext/e1/s7v8_summary.json')   # v8: substitui a rodada s7v7
 assert s7['seeds_paired'], 'as linhas do S7 v7 deveriam ter as mesmas sementes'
 for key, r in s7['rows'].items():
     k = f'S7_{key}'
@@ -236,6 +271,8 @@ for key, r in s7['rows'].items():
     V[k + '_PROP'] = f"{r['propApplied']}/{r['propTried']}"
     V[k + '_CONV'] = f"{r['converged']}/{r['trials']}"
     V[k + '_DBL'] = r['dbl']
+    V[k + '_RECV'] = f"{r['recvLost']}/{th(r['recvN'])}"
+    V[k + '_KSTATE'] = th(r['keptState']); V[k + '_KACC'] = th(r['keptSeenAcc']); V[k + '_KATT'] = r['keptSeenAttempt']
 for d in ('0.0', '0.3'):
     for g in ('single', 'batch', 'core_single', 'core_batch'):
         if f'drop{d}_{g}' not in s7['h54']: continue
@@ -247,9 +284,15 @@ for d in ('0.0', '0.3'):
         V[f'PAIR_{kk}_MEAN'] = f"{q['mean']:.2f}"; V[f'PAIR_{kk}_CI'] = f"[{q['ci_mean'][0]:.2f}, {q['ci_mean'][1]:.2f}]"
 for key, r in s7['third'].items():
     k = f'T3_{key}'.upper()
+    if key.endswith('_distinct'): V[k + '_EDITED'] = r['seedsEdited']; V[k + '_CONF'] = r['seedsWithConflict']; continue
     V[k + '_N'] = r['trials']; V[k + '_CONF'] = r['trialsWithConflict']; V[k + '_EDITED'] = r['trialsEdited']; V[k + '_EDITS'] = r['edits']
     V[k + '_FLOST'] = r['finalLost']; V[k + '_FN'] = r['finalN']; V[k + '_TLOST'] = r['trialsLost']; V[k + '_RECV'] = r['recvLost']
-    V[k + '_ATT'] = f2(r['attMean']); V[k + '_OPEN'] = r['openAtEnd']; V[k + '_COORD'] = r['lostCoord']
+    V[k + '_ATT'] = f2(r['attMean']); V[k + '_OPEN'] = r['openAtEnd']; V[k + '_COORD'] = r['lostCoord'] if 'lostCoord' in r else None
+    V[k + '_TARGET'] = r.get('lostTarget'); V[k + '_COLL'] = r.get('lostCollateral')
+for pol in ('MV', 'MF', 'VS'):
+    for x, y in (('TARGET', 'lostTarget'), ('COLL', 'lostCollateral'), ('KACC', 'keptSeenAcc'), ('KATT', 'keptSeenAttempt'), ('KSTATE', 'keptState'), ('RECV', 'recvLost')):
+        V[f'T3_{pol}_30_{x}_ALL'] = sum(s7['third'][f'{pol}_{v}_30'][y] for v in ('untouched', 'one', 'both'))
+V['T3_MF_30_FLOST_ALL'] = sum(s7['third'][f'MF_{v}_30']['finalLost'] for v in ('untouched', 'one', 'both'))
 V['T3_MV_30_FLOST_ALL'] = sum(s7['third'][f'MV_{v}_30']['finalLost'] for v in ('untouched', 'one', 'both'))
 V['T3_MV_30_EDITED_ALL'] = sum(s7['third'][f'MV_{v}_30']['trialsEdited'] for v in ('untouched', 'one', 'both'))
 V['T3_MV_30_TLOST_ALL'] = sum(s7['third'][f'MV_{v}_30']['trialsLost'] for v in ('untouched', 'one', 'both'))

@@ -2,27 +2,31 @@
 
 Atualizado em 21/12/2026. Cada linha remete ao arquivo que gera o número. Tabelas completas: `e0/e0_tabelas.md`, `e1/e1_tabelas.md`, `e6/e6_tabela.md`, `../spec/README.md`.
 
-## Atualização de 22/12/2026 (artigo v7)
+## Atualização de 22/12/2026 (artigo v8)
 
-O S7 foi refeito (`bench/runs/s7v7/`, análise `bench/e1_s7v7.py`, tabelas `e1/s7v7_tabelas.md`): mesma carga por ensaio em todas as linhas (a linha sem memória da ERI-GO usava outra semente), critério de estado final além do de recebimento, cliente do PEI do núcleo (`CLIENT=core`) e um terceiro passo com edição ordinária sobre meta em conflito. Com 30% de respostas perdidas: nenhuma linha perdeu edição por nenhum dos critérios (0/860 valores finais); VER-M sem memória teve conflito falso em 140/200 ensaios; o cliente do núcleo teve 1,71 tentativas de revisão por ensaio contra 1,76 do cliente de referência; H5.4 continua não refutada pelo critério registrado (HL −1,00, IC [−1,00; 0,00]) e, pareada, o MV-M precisou de menos tentativas em 98 de 200 ensaios e de mais em 0. Terceiro passo: o MV-M descartou sem revisão 475 valores concorrentes, em todos os 204 ensaios em que houve a edição ordinária; a VER-M não descartou nenhum. Os números da tabela abaixo para H5.1, H5.3 e H5.4 são da rodada anterior e foram substituídos no artigo por estes. Modelo: invariante `NoSilentOverwrite` e m9/m10 (`../spec/README.md`).
+Esta seção substitui as atualizações anteriores; a tabela "Veredito por hipótese" abaixo foi atualizada para a v8.
+
+- **S7** refeito em `bench/runs/s7v8/` (cópia em `e1/s7v8/`, análise `bench/e1_s7v8.py`, tabelas `e1/s7v8_tabelas.md`): mesma carga por ensaio em todas as linhas; recebimento e estado final sobre os mesmos valores; classificação dos valores mantidos; controle MV-F (registrador por campo com revisão por meta). Nenhuma linha perdeu valor por nenhum critério. Com 30% de respostas perdidas, a VER-M sem memória teve conflito falso em 145/200 ensaios, e 45 valores só foram vistos em resoluções respondidas como obsoletas (sem memória de resoluções, o reenvio de uma resolução já aplicada é respondido como obsoleto).
+- **Terceiro passo** (edição ordinária sobre meta em conflito; 100 ensaios por variante, as mesmas 89 cargas com conflito): o MV-M descartou sem revisão 475 valores (237 no campo reescrito, 238 em outros campos), em todos os 204 ensaios-variante com a edição; o MV-F, 237 (todos no campo reescrito, nenhum colateral); a VER-M, nenhum.
+- **Android**: o roteiro religava a rede no início de todo ensaio. Os 30 ensaios do S2 da r2 rodaram sem queda e, provavelmente, os 30 ensaios S5D sem disparo da r3 também; contam só como integridade com rede. S2 e S5D refeitos na r4 com o roteiro corrigido.
 
 ## Veredito por hipótese
 
 | Hipótese | Veredito | Evidência |
 |---|---|---|
-| H5.1 preservação no MV-M | Confirmada | S6: 0% de descarte silencioso com e sem defasagem; S7: 0 de 1.081 e 0 de 1.072 edições finais perdidas (sem e com 30% de respostas perdidas) |
+| H5.1 preservação no MV-M | Confirmada nas cargas registradas; violada no terceiro passo (adicionado depois) | S6: 0% de descarte silencioso; S7 v8: 0/849 e 0/860 valores perdidos (sem e com 30% de respostas perdidas). Terceiro passo: 475 valores descartados sem revisão |
 | H5.2 coerência da meta | Confirmada, por construção | 0% de metas incoerentes no MV-M e na VER-M; vale pelas definições, relatada como verificação |
-| H5.3 reenvio sem memória no MV-M | Confirmada | Com 30% de respostas perdidas: MV-M sem nenhuma memória de operações, 0 de 200 ensaios com conflito falso; VER-M sem memória, 143 de 200 |
-| H5.4 rodadas de revisão iguais | Confirmada na comparação justa | Com o lote inteiro por requisição, a VER-M e o MV-M têm a mesma média de tentativas (1,15 e 1,18) e 0 resoluções obsoletas. Com uma operação por requisição (ERI-GO), a VER-M precisa de mais tentativas (1,64 e 1,75; p < 0,001). A diferença vem da granularidade das mensagens, não da política |
+| H5.3 reenvio sem memória no MV-M | Confirmada | Com 30% de respostas perdidas: MV-M sem memória de operações, 0 de 200 ensaios com conflito falso; VER-M sem memória, 145 de 200 (S7 v8) |
+| H5.4 rodadas de revisão iguais | Não refutada pelo critério registrado; iguais na comparação justa | Com lote inteiro por requisição, 200/200 ensaios pareados com o mesmo número de tentativas e 0 resoluções obsoletas. Com uma operação por requisição, a VER-M precisa de mais tentativas (1,81 contra 1,18 com 30% de perda; HL −1,00, IC [−1,00; 0,00]); pareado, o MV-M precisa de menos em 101 de 200 e de mais em 0 (S7 v8) |
 | H5.5 MV-M com mais metadados | Refutada numa rodada; confirmada em regime contínuo | Primeira rodada: MV-M 9,0 e VER-M 14,3 bytes por edição. Após 30 rodadas (p = 0,05): MV-M 23,2 / 31,2 / 38,5 bytes para 2 / 3 / 4 profissionais, contra 18,0 da VER-M. São dezenas de bytes, sem efeito prático na banda |
 | H7.1 invariantes com memória | Confirmada nos limites verificados | TLC: até 3 dispositivos ou 3 edições, 8,7 milhões de estados, nenhuma violação |
 | H7.2 contraexemplo sem memória | Confirmada | TLC: conflito falso em 4 passos, o mesmo caminho do achado A1 |
-| H8.1 VER-M acima da VER-C, diferença crescente com p | Primeira parte confirmada; segunda refutada | VER-M acima da VER-C nos 15 pontos. A diferença cresce até p ≈ 0,1–0,2 e depois cai por saturação (k = 4: 4,2 → 17,7 → 4,3 pontos percentuais) |
-| H8.2 VER-M abaixo de 10% com p ≤ 0,05 e k = 2 | Confirmada, por margem estreita | p = 0,05, k = 2: 9,77% [9,59; 9,95]. Com k = 3 já são 24,1%, e com k = 4, 38,9% |
-| H2b.1 núcleo sem perda nem duplicata na bancada | Confirmada | 130 ensaios, 77.100 registros, 120 encerramentos forçados: 0 perdas, 0 duplicatas (limite superior 0,005% por registro) |
+| H8.1 VER-M acima da VER-C, diferença crescente com p | Parcialmente confirmada | VER-M acima da VER-C nos 15 pontos. A diferença cresce com p só para k = 2; para k = 3 e 4 cai por saturação |
+| H8.2 VER-M abaixo de 10% com p ≤ 0,05 e k = 2 | Confirmada, por margem estreita | p = 0,05, k = 2, duas metas: 9,75% exato (9,77% simulado, IC [9,59; 9,95]); entre rodadas com edição, 15,3%. Com k = 3, 23,9%; com k = 4, 38,9% |
+| H2b.1 núcleo sem perda nem duplicata na bancada | Confirmada | 130 ensaios, 77.100 registros, 120 encerramentos forçados: 0 perdas, 0 duplicatas (limites superiores unilaterais de 95%: 2,3% por ensaio e, nominalmente, 0,0039% por registro) |
 | H2b.2 controle de sensibilidade | Confirmada | Mesmo cliente com servidor sem deduplicação: duplicatas em 10 de 10 ensaios de S5P/P2 (150 por ensaio), 0 em P1 e P3 |
 | Custos E2b (descritivos) | — | 4 de 30 comparações diferem após Holm, todas de latência local: o núcleo grava 0,023–0,058 ms mais devagar que o client.js na mesma máquina |
-| H6.x (Android, rede real, energia) | Não testadas ainda | Campo com o Bel (`field/ROTEIRO.md`) |
+| H6.x (Android, rede real, energia) | Não executadas; trabalho futuro | Emulador relatado à parte (desvios do PREREG); roteiro de campo em `field/ROTEIRO.md` |
 
 O simulador da E6 foi conferido contra a probabilidade exata, calculada por enumeração: 1 das 30 verificações (15 pontos para a VER-C e 15 para a VER-M; o MV-M coincide com a VER-M) ficou fora do IC 95%; o esperado ao acaso seria 1,5.
 
