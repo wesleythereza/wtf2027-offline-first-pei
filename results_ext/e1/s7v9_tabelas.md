@@ -2,7 +2,7 @@
 
 Sementes pareadas em todas as linhas: True
 
-| Linha | Queda | Perdidas (recebimento) | Perdidas (estado final) | Conflito falso | Retransmissões | Tentativas de revisão | Resoluções obsoletas | Propagação | Convergência |
+| Linha | Queda | Perdidas (recebimento) | Perdidas (estado final) | Conflito falso (MV-F: por meta) | Retransmissões | Tentativas de revisão | Resoluções obsoletas | Propagação | Convergência |
 |---|---|---|---|---|---|---|---|---|---|
 | MV-M | 0% | 0/849 | 0/849 | 0/200 | 37 | 1.15 | 0/229 | 400/400 | 200/200 |
 | MV-M | 30% | 0/860 | 0/860 | 0/200 | 401 | 1.18 | 0/235 | 400/400 | 200/200 |

@@ -17,6 +17,8 @@ from stats import hodges_lehmann, mann_whitney, clopper_pearson
 import sys
 D8 = sys.argv[1] if len(sys.argv) > 1 else '../results_ext/e1/s7v8'   # cópia versionada dos dados brutos de runs/s7v8
 D9 = sys.argv[2] if len(sys.argv) > 2 else '../results_ext/e1/s7v9'   # linhas do MV-F refeitas (v9)
+# v10 (parecer da v9): pasta de saída como 3º argumento; o padrão grava o resumo usado pelo artigo
+OUTD = sys.argv[3] if len(sys.argv) > 3 else '../results_ext/e1'
 import os
 def L(f):   # junta f.jsonl e f_d30.jsonl (a segunda passada rodou 30% de perda em arquivo próprio)
     D = D9 if f.startswith('mvf') else D8
@@ -104,15 +106,22 @@ for pol in ('MV', 'MF', 'VS'):
     out['third'][f'{pol}_distinct'] = dict(seedsEdited=len(seeds), seedsWithConflict=len(conf))
 for k in list(out['third']):
     if not k.endswith('_distinct'): out['third'][k].pop('seedsEdited', None)
-json.dump(out, open('../results_ext/e1/s7v9_summary.json', 'w'), indent=1)
+# v10: cardinalidade (200 ensaios por queda em cada linha, 100 por variante do terceiro passo) e oráculo por meta no MV-F
+for key, r in out['rows'].items():
+    assert r['trials'] == 200, f'{key}: {r["trials"]} ensaios, esperado 200'
+    if key.startswith('MF_'): assert r.get('metaFalseTrials') is not None, f'{key}: falta metaFalseConflicts (rodada anterior à v9?)'
+for key, r in out['third'].items():
+    if not key.endswith('_distinct'): assert r['trials'] == 100, f'{key}: {r["trials"]} ensaios, esperado 100'
+os.makedirs(OUTD, exist_ok=True)
+json.dump(out, open(f'{OUTD}/s7v9_summary.json', 'w'), indent=1)
 T = ['# S7 v9: linhas da v8 (results_ext/e1/s7v8) e MV-F refeito (results_ext/e1/s7v9)', '', f"Sementes pareadas em todas as linhas: {out['seeds_paired']}", '',
-     '| Linha | Queda | Perdidas (recebimento) | Perdidas (estado final) | Conflito falso | Retransmissões | Tentativas de revisão | Resoluções obsoletas | Propagação | Convergência |',
+     '| Linha | Queda | Perdidas (recebimento) | Perdidas (estado final) | Conflito falso (MV-F: por meta) | Retransmissões | Tentativas de revisão | Resoluções obsoletas | Propagação | Convergência |',
      '|---|---|---|---|---|---|---|---|---|---|']
 nm = {'MV': 'MV-M', 'MF': 'MV-F (por campo)', 'VS': 'VER-M memo, 1 op', 'VB': 'VER-M memo, lote', 'VN': 'VER-M sem memo, 1 op', 'CS': 'VER-M memo, 1 op, núcleo', 'CB': 'VER-M memo, lote, núcleo'}
 for key, r in out['rows'].items():
     k, d = key.split('_')
     if r.get('metaFalseTrials') is not None: T.append(f"<!-- {key}: episódios por meta {r['metaEpisodes']}, ensaios com conflito falso por meta {r['metaFalseTrials']} -->")
-    T.append(f"| {nm[k]} | {d}% | {r['recvLost']}/{r['recvN']} | {r['finalLost']}/{r['finalN']} | {r['falseTrials']}/{r['trials']} | {r['retx']} | {r['attMean']:.2f} | {r['stale']}/{r['staleN']} | {r['propApplied']}/{r['propTried']} | {r['converged']}/{r['trials']} |")
+    T.append(f"| {nm[k]} | {d}% | {r['recvLost']}/{r['recvN']} | {r['finalLost']}/{r['finalN']} | {(r['metaFalseTrials'] if k == 'MF' else r['falseTrials'])}/{r['trials']} | {r['retx']} | {r['attMean']:.2f} | {r['stale']}/{r['staleN']} | {r['propApplied']}/{r['propTried']} | {r['converged']}/{r['trials']} |")
 T += ['', '## Terceiro passo', '', '| Política | Variante | Queda | Ensaios com conflito aberto | Ensaios editados | Valores perdidos (estado final) | Ensaios com perda | Perdidas (recebimento) | Tentativas de revisão | Abertos no fim |', '|---|---|---|---|---|---|---|---|---|---|']
 for key, r in out['third'].items():
     if key.endswith('_distinct'): continue
@@ -126,5 +135,5 @@ T += ['', '## Terceiro passo: decomposição e cargas distintas', '']
 for key, r in out['third'].items():
     if key.endswith('_distinct'): T.append(f"- {key}: {r}"); continue
     T.append(f"- {key}: perdidos {r['finalLost']} = alvo {r['lostTarget']} + colaterais {r['lostCollateral']}; mantidos no estado {r['keptState']}, vistos em resolução aceita {r['keptSeenAcc']}, vistos só em tentativa {r['keptSeenAttempt']}; metas em revisão depois da edição: {r.get('openAfterEdit')} de {r['edits']}")
-open('../results_ext/e1/s7v9_tabelas.md', 'w').write('\n'.join(T) + '\n')
+open(f'{OUTD}/s7v9_tabelas.md', 'w').write('\n'.join(T) + '\n')
 print('\n'.join(T))

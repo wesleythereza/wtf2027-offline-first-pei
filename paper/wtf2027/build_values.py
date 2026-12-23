@@ -321,7 +321,24 @@ V['T3_MV_30_TLOST_PHRASE'] = 'every one of the' if V['T3_MV_30_TLOST_ALL'] == V[
 V['T3_VS_30_FLOST_WORD'] = 'none' if V['T3_VS_30_FLOST_ALL'] == 0 else f"{V['T3_VS_30_FLOST_ALL']} values" 
 V['T3_TRIALS'] = s7['third']['MV_one_30']['trials']
 
+# v10 (pareceres da v9): maior p que mantém a revisão da VER-M abaixo de 10%, por k e G, pela fórmula exata da Seção 5.3
+def _rev(k, G, p):
+    q = math.sqrt(p); a = (1 - q) ** k + k * q * (1 - q) ** (k - 1); return 1 - a ** G
+def _pmax(k, G):
+    lo, hi = 0.0, 1.0
+    for _ in range(80):
+        m = (lo + hi) / 2
+        lo, hi = (m, hi) if _rev(k, G, m) < 0.10 else (lo, m)
+    return lo
+for k in (2, 3, 4):
+    for G in (2, 5, 10):
+        x = _pmax(k, G); V[f'E6_PMAX_K{k}_G{G}'] = f"{x:.3f}" if x >= 0.01 else f"{x:.4f}"
+assert abs(_rev(2, 2, 0.05) - 0.0975) < 1e-3, 'fórmula da E6 diverge da Tabela 5'
+
 pr = open(f'{R}/PREREG.md').read().split('## Desvios', 1)[1]
 V['PREREG_DEVS'] = sum(1 for l in pr.splitlines() if l.startswith('- ') and not l.startswith('- Nota'))
+# v10 (parecer da v9, P4): sinal de menos tipográfico (U+2212) nos números negativos, para não quebrar de linha nem
+# parecer hífen ("-1.00" -> "−1.00"); só onde o hífen precede um dígito e não segue letra, dígito ou ponto
+V = {k: (re.sub(r'(?<![\w.])-(?=\d)', '\u2212', v) if isinstance(v, str) else v) for k, v in V.items()}
 json.dump(V, open(f'{R}/paper/wtf2027/values.json', 'w'), indent=1, sort_keys=True)
 print(f'{len(V)} valores gravados em paper/wtf2027/values.json')

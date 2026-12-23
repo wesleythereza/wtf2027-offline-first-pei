@@ -2,6 +2,10 @@
 
 Atualizado em 21/12/2026. Cada linha remete ao arquivo que gera o número. Tabelas completas: `e0/e0_tabelas.md`, `e1/e1_tabelas.md`, `e6/e6_tabela.md`, `../spec/README.md`.
 
+## Atualização de 23/12/2026 (artigo v10, pareceres da v9)
+
+Sem dados novos. Conclusão de custo reescrita pelos limites de p da fórmula exata (maior p com revisão abaixo de 10%: 0,051 com k=2 e G=2; 0,019 / 0,0098 com k=3 / 4 e G=2; 0,010 / 0,0036 / 0,0019 com G=10), em vez de "só para dois profissionais com duas metas". Afirmações sobre o registrador por meta e por campo separadas (o MV-M substitui valores também em edições de campo intocado: 105). Agregador `e1_s7v9.py` com pasta de saída, conferência de cardinalidade e conflito falso por meta na tabela do MV-F; roteiros com espera por PID e aspas.
+
 ## Atualização de 23/12/2026 (artigo v9, pareceres da v8)
 
 - **MV-F refeito** (`bench/s7v9_mvf.sh`, dados em `e1/s7v9/`, análise `bench/e1_s7v9.py`, tabelas `e1/s7v9_tabelas.md`; as demais linhas são as da v8): o servidor passou a registrar a entrada de cada meta em revisão. Conflito falso por meta no MV-F: 0 de 200 ensaios (0% e 30% de respostas perdidas); 235 episódios por meta com 30%. Integridade, tentativas (1,18) e retransmissões (403) iguais às da v8, a menos da variação de tempo.

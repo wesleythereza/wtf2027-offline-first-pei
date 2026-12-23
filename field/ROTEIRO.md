@@ -1,4 +1,4 @@
-# Roteiro de campo (Bel)
+# Roteiro de campo
 
 Ordem pensada para o recesso e a volta às aulas. Cada etapa diz o que é preciso, quanto tempo leva, o que entregar e o que fazer se falhar. Os dados brutos vão para `field/runs/` no repositório; eu analiso e escrevo a Seção 6 a partir deles.
 
