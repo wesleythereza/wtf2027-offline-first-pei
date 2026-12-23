@@ -2,7 +2,7 @@
 Nenhum número do texto deve ser digitado à mão: o rascunho usa {{CHAVE}} e render.py substitui.
 Uso (a partir da raiz do repositório): python3 paper/wtf2027/build_values.py
 Formato: inglês (ponto decimal, vírgula de milhar), porque o artigo é escrito em inglês."""
-import json, re, glob, os, gzip
+import json, math, re, glob, os, gzip
 
 R = os.path.dirname(os.path.abspath(__file__)) + '/../..'
 J = lambda p: json.load(open(f'{R}/{p}'))
@@ -221,6 +221,10 @@ if all(os.path.exists(f) for f in EMU):
     V['EMU_UB_KILL'] = f"{100 * ub0(len(kda)):.2f}"; V['EMU_UB_KTRIAL'] = f"{100 * ub0(V['EMU_S5D_KILLED']):.1f}"
     fr = sorted(a / n for a, n in kda); V['EMU_KILL_FRAC_MIN'] = f"{100 * fr[0]:.0f}"; V['EMU_KILL_FRAC_MED'] = f"{100 * fr[len(fr) // 2]:.0f}"; V['EMU_KILL_FRAC_MAX'] = f"{100 * fr[-1]:.0f}"
     V['EMU_S5D_NOKILL_R4'] = sum(1 for r in rows4 if r['scenario'] == 'S5D' and not eff(r))
+    # v9 (parecer da v8, P5): mortes efetivas e ensaios com morte por rodada do S5D
+    for run in ('r3', 'r4'):
+        d5r = [r for r in d5a if r['_run'] == run]
+        V[f'EMU_KILLS_{run.upper()}'] = sum(len(eff(r)) for r in d5r); V[f'EMU_KILLED_{run.upper()}'] = sum(1 for r in d5r if eff(r))
     inst = [r for r in allr if 'redelivered' in r]
     V['EMU_REDELIV'] = th(sum(r['redelivered'] for r in inst))
     V['EMU_REDELIV_S4'] = th(sum(r['redelivered'] for r in inst if r['scenario'] == 'S4')); V['EMU_REDELIV_S5D'] = th(sum(r['redelivered'] for r in inst if r['scenario'] == 'S5D'))
@@ -257,7 +261,7 @@ V['E6_GAP_NONMONO_KS'] = ' and '.join(f'k = {k}' for k in (2, 3, 4) if not mono(
 
 # ---- v7: S7 refeito (bench/runs/s7v7): mesma carga em todas as linhas, estado final, cliente do núcleo, terceiro passo ----
 # Substitui as chaves S7_*, PAIR_* e H54_* calculadas acima a partir das rodadas anteriores.
-s7 = J('results_ext/e1/s7v8_summary.json')   # v8: substitui a rodada s7v7
+s7 = J('results_ext/e1/s7v9_summary.json')   # v9: linhas da v8 com o MV-F refeito (s7v9)
 assert s7['seeds_paired'], 'as linhas do S7 v7 deveriam ter as mesmas sementes'
 for key, r in s7['rows'].items():
     k = f'S7_{key}'
@@ -271,8 +275,10 @@ for key, r in s7['rows'].items():
     V[k + '_PROP'] = f"{r['propApplied']}/{r['propTried']}"
     V[k + '_CONV'] = f"{r['converged']}/{r['trials']}"
     V[k + '_DBL'] = r['dbl']
-    V[k + '_RECV'] = f"{r['recvLost']}/{th(r['recvN'])}"
+    V[k + '_RECV'] = f"{r['recvLost']}/{th(r['recvN'])}"; V[k + '_RECVN'] = th(r['recvN'])
     V[k + '_KSTATE'] = th(r['keptState']); V[k + '_KACC'] = th(r['keptSeenAcc']); V[k + '_KATT'] = r['keptSeenAttempt']
+    if r.get('metaFalseTrials') is not None: V[k + '_MFALSE'] = f"{r['metaFalseTrials']}/{r['trials']}"; V[k + '_MEPIS'] = th(r['metaEpisodes'])
+    if r.get('resResent') is not None: V[k + '_RESENT'] = r['resResent']
 for d in ('0.0', '0.3'):
     for g in ('single', 'batch', 'core_single', 'core_batch'):
         if f'drop{d}_{g}' not in s7['h54']: continue
@@ -281,7 +287,9 @@ for d in ('0.0', '0.3'):
         V[f'H54_{kk}_HL'] = f"{h['hl']:.2f}"; V[f'H54_{kk}_CI'] = f"[{h['ci'][0]:.2f}, {h['ci'][1]:.2f}]"
         V[f'H54_{kk}_P'] = '< 0.001' if h['p'] < 0.001 else f"= {h['p']:.3f}"
         V[f'PAIR_{kk}_EQ'] = f"{q['equal']}/{q['pairs']}"; V[f'PAIR_{kk}_LESS'] = q['mv_less']; V[f'PAIR_{kk}_MORE'] = q['mv_more']
-        V[f'PAIR_{kk}_MEAN'] = f"{q['mean']:.2f}"; V[f'PAIR_{kk}_CI'] = f"[{q['ci_mean'][0]:.2f}, {q['ci_mean'][1]:.2f}]"
+        V[f'PAIR_{kk}_MEAN'] = f"{q['mean']:.2f}"
+        # v9 (parecer da v8, P10): intervalo arredondado para fora (−0,735 vira −0,74)
+        V[f'PAIR_{kk}_CI'] = f"[{math.floor(q['ci_mean'][0] * 100 + 1e-9) / 100:.2f}, {math.ceil(q['ci_mean'][1] * 100 - 1e-9) / 100:.2f}]"
 for key, r in s7['third'].items():
     k = f'T3_{key}'.upper()
     if key.endswith('_distinct'): V[k + '_EDITED'] = r['seedsEdited']; V[k + '_CONF'] = r['seedsWithConflict']; continue
@@ -289,9 +297,17 @@ for key, r in s7['third'].items():
     V[k + '_FLOST'] = r['finalLost']; V[k + '_FN'] = r['finalN']; V[k + '_TLOST'] = r['trialsLost']; V[k + '_RECV'] = r['recvLost']
     V[k + '_ATT'] = f2(r['attMean']); V[k + '_OPEN'] = r['openAtEnd']; V[k + '_COORD'] = r['lostCoord'] if 'lostCoord' in r else None
     V[k + '_TARGET'] = r.get('lostTarget'); V[k + '_COLL'] = r.get('lostCollateral')
+    if r.get('openAfterEdit') is not None: V[k + '_OPENAFTER'] = r['openAfterEdit']
 for pol in ('MV', 'MF', 'VS'):
     for x, y in (('TARGET', 'lostTarget'), ('COLL', 'lostCollateral'), ('KACC', 'keptSeenAcc'), ('KATT', 'keptSeenAttempt'), ('KSTATE', 'keptState'), ('RECV', 'recvLost')):
         V[f'T3_{pol}_30_{x}_ALL'] = sum(s7['third'][f'{pol}_{v}_30'][y] for v in ('untouched', 'one', 'both'))
+# v9 (parecer da v8, M1): metas que continuaram em revisão depois da edição do terceiro profissional. MV-F: medido (s7v9).
+# MV-M: a escrita domina todos os irmãos da meta (0 por construção); VER-M: a edição vira alternativa (todas, por construção).
+for pol in ('MV', 'MF', 'VS'):
+    V[f'T3_{pol}_30_EDITS_ALL'] = sum(s7['third'][f'{pol}_{v}_30']['edits'] for v in ('untouched', 'one', 'both'))
+    V[f'T3_{pol}_30_FN_ALL'] = th(sum(s7['third'][f'{pol}_{v}_30']['finalN'] for v in ('untouched', 'one', 'both')))
+V['T3_MF_30_OPENAFTER_ALL'] = sum(s7['third'][f'MF_{v}_30']['openAfterEdit'] for v in ('untouched', 'one', 'both'))
+assert V['T3_MV_30_EDITS_ALL'] == V['T3_MF_30_EDITS_ALL'] == V['T3_VS_30_EDITS_ALL'], 'as três políticas deveriam ver as mesmas edições'
 V['T3_MF_30_FLOST_ALL'] = sum(s7['third'][f'MF_{v}_30']['finalLost'] for v in ('untouched', 'one', 'both'))
 V['T3_MV_30_FLOST_ALL'] = sum(s7['third'][f'MV_{v}_30']['finalLost'] for v in ('untouched', 'one', 'both'))
 V['T3_MV_30_EDITED_ALL'] = sum(s7['third'][f'MV_{v}_30']['trialsEdited'] for v in ('untouched', 'one', 'both'))

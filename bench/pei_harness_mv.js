@@ -89,7 +89,7 @@ async function runTrial(drop, t) {
   })();
   await Promise.all(devs.map(d => d.sync()));
   const finals = {}; for (const d of devs) for (const [f, v] of Object.entries(d.finals)) finals[d.name + '|' + f] = v;
-  let thirdMetas = 0, thirdEdits = 0, coord = null; const coordField = {};
+  let thirdMetas = 0, thirdEdits = 0, coord = null; const coordField = {}; let thirdOpenAfter = 0;
   if (THIRD) {
     coord = new Device('coord', pp, mulberry32(hashSeed('coord' + seed))); const st = await coord.pull();
     for (const meta of MV.METAS) {
@@ -100,7 +100,9 @@ async function runTrial(drop, t) {
       const f = MV.fieldsOf(meta).find(x => by(x) === want); if (!f) continue;
       const v = `coord-${meta}`; coord.edit(f, v); finals['coord|' + f] = v; thirdEdits++; coordField[meta] = f;
     }
-    await coord.sync();
+    const after = await coord.sync();
+    // v9 (parecer da v8, M1): metas editadas pelo terceiro profissional que continuaram em revisão depois da edição
+    if (after) thirdOpenAfter = Object.keys(coordField).filter(m => MV.inConflict(after, m)).length;
   }
   reviewerGo = true; syncing = false; await reviewer;
   // critério de estado final (antes da propagação): o valor está num irmão do estado do servidor ou entre o que o revisor viu
@@ -139,12 +141,16 @@ async function runTrial(drop, t) {
   for (const x of recv) { const k = x.meta + '|' + MV.vvKey(x.s.vv); const val = JSON.stringify(x.s.value); if (dots[k] && dots[k] !== val) dotClash++; dots[k] = val; }
   const episodes = a.episodes.map(e => JSON.parse(e.siblings));
   const falseConflicts = episodes.filter(sibs => new Set(sibs.map(s => s.by).filter(b => b !== 'revisor' && b !== 'inicial')).size <= 1).length;
+  // v9 (parecer da v8, M4): conflito falso por META (entrada da meta em revisão em que só um dispositivo escreveu os irmãos)
+  const metaEps = (a.metaEpisodes || []).map(e => JSON.parse(e.siblings));
+  const devAuthors = sibs => new Set(sibs.map(s => s.by).filter(b => b !== 'revisor' && b !== 'inicial')).size;
+  const metaFalseConflicts = metaEps.filter(sibs => devAuthors(sibs) <= 1).length;
   const editRetx = [...devs, ...(coord ? [coord] : [])].reduce((s, d) => s + d.sends - d.messages, 0);
-  return { policy: 'mv-' + REG, recvLost, keptState, keptSeenAcc, keptSeenAttempt, lostTarget, lostCollateral, coordField, respDrop: drop, trial: t, seed, finals: finalsTotal, lostEdits, dotClash, episodes: episodes.length, falseConflicts,
+  return { policy: 'mv-' + REG, recvLost, keptState, keptSeenAcc, keptSeenAttempt, lostTarget, lostCollateral, coordField, respDrop: drop, trial: t, seed, finals: finalsTotal, lostEdits, dotClash, episodes: episodes.length, falseConflicts, metaEpisodes: metaEps.length, metaFalseConflicts,
     reviewAttempts: rev.attempts, resolutionsLeftOpen: rev.stillOpen, resSends: rev.sends, resRetransmissions: rev.sends - rev.attempts,
     editSends: devs.reduce((s, d) => s + d.sends, 0), editRetransmissions: editRetx, metaBytes: devs.reduce((s, d) => s + d.bytes, 0),
     propTried, propApplied, devicesConverged: converged, devices: devs.length,
-    finalsAll: Object.keys(finals).length, finalLost, finalLostCoord, thirdMetas, thirdEdits, third: THIRD || null,
+    finalsAll: Object.keys(finals).length, finalLost, finalLostCoord, thirdMetas, thirdEdits, thirdOpenAfter, third: THIRD || null,
     openAtEnd: MV.METAS.filter(m => MV.inConflict(serverState, m)).length, round1 };
 }
 (async () => {

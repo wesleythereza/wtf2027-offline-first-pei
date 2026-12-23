@@ -2,7 +2,8 @@
 # S7 da v8 (22/12/2026, parecer da v7): mesmos critérios da v7 mais a classificação dos valores (no estado; visto numa
 # resolução aceita; visto só em tentativa; perdido), a decomposição das perdas do terceiro passo em alvo e colaterais,
 # o recebimento do MV-M sobre o mesmo retrato do estado final, e o controle MV-F (registrador por campo com revisão por meta).
-# Uso (de bench/): runs/s7v8/run.sh   Saída: runs/s7v8/*.jsonl
+# CÓPIA DE ARQUIVO do roteiro que gerou estes dados (rodado de bench/runs/s7v8/). Para reproduzir, use o roteiro versionado
+# bench/s7v8_run.sh [pasta_de_saida], que tem a mesma sequência e não sobrescreve estes arquivos (v9, parecer da v8, R1).
 cd "$(dirname "$0")/../.."   # a partir de bench/runs/s7v8 (a cópia em results_ext/e1/s7v8 é só arquivo)
 O=runs/s7v8
 q1() { export PORT_BASE=21000 UNITS=meta

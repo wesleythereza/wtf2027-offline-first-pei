@@ -2,6 +2,13 @@
 
 Atualizado em 21/12/2026. Cada linha remete ao arquivo que gera o número. Tabelas completas: `e0/e0_tabelas.md`, `e1/e1_tabelas.md`, `e6/e6_tabela.md`, `../spec/README.md`.
 
+## Atualização de 23/12/2026 (artigo v9, pareceres da v8)
+
+- **MV-F refeito** (`bench/s7v9_mvf.sh`, dados em `e1/s7v9/`, análise `bench/e1_s7v9.py`, tabelas `e1/s7v9_tabelas.md`; as demais linhas são as da v8): o servidor passou a registrar a entrada de cada meta em revisão. Conflito falso por meta no MV-F: 0 de 200 ensaios (0% e 30% de respostas perdidas); 235 episódios por meta com 30%. Integridade, tentativas (1,18) e retransmissões (403) iguais às da v8, a menos da variação de tempo.
+- **Terceiro passo, metas que continuaram em revisão depois da edição** (251 edições): MV-M 0 (a escrita domina todos os irmãos, por construção); MV-F 159 (85/85 em campo intocado, 58/95 em campo editado por um dispositivo, 16/71 por ambos); VER-M 251 (a edição vira alternativa, por construção). Substituídos sem revisão registrada: MV-M 475 de 1.520 (237 no campo reescrito, 238 em outros), MV-F 237 (0 colaterais), VER-M 0. Os valores substituídos estavam na réplica do editor: são perda só se a interface não os mostrar.
+- **Critério de recebimento**: por valor nos registradores (0/860) e por identidade de operação na VER-M (0/1.403); o de estado final é comum.
+- **VER-M sem memória**: 45 valores vistos só em tentativas respondidas como obsoletas; nessa linha, 168 resoluções foram reenviadas depois de aplicadas.
+
 ## Atualização de 22/12/2026 (artigo v8)
 
 Esta seção substitui as atualizações anteriores; a tabela "Veredito por hipótese" abaixo foi atualizada para a v8.
@@ -14,7 +21,7 @@ Esta seção substitui as atualizações anteriores; a tabela "Veredito por hip�
 
 | Hipótese | Veredito | Evidência |
 |---|---|---|
-| H5.1 preservação no MV-M | Confirmada nas cargas registradas; violada no terceiro passo (adicionado depois) | S6: 0% de descarte silencioso; S7 v8: 0/849 e 0/860 valores perdidos (sem e com 30% de respostas perdidas). Terceiro passo: 475 valores descartados sem revisão |
+| H5.1 preservação no MV-M | Confirmada nas cargas registradas; violada no terceiro passo (adicionado depois, exploratório) | S6: 0% de descarte silencioso; S7 v8: 0/849 e 0/860 valores perdidos (sem e com 30% de respostas perdidas). Terceiro passo: 475 de 1.520 valores substituídos sem revisão registrada (238 fora do campo reescrito); o MV-F, 237 (só no campo reescrito), mantendo a meta em revisão em 159 de 251 edições |
 | H5.2 coerência da meta | Confirmada, por construção | 0% de metas incoerentes no MV-M e na VER-M; vale pelas definições, relatada como verificação |
 | H5.3 reenvio sem memória no MV-M | Confirmada | Com 30% de respostas perdidas: MV-M sem memória de operações, 0 de 200 ensaios com conflito falso; VER-M sem memória, 145 de 200 (S7 v8) |
 | H5.4 rodadas de revisão iguais | Não refutada pelo critério registrado; iguais na comparação justa | Com lote inteiro por requisição, 200/200 ensaios pareados com o mesmo número de tentativas e 0 resoluções obsoletas. Com uma operação por requisição, a VER-M precisa de mais tentativas (1,81 contra 1,18 com 30% de perda; HL −1,00, IC [−1,00; 0,00]); pareado, o MV-M precisa de menos em 101 de 200 e de mais em 0 (S7 v8) |
